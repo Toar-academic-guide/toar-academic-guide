@@ -30,6 +30,24 @@ import type {
 } from '@/db/types';
 
 describe('catalogue serializers', () => {
+  it('keeps stored Broshim rows addressable but removes them from active discovery', () => {
+    const seed = buildCatalogueSeed();
+    for (const id of ['broshim_homeopathy', 'broshim_psychotherapy', 'broshim_naturopathy']) {
+      const row = seed.programs.find((p) => p.id === id)!;
+      const result = serializeProgramRow({
+        program: { ...row, isListed: true } as ProgramRow,
+        relations: [{ programId: id, institutionId: 'broshim' }] as ProgramInstitutionRow[],
+        requirements: [],
+        thresholds: [],
+        sourceUrls: [],
+        institutionsById: new Map(),
+      });
+      expect(result.id).toBe(id);
+      expect(result.isListed).toBe(false);
+      expect(result.linkedInstitutionIds).toContain('broshim');
+    }
+  });
+
   it.each(['tau_ee', 'ee', 'tau_datascience', 'datascience'])(
     'keeps the reviewed TAU %s page and hub copy after loading stale database fields',
     (id) => {
