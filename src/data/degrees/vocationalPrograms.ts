@@ -415,6 +415,7 @@ export const vocationalPrograms: Program[] = [
   // ── מכללת ברושים ─────────────────────────────────────────────────────────────
   {
     id: 'broshim_homeopathy',
+    isListed: false,
     name: 'הומאופתיה',
     institution: 'מכללת ברושים',
     institutionId: 'broshim',
@@ -426,6 +427,7 @@ export const vocationalPrograms: Program[] = [
   },
   {
     id: 'broshim_psychotherapy',
+    isListed: false,
     name: 'פסיכותרפיה אינטגרטיבית',
     institution: 'מכללת ברושים',
     institutionId: 'broshim',
@@ -437,6 +439,7 @@ export const vocationalPrograms: Program[] = [
   },
   {
     id: 'broshim_naturopathy',
+    isListed: false,
     name: 'נטורופתיה',
     institution: 'מכללת ברושים',
     institutionId: 'broshim',
