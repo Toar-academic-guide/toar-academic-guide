@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { requestCalculatorExample } from '@/lib/calculatorExamplePrefill';
 import { getStaticCatalogueInstitutions, getStaticCataloguePrograms } from '@/lib/catalogueStatic';
 
 const router = vi.hoisted(() => ({ push: vi.fn(), back: vi.fn() }));
@@ -8,6 +9,7 @@ const state = vi.hoisted(() => ({
   programs: vi.fn(),
   institutions: vi.fn(),
   evaluate: vi.fn(),
+  save: vi.fn().mockResolvedValue(true),
 }));
 vi.mock('posthog-js', () => ({ default: { capture: vi.fn() } }));
 vi.mock('next/navigation', () => ({
@@ -20,7 +22,7 @@ vi.mock('@/hooks/useUserProfile', () => ({
     hydrated: true,
     initialProfileStatus: 'ready',
     profile: { firstName: 'נועה', lastName: 'לוי' },
-    updateProfile: vi.fn().mockResolvedValue(true),
+    updateProfile: state.save,
   }),
 }));
 vi.mock('@/lib/catalogueClient', () => ({
@@ -42,6 +44,34 @@ describe('calculator back button', () => {
     window.history.replaceState({ __NA: true, tree: 'keep' }, '', '/app/calculator');
     window.sessionStorage.clear();
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  });
+
+  it('applies the one-time 650 example to the draft without saving or leaking it into the URL', async () => {
+    sessionStorage.setItem(
+      'myway_study_journey_v2',
+      JSON.stringify({
+        fields: ['cs'],
+        locations: ['all'],
+        types: ['all'],
+        scores: { bagrut: { weightedAverage: 95 }, psychometric: { overall: 730, english: 130 } },
+        psyMode: 'score',
+      }),
+    );
+    const saved = JSON.stringify(localStorage);
+    requestCalculatorExample();
+    const view = render(<StudyJourney initialStep="psy-score" />);
+    expect(await screen.findByDisplayValue('650')).toBeTruthy();
+    expect(state.save).not.toHaveBeenCalled();
+    expect(JSON.stringify(localStorage)).toBe(saved);
+    expect(location.href).not.toMatch(/650|730/);
+    const stored = JSON.parse(sessionStorage.getItem('myway_study_journey_v2')!);
+    expect(stored.scores.bagrut.weightedAverage).toBe(95);
+    expect(stored.scores.psychometric).toEqual({ overall: 650 });
+    fireEvent.change(screen.getByLabelText('ציון כללי'), { target: { value: '670' } });
+    view.unmount();
+    render(<StudyJourney initialStep="psy-score" />);
+    expect(await screen.findByDisplayValue('670')).toBeTruthy();
+    expect(state.save).not.toHaveBeenCalled();
   });
 
   it('leaves the calculator from the first step instead of opening the skipped intent question', async () => {
