@@ -13,6 +13,7 @@ import WayPageShell from '@/components/WayPageShell';
 import AdmissionRequirements from '@/components/AdmissionRequirements';
 import TechnionThresholdNotice from '@/components/TechnionThresholdNotice';
 import RequirementTiles from '@/components/RequirementTiles';
+import GraduateOutcomesSection from '@/components/GraduateOutcomesSection';
 
 import {
   getPublicProgramPageData,
@@ -703,6 +704,9 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             'programId' in row && row.programId === program.id ? (
               <LawBarOutcomeLine key={row.programId} row={row} />
             ) : null,
+          )}
+          {isGeneral && (program.id === 'cs' || program.id === 'psychology') && (
+            <GraduateOutcomesSection field={program.id} />
           )}
           <RelatedPrograms
             {...related}
