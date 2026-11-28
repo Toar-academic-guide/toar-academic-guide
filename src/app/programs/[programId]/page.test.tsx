@@ -203,6 +203,47 @@ describe('ProgramPage', () => {
     },
   );
   it.each([
+    ['cs', 26, 29, 14, "האונ' העברית בירושלים", 'האקדמית רמת גן', 'המרכז האקדמי למשפט ולעסקים'],
+    ['psychology', 16, 26, 8, "האונ' העברית בירושלים", 'מכללת אחוה', "האונ' העברית בירושלים"],
+  ])(
+    'renders the %s graduate outcomes table in the server page',
+    async (programId, rows, missing, links, first, last, flagged) => {
+      const { container } = render(await ProgramPage({ params: Promise.resolve({ programId }) }));
+      const section = container.querySelector('#graduate-outcomes');
+      expect(section).not.toBeNull();
+      const table = within(section as HTMLElement).getByRole('table');
+      expect(within(table).getAllByRole('row')).toHaveLength(rows + 1);
+      expect(within(table).getAllByRole('cell', { name: 'אין נתון' })).toHaveLength(missing);
+      const institutions = within(table).getAllByRole('rowheader');
+      expect(institutions[0].textContent).toBe(first);
+      expect(institutions.at(-1)?.textContent).toBe(last);
+      expect(institutions.filter((institution) => institution.querySelector('a'))).toHaveLength(
+        links,
+      );
+      expect(
+        within(table)
+          .getByRole('rowheader', { name: flagged })
+          .closest('tr')
+          ?.querySelectorAll('sup'),
+      ).toHaveLength(2);
+      expect(
+        within(table).getByRole('columnheader', { name: 'ממוצע פסיכומטרי של המתקבלים' }),
+      ).toBeTruthy();
+      const reichman = within(table).getByRole('rowheader', { name: "אונ' רייכמן" }).closest('tr')!;
+      expect(within(reichman).getAllByRole('cell')[1].textContent).toBe('אין נתון');
+      expect(section?.textContent).toContain('שני עמודים רשמיים בעבודאטה מציגים מידע סותר');
+      expect(section?.textContent).not.toContain('מקור:');
+      expect(section?.textContent).toContain('2023');
+      expect(section?.textContent).toContain('2024');
+      expect(section?.textContent).toContain('ממוצע המתקבלים אינו סף קבלה');
+      expect(section?.textContent).not.toMatch(/נבדק|עודכן/);
+      expect(
+        [...table.querySelectorAll('thead bdi[dir="ltr"]')].map((node) => node.textContent),
+      ).toEqual(['5–6', '3–4']);
+    },
+  );
+
+  it.each([
     ['beit_berl_ai_education', 'בינה מלאכותית וחינוך (B.A.)', '(B.A.)'],
     ['david_yellin_non_formal_education', 'חינוך בלתי פורמלי במסלול העל־יסודי (B.Ed.)', '(B.Ed.)'],
   ])(
@@ -675,7 +716,12 @@ describe('ProgramPage', () => {
     expect(
       screen.getByRole('heading', { name: 'מתלבטים בין מדעי המחשב למדעי הנתונים?' }),
     ).toBeTruthy();
-    expect(container.querySelector('main')!.textContent).not.toContain('108');
+    expect(table.textContent).not.toContain('108');
+    const outcomes = container.querySelector('#graduate-outcomes')!;
+    const tau = within(outcomes as HTMLElement)
+      .getByRole('rowheader', { name: "אונ' תל אביב" })
+      .closest('tr')!;
+    expect(within(tau).getAllByRole('cell')[3].textContent).toBe('108');
     expect(container.querySelector('main')!.textContent).toContain('ממוצע בגרות 104');
     const graph = JSON.parse(
       container.querySelector('script[type="application/ld+json"]')!.textContent!,
@@ -982,7 +1028,9 @@ describe('ProgramPage', () => {
     it('links the BGU comparison row to its own programme and official cycle source', async () => {
       render(await ProgramPage({ params: Promise.resolve({ programId: 'psychology' }) }));
 
-      const row = within(screen.getByRole('table')).getByRole('rowheader', {
+      const row = within(
+        screen.getByRole('table', { name: 'תנאי קבלה לתואר ראשון לפי מוסד' }),
+      ).getByRole('rowheader', {
         name: 'אוניברסיטת בן־גוריון בנגב',
       }).parentElement!;
       expect(
