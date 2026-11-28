@@ -145,6 +145,26 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
 
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
             <h2 className="text-xl font-bold">מסלולי לימוד</h2>{' '}
+            {institution.id === 'schechter' && (
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <a
+                  href="https://schechter.ac.il/tracks/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 font-semibold text-cyan-800 underline underline-offset-4"
+                >
+                  מסלולי תואר שני <bdi dir="ltr">(M.A.)</bdi>
+                </a>
+                <a
+                  href="https://schechter.ac.il/diplomas/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 font-semibold text-cyan-800 underline underline-offset-4"
+                >
+                  לימודי תעודה
+                </a>
+              </div>
+            )}
             <ProgramCards
               programs={programs.slice(0, 12)}
               institution={institution}

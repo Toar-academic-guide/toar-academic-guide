@@ -107,6 +107,7 @@ describe('canonical programme aliases', () => {
   it('registers the approved aliases without changing their IDs', () => {
     expect(PROGRAM_CANONICAL_ALIASES).toEqual({
       ...Object.fromEntries(aliases),
+      mon_12220696298_graphic_design: 'beit_berl_art_teaching',
       jerusalem_academy_graphic_design: 'jerusalem_academy_dance',
       rubin_graphic_design: 'rubin_classical',
       givat_washington_medicine: 'mon_12341128804_medicine',

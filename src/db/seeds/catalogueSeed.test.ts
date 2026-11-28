@@ -301,11 +301,11 @@ describe('catalogueSeed', () => {
       'beit_berl_non_formal_education',
       'beit_berl_youth_advancement',
     ];
-    const centralYellinIds = [
-      'david_yellin_special_education',
-      'david_yellin_non_formal_education',
-    ];
-    expect(sources).toHaveLength(13);
+    const centralYellinIds = ['david_yellin_special_education'];
+    expect(sources).toHaveLength(12);
+    expect(sources.some((row) => row.programId === 'david_yellin_non_formal_education')).toBe(
+      false,
+    );
     for (const id of centralBeitIds) {
       expect(sources.find((row) => row.programId === id)).toMatchObject({
         specificity: 'institution_admissions',

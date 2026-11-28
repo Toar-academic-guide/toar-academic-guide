@@ -1309,6 +1309,13 @@ function recordVisibleSources(hits: string[], path: string, html: string, markup
       .replace(/\s+/g, ' ')
       .trim();
     if (ALLOWED_EXTERNAL_LABELS.has(text)) continue;
+    // Approved graduate/certificate actions on Schechter, not source citations.
+    if (
+      path === '/institutions/schechter' &&
+      ((href === 'https://schechter.ac.il/tracks/' && text === 'מסלולי תואר שני (M.A.)') ||
+        (href === 'https://schechter.ac.il/diplomas/' && text === 'לימודי תעודה'))
+    )
+      continue;
     let url: URL;
     try {
       url = new URL(href, 'https://findmyway.co.il');

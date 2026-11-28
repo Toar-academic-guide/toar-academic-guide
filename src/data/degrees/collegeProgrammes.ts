@@ -276,7 +276,9 @@ const specs: CollegeProgrammeSpec[] = [
     credential: 'B.A.',
     url: 'https://www.beitberl.ac.il/degree/bed-ba/',
     notes: [
-      'תנאי הקבלה למסלול אינם מפורטים בעמוד התוכנית. אפשר לברר אותם במרכז הייעוץ והרישום של המכללה.',
+      'תואר ראשון בבינה מלאכותית וחינוך (B.A.).',
+      'הענקת התואר מותנית באישור המועצה להשכלה גבוהה.',
+      'תנאי הקבלה: לא מפורסם בעמוד הרשמי.',
     ],
   },
   {
@@ -343,11 +345,9 @@ const specs: CollegeProgrammeSpec[] = [
     credential: 'B.Ed.',
     durationYears: 3,
     url: 'https://dyellin.ac.il/bed/non_formal_education',
-    admissionsUrl: 'https://dyellin.ac.il/prerequisites',
     notes: [
-      'המסלול מעניק תעודת עובד חינוך. אפשר להרחיב את הלימודים לארבע שנים ולשלב גם תעודת הוראה.',
-      'תנאי הקבלה הכלליים ל־B.Ed. כוללים זכאות לבגרות, אפשרות לציון משולב 540 לפחות, ועדת קבלה וריאיון אישי, וציון מיון באנגלית. בכלל מסלולי החינוך העל־יסודי, בגרות בממוצע 95 לפחות פוטרת מפסיכומטרי; תנאים ייחודיים לחוג אינם מפורטים בעמודו.',
-      'ללומדים במסלול בעברית עם בגרות שאינה בעברית נדרש יע״ל 110 לפחות עד סוף שנה א׳. לבעלי בגרות מחו״ל תנאים נפרדים.',
+      'תואר ראשון בחינוך והוראה (B.Ed.) ותעודת עובד חינוך בשלוש שנים. אפשר להרחיב את הלימודים לארבע שנים ולשלב גם תעודת הוראה.',
+      'תנאי הקבלה: לא מפורסם בעמוד הרשמי.',
     ],
   },
 ];
@@ -399,4 +399,24 @@ const collegeProgrammeIds = new Set(collegeProgrammes.map((program) => program.i
 
 export function isSourcedCollegeProgrammeId(programId: string): boolean {
   return collegeProgrammeIds.has(programId);
+}
+
+/** Approved presentation for two source-incomplete routes and one legacy duplicate. */
+export function applyCollegeProgrammeDispositions<T extends Program>(program: T): T {
+  if (program.id === 'mon_12220696298_graphic_design') return { ...program, isListed: false };
+  if (!['beit_berl_ai_education', 'david_yellin_non_formal_education'].includes(program.id))
+    return program;
+  const reviewed = collegeProgrammes.find((entry) => entry.id === program.id)!;
+  return {
+    ...program,
+    name: reviewed.name,
+    awardedCredential: reviewed.awardedCredential,
+    admissionType: 'requirements',
+    admissionRequirements: [],
+    thresholds: undefined,
+    directPsychometric: undefined,
+    minimumBagrut: undefined,
+    minimumPsychometric: undefined,
+    institutionDetails: reviewed.institutionDetails,
+  };
 }
