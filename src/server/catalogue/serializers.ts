@@ -3,6 +3,7 @@ import { canonicalInstitutionId } from '@/data/institutionAliases';
 import type { InstitutionDetail } from '@/data/degrees/types';
 import { DANON_PROGRAM_NAMES } from '@/data/admissions/danon';
 import { allPrograms } from '@/data/degrees';
+import { applyCollegeProgrammeDispositions } from '@/data/degrees/collegeProgrammes';
 import { applyJamdCurriculum } from '@/data/degrees/jamdCurriculum';
 import { repairSamSpiegelUrls } from '@/data/admissions/samSpiegelUrls';
 import { INSTITUTION_BY_ID } from '@/data/institutions';
@@ -313,5 +314,7 @@ export function serializeProgramRow(args: {
   const curriculum = applyJamdCurriculum(
     ISSUE_370_REPAIR_IDS.has(program.id) ? repaired : applyEngineeringMathRequirements(repaired),
   );
-  return curriculum.institutionId === 'spieldocs' ? repairSamSpiegelUrls(curriculum) : curriculum;
+  return applyCollegeProgrammeDispositions(
+    curriculum.institutionId === 'spieldocs' ? repairSamSpiegelUrls(curriculum) : curriculum,
+  );
 }

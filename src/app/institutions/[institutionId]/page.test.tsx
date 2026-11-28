@@ -31,6 +31,21 @@ import * as publicCataloguePages from '@/lib/publicCataloguePages';
 import InstitutionPage from './page';
 
 describe('InstitutionPage', () => {
+  it('offers only clearly labelled postgraduate and certificate outbound choices for Schechter', async () => {
+    const { container } = render(
+      await InstitutionPage({ params: Promise.resolve({ institutionId: 'schechter' }) }),
+    );
+    const main = within(screen.getByRole('main'));
+    expect(main.getByRole('link', { name: 'מסלולי תואר שני (M.A.)' }).getAttribute('href')).toBe(
+      'https://schechter.ac.il/tracks/',
+    );
+    expect(main.getByRole('link', { name: 'לימודי תעודה' }).getAttribute('href')).toBe(
+      'https://schechter.ac.il/diplomas/',
+    );
+    expect(main.queryByRole('link', { name: 'מחשבון קבלה' })).toBeNull();
+    expect(container.querySelectorAll('main a[href^="/programs/"]')).toHaveLength(0);
+  });
+
   it('renders public institution content and links into app routes', async () => {
     const institution = getStaticCatalogueInstitutions().find((entry) => entry.id === 'haifa')!;
 
