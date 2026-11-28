@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { psychometricDatesCheckedOn } from '@/data/psychometricDates';
+import { registrationCheckedOn } from '@/data/registrationDates';
 import { indexableInstitutionIds, indexableProgramIds } from '@/lib/seo/indexability';
 import { loadPublicCatalogue } from '@/lib/publicCataloguePages';
 import {
@@ -57,12 +57,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   dates.set('/threshold-alerts', '2026-11-22');
   dates.set('/calculator', '2026-11-10');
   dates.set('/about', ABOUT_INDEPENDENCE_CHECKED_ON);
-  dates.set('/psychometric-dates', psychometricDatesCheckedOn);
-  dates.set('/psychometric-two-domain', '2026-11-06');
+  dates.set('/psychometric-dates', registrationCheckedOn);
+  dates.set('/registration-dates', registrationCheckedOn);
+  dates.set('/psychometric-two-domain', registrationCheckedOn);
   dates.set('/amirnet', '2026-11-14');
   dates.set('/psychometric-accommodations', '2026-11-14');
   dates.set('/atuda', '2026-11-17');
-  dates.set('/open-days', '2026-11-05');
+  dates.set('/open-days', registrationCheckedOn);
   dates.set('/transfer', '2026-11-08');
   dates.set('/without-psychometric', '2026-11-10');
   for (const id of [
@@ -88,6 +89,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/calculator',
     '/threshold-alerts',
     '/psychometric-dates',
+    '/registration-dates',
     '/psychometric-two-domain',
     '/amirnet',
     '/psychometric-accommodations',

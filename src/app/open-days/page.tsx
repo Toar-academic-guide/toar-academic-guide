@@ -85,6 +85,11 @@ export default async function OpenDaysPage({
     <WayPageShell>
       <main dir="rtl" id="main-content" className={styles.main}>
         <h1>ימים פתוחים באוניברסיטאות ובמכללות</h1>
+        <p>
+          <Link href="/registration-dates" className={styles.registrationLink}>
+            מועדי ההרשמה לתואר ראשון 2027
+          </Link>
+        </p>
         <nav aria-label="סוג מוסד" className={styles.filters}>
           {filters.map((option) => (
             <Link

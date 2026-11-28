@@ -247,6 +247,7 @@ describe('crawl policy', () => {
       `${SITE_URL}/calculator`,
       `${SITE_URL}/threshold-alerts`,
       `${SITE_URL}/psychometric-dates`,
+      `${SITE_URL}/registration-dates`,
       `${SITE_URL}/psychometric-two-domain`,
       `${SITE_URL}/amirnet`,
       `${SITE_URL}/psychometric-accommodations`,
@@ -295,7 +296,7 @@ describe('crawl policy', () => {
     expect(urls).not.toContain(`${SITE_URL}/programs/ono_medicine`);
     expect(urls).toContain(`${SITE_URL}/programs/ono_nursing`);
     expect(urls).toContain(`${SITE_URL}/atuda`);
-    expect(urls).toHaveLength(447);
+    expect(urls).toHaveLength(448);
     expect(entries.find((entry) => entry.url === `${SITE_URL}/amirnet`)).toMatchObject({
       url: `${SITE_URL}/amirnet`,
       lastModified: '2026-11-14',
@@ -303,7 +304,7 @@ describe('crawl policy', () => {
     });
     expect(entries.find((entry) => entry.url === `${SITE_URL}/psychometric-dates`)).toMatchObject({
       url: `${SITE_URL}/psychometric-dates`,
-      lastModified: '2026-10-29',
+      lastModified: '2026-11-27',
       changeFrequency: 'weekly',
     });
     const subjectIndex = entries.find((entry) => entry.url === `${SITE_URL}/programs`)!;
@@ -1206,6 +1207,7 @@ describe('visible source labels', () => {
     '/calculator': () => import('@/app/calculator/page'),
     '/threshold-alerts': () => import('@/app/threshold-alerts/page'),
     '/psychometric-dates': () => import('@/app/psychometric-dates/page'),
+    '/registration-dates': () => import('@/app/registration-dates/page'),
     '/psychometric-two-domain': () => import('@/app/psychometric-two-domain/page'),
     '/amirnet': () => import('@/app/amirnet/page'),
     '/psychometric-accommodations': () => import('@/app/psychometric-accommodations/page'),
@@ -1309,6 +1311,32 @@ function recordVisibleSources(hits: string[], path: string, html: string, markup
       .replace(/\s+/g, ' ')
       .trim();
     if (ALLOWED_EXTERNAL_LABELS.has(text)) continue;
+    // Issue459 requires these functional spring-course and registration destinations.
+    // Scope this exception to the page and exact label+URL pairs, not generic citations.
+    if (
+      path === '/registration-dates' &&
+      new Map([
+        [
+          'https://info.huji.ac.il/registration-process/SecondSemester',
+          'לרשימת המסלולים באתר המוסד',
+        ],
+        [
+          'https://www.bgu.ac.il/welcome/contents/spring-semester/ba-spring-semester/',
+          'לרשימת המסלולים באתר המוסד',
+        ],
+        ['https://arts.tau.ac.il/events/SemesterB', 'לרשימת המסלולים באתר המוסד'],
+        [
+          'https://www.openu.ac.il/registration/spring/pages/default.aspx',
+          'לפרטי ההרשמה לאוניברסיטה הפתוחה',
+        ],
+        ['https://admissions.technion.ac.il/registeration-dates/', 'למועדי ההרשמה בטכניון'],
+        [
+          'https://admissions.haifa.ac.il/registration-deadlines-and-entrance-exams/',
+          'למועדי ההרשמה באוניברסיטת חיפה',
+        ],
+      ]).get(href) === text
+    )
+      continue;
     let url: URL;
     try {
       url = new URL(href, 'https://findmyway.co.il');

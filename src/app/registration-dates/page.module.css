@@ -1,0 +1,183 @@
+.main {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 5rem;
+  color: #132347;
+  text-align: right;
+  line-height: 1.8;
+}
+.main h1 {
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.35;
+}
+.main h2 {
+  font-size: 1.5rem;
+  font-weight: 750;
+  margin-bottom: 1rem;
+  scroll-margin-top: 2rem;
+}
+.main h3 {
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+.main section {
+  margin-top: 3rem;
+}
+.lead {
+  margin-top: 1.5rem;
+  max-width: 56rem;
+  font-size: 1.1rem;
+}
+.main a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #5744a6;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.main a:focus-visible {
+  outline: 3px solid #5744a6;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+.main bdi {
+  white-space: nowrap;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  background: #fff;
+  margin: 1rem 0;
+}
+.table caption {
+  text-align: right;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+.table th,
+.table td {
+  border: 1px solid #dce4f1;
+  padding: 1rem;
+  text-align: right;
+  vertical-align: top;
+}
+.table thead {
+  background: #f0f4fc;
+}
+.table small {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+}
+.lists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+.main article {
+  padding: 1.5rem;
+  margin-top: 1.25rem;
+  border: 1px solid #dce4f1;
+  border-radius: 1rem;
+  background: #fff;
+}
+.lists article {
+  margin: 0;
+}
+.lists ul {
+  padding-right: 1.25rem;
+  list-style: disc;
+  margin: 1rem 0;
+}
+.year {
+  margin: 0.5rem 0;
+  font-weight: 600;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+.faq {
+  display: grid;
+  gap: 1.5rem;
+}
+.faq dt {
+  font-weight: 750;
+}
+.faq dd {
+  margin: 0.5rem 0 0;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 640px) {
+  .main {
+    padding: 2rem 1rem 3rem;
+  }
+  .lists {
+    grid-template-columns: 1fr;
+  }
+  .table,
+  .table tbody {
+    display: block;
+    background: transparent;
+  }
+  .table thead {
+    display: none;
+  }
+  .table tr {
+    display: block;
+    border: 1px solid #dce4f1;
+    border-radius: 1rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background: #fff;
+  }
+  .table th,
+  .table td {
+    display: block;
+    border: 0;
+    padding: 0.5rem 0;
+  }
+  .table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+  .table td:empty {
+    display: none;
+  }
+  .main article {
+    padding: 1rem;
+  }
+}
+
+/* The adjacent heading labels the table visually; retain its accessible caption. */
+.table caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
