@@ -838,6 +838,13 @@ describe('verified programme identity overlays on stale DB data', () => {
       'B.Dance',
     ],
     ['rubin_classical', 'rubin_classical', 'rubin', 'תואר ראשון במוזיקה', 'B.Mus.'],
+    [
+      'bezalel_graphic_design',
+      'bezalel_graphic_design',
+      'bezalel',
+      'תקשורת חזותית (B.Des.)',
+      'B.Des.',
+    ],
   ])(
     'repairs %s without carrying invented score floors or descriptions',
     (oldId, id, institutionId, name, credential) => {

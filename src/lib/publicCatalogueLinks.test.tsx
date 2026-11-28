@@ -239,7 +239,6 @@ describe('server-rendered crawl paths', () => {
   // built from one institution's programme id (`<programme>_subject`), so they
   // have no public hub and their programmes show no related block (as on prod).
   const UNPUBLISHED_SUBJECT_PROGRAMS = [
-    'bezalel_graphic_design',
     'beit_berl_graphic_design',
     'tiltan_graphic_design',
     'danon_culinary',
@@ -247,6 +246,46 @@ describe('server-rendered crawl paths', () => {
     'jerusalem_academy_dance',
     'reichman_infosystems',
   ];
+
+  it('links the specific Bezalel B.Des. through visual communication and keeps the old URL', async () => {
+    const related = await getPublicRelatedPrograms('bezalel_graphic_design');
+    expect(related.hub?.id).toBe('visual_comm');
+    const html = renderToStaticMarkup(
+      await ProgramPage({ params: Promise.resolve({ programId: 'visual_comm' }) }),
+    );
+    expect(paths(html)).toContain('/programs/bezalel_graphic_design');
+    const degree = renderToStaticMarkup(
+      await ProgramPage({ params: Promise.resolve({ programId: 'bezalel_graphic_design' }) }),
+    );
+    expect(degree).toContain('B.Des.');
+    expect(degree).toContain('תיק של');
+    expect(degree).not.toContain('Evidence points');
+    expect(degree).not.toContain('למחשבון המכללה');
+    expect(degree).not.toContain('/sekhem-calculator?');
+  });
+
+  it('keeps the approved broad and vocational records out of mismatched degree hubs', async () => {
+    for (const [hub, excluded] of [
+      [
+        'graphic_design',
+        ['bezalel_graphic_design', 'beit_berl_graphic_design', 'tiltan_graphic_design'],
+      ],
+      ['visual_comm', ['beit_berl_graphic_design', 'tiltan_graphic_design']],
+      ['culinary_arts', ['danon_culinary']],
+      ['infosystems', ['reichman_infosystems']],
+      ['cs', ['hackeru_cs']],
+      ['medicine', ['reidman_medicine']],
+    ] as const) {
+      const html = renderToStaticMarkup(
+        await ProgramPage({ params: Promise.resolve({ programId: hub }) }),
+      );
+      for (const id of excluded) expect(paths(html), hub).not.toContain('/programs/' + id);
+    }
+    const culinary = renderToStaticMarkup(
+      await ProgramPage({ params: Promise.resolve({ programId: 'culinary_arts' }) }),
+    );
+    expect(paths(culinary)).toContain('/programs/danon_culinary_arts');
+  });
 
   it('links Reidman to the complementary-medicine hub and its new school siblings', async () => {
     const related = await getPublicRelatedPrograms('reidman_medicine');
