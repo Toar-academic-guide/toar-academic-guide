@@ -1,3 +1,4 @@
+import { haifaNursingPathways } from './haifaNursingPathways';
 export const nursingSource = {
   url: 'https://www1.health.gov.il/en/nursing/study/programs-institutions/bachelors-degree-institutions/',
   checkedDate: '2026-11-18',
@@ -156,4 +157,5 @@ export const nursingFaq = [
     question: 'האם יש הסבת אקדמאים לסיעוד?',
     answer: `כן. ברשימת משרד הבריאות מופיע מסלול הסבה לבעלי תואר אקדמי ב-${nursingRetrainingCount} מסגרות. תנאי הקבלה וההכרה בלימודים קודמים נקבעים בכל מוסד, ולכן כדאי לבדוק באתר המוסד.`,
   },
+  haifaNursingPathways.faq,
 ];

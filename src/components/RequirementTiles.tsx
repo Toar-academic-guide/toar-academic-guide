@@ -12,6 +12,7 @@ export default function RequirementTiles({
   showCalculatorLink = false,
   preserveRequirements = false,
   verificationIssue,
+  haifaNursingPathways = false,
 }: {
   program: Program;
   institutionId: string;
@@ -19,6 +20,7 @@ export default function RequirementTiles({
   showCalculatorLink?: boolean;
   preserveRequirements?: boolean;
   verificationIssue?: string;
+  haifaNursingPathways?: boolean;
 }) {
   const { model } = selectRequirementTiles({
     program,
@@ -33,6 +35,7 @@ export default function RequirementTiles({
           programId={program.id}
           institutionId={institutionId}
           requirements={requirements}
+          haifaNursingPathways={haifaNursingPathways}
         />
         <TechnionThresholdNotice programId={program.id} institutionId={institutionId} />
       </>
@@ -105,7 +108,11 @@ export default function RequirementTiles({
           פרטים נוספים
         </summary>
         <div className="pt-1">
-          <RequirementList items={details} formulaOverview />
+          <RequirementList
+            items={details}
+            formulaOverview
+            haifaNursingPathways={haifaNursingPathways}
+          />
         </div>
       </details>
     </div>

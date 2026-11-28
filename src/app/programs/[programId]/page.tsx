@@ -1,3 +1,4 @@
+import HaifaNursingPathways from '@/components/seo/HaifaNursingPathways';
 import ProgramTrackedLink from '@/components/ProgramTrackedLink';
 import ProgramName from '@/components/ProgramName';
 import { RelatedPrograms } from '@/components/seo/CatalogueLinks';
@@ -613,6 +614,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                             showCalculatorLink
                             institutionId={institution.id}
                             requirements={displayRequirements}
+                            haifaNursingPathways={isNursingHub && institution.id === 'haifa'}
                           />
                           {(source.fullDetailsPath ||
                             officialLink ||
@@ -712,6 +714,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                 : related.programs
             }
           />
+          {isNursingHub && program.isListed !== false && <HaifaNursingPathways />}
           {isNursingHub && <NursingFaq />}
           {isNursingRelatedSubject && <NursingRelatedLink />}
         </section>

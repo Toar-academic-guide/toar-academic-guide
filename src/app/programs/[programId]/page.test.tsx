@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import { haifaNursingPathways } from '@/data/haifaNursingPathways';
+
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InstitutionId } from '@/data/institutions';
@@ -307,7 +309,27 @@ describe('ProgramPage', () => {
     const faq = graph.filter((node: { '@type': string }) => node['@type'] === 'FAQPage');
     expect(faq).toHaveLength(1);
     expect(faq[0]['@id']).toBe('https://findmyway.co.il/programs/nursing#faq');
-    expect(faq[0].mainEntity).toHaveLength(3);
+    expect(faq[0].mainEntity).toHaveLength(4);
+    const pathways = container.querySelector('#haifa-nursing-pathways')!;
+    expect(pathways.querySelector('h2')?.textContent).toBe(haifaNursingPathways.heading);
+    expect(pathways.querySelector('h2 + p')?.textContent).toBe(haifaNursingPathways.answer);
+    expect(pathways.querySelectorAll('h3')).toHaveLength(2);
+    expect([...pathways.querySelectorAll('li')].map((x) => x.textContent)).toEqual([
+      ...haifaNursingPathways.mechinaEntry,
+      ...haifaNursingPathways.degreeEntry,
+      ...haifaNursingPathways.healthTrack,
+    ]);
+    expect(pathways.textContent).toContain('120 ומעלה');
+    expect(pathways.textContent).toContain('115 ומעלה');
+    expect(pathways.textContent).not.toMatch(/מקור|נבדק|עודכן|האוניברסיטה הפתוחה|ההרשמה פתוחה/);
+    expect(pathways.querySelectorAll('a[href^="http"]')).toHaveLength(0);
+    expect(pathways.querySelector('a')?.getAttribute('href')).toBe('/programs/haifa_nursing');
+    expect(
+      [...container.querySelectorAll('a[href="#haifa-nursing-pathways"]')].map(
+        (x) => x.textContent,
+      ),
+    ).toEqual(['בוגרי מגמת בריאות', 'מכינת המדעים של האוניברסיטה']);
+    expect(pathways.nextElementSibling?.id).toBe('faq');
     expect(
       faq[0].mainEntity.flatMap((item: { name: string; acceptedAnswer: { text: string } }) => [
         item.name,
