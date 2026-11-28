@@ -16,6 +16,7 @@ const staticPages = new Set([
   '/sekhem-calculator',
   '/calculator',
   '/psychometric-dates',
+  '/registration-dates',
   '/psychometric-two-domain',
   '/amirnet',
   '/psychometric-accommodations',

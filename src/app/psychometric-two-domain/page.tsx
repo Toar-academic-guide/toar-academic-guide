@@ -163,6 +163,9 @@ export default function Page() {
 
           <section aria-labelledby="admissions" className={styles.section}>
             <h2 id="admissions">איזה ציון ייחשב בקבלה לתשפ״ח?</h2>
+            <Link className={styles.registrationLink} href="/registration-dates#year-5788">
+              מתי נפתחת ההרשמה לתשפ״ח
+            </Link>
             <p id="admissions-answer">
               איזה ציון פסיכומטרי ייחשב בקבלה? זה תלוי במוסד ובשנת הלימודים. בטבלה כאן מובא הכלל שכל
               מוסד פרסם לתשפ״ח. באוניברסיטת בן־גוריון, לנבחנים שלפני דצמבר <bdi dir="ltr">2026</bdi>{' '}

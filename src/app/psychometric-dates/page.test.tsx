@@ -64,7 +64,7 @@ it('renders sourced semester dates without filling unpublished deadlines', async
     'פתיחת הרשמה: 31.1.2027. שנת הלימודים מתחילה באוקטובר 2027.',
   );
   expect(autumnRows[2].textContent).toContain('פתיחת הרשמה לשנת תשפ"ח: 01.11.2026.');
-  expect(within(section).queryAllByRole('link')).toHaveLength(0);
+  expect(within(section).getByRole('link').getAttribute('href')).toBe('/registration-dates');
   expect(Object.values(semesterValiditySources)).toEqual([
     'https://admissions.technion.ac.il/registeration-dates/',
     'https://admissions.technion.ac.il/technion_psychometri/',
