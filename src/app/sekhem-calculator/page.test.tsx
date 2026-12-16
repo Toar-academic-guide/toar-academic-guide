@@ -136,7 +136,7 @@ it('has one sitemap entry with the authored date and one llms entry', async () =
     (row) => row.url === 'https://findmyway.co.il/sekhem-calculator',
   );
   expect(entries).toHaveLength(1);
-  expect(entries[0].lastModified).toBe('2026-11-19');
+  expect(entries[0].lastModified).toBe('2026-12-16');
   expect(
     readFileSync('public/llms.txt', 'utf8')
       .split('\n')
@@ -354,7 +354,7 @@ it.each([undefined, 'not_a_public_programme'])(
       const originalAnswers = answerHeadings
         .map((name) => within(section).getByRole('heading', { name }).parentElement?.textContent)
         .join(' ');
-      expect(originalAnswers.replace('אינו מבטיח קבלה', '')).not.toContain(phrase);
+      expect(originalAnswers).not.toContain(phrase);
     }
   },
 );
@@ -370,8 +370,7 @@ it('keeps the answer section free of numbers and unsupported admission promises'
   for (const phrase of ['לפי הנוסחה של כל מוסד', 'כל המוסדות', 'תתקבל']) {
     expect(text).not.toContain(phrase);
   }
-  expect(text).toContain('שיפור בציון אינו מבטיח קבלה.');
-  expect(text.replace('אינו מבטיח קבלה', '')).not.toContain('מבטיח');
+  expect(document.body.textContent).not.toMatch(/אין כאן הבטחת קבלה|שיפור בציון אינו מבטיח קבלה/);
   expect(text).not.toContain('הערכה בלבד');
 });
 

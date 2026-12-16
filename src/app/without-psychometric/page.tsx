@@ -16,11 +16,12 @@ import styles from './page.module.css';
 
 export const dynamic = 'force-dynamic';
 
-const title = 'לימודים בלי פסיכומטרי: מסלולים לפי ממוצע בגרות | MyWay';
+const title = 'לימודים בלי פסיכומטרי ופטור מפסיכומטרי: כל המסלולים | MyWay';
 const description =
-  'תוכניות לימוד עם מסלול קבלה לפי בגרות ללא פסיכומטרי. תנאים ומועד בדיקה לכל מסלול.';
+  'כל הדרכים לפטור מפסיכומטרי במקום אחד: קבלה לפי ממוצע בגרות, מכינה, SAT, הנדסאי, תואר קודם ומסלולים ייעודיים. בדקו לאן הבגרות שלכם כבר מספיקה.';
 const canonical = absoluteUrl('/without-psychometric');
-const faq = [...alternatives.prep.faq, ...alternatives.sat.faq];
+const faq = [...alternatives.prep.faq, ...alternatives.sat.faq, ...alternatives.exemption.faq];
+const accommodationsLabel = 'התאמות בפסיכומטרי';
 const satColumns = [
   ['sat', 'SAT'],
   ['act', 'ACT'],
@@ -82,6 +83,35 @@ export default async function WithoutPsychometricPage() {
               <AdmissionGuidanceText text={alternatives.prep.intro} />
             </p>
           </header>
+
+          <section className={styles.guidance} aria-labelledby="exemption-heading">
+            <h2 id="exemption-heading">{alternatives.exemption.title}</h2>
+            <p>
+              <AdmissionGuidanceText text={alternatives.exemption.answer} />
+            </p>
+            <ul className={styles.routes}>
+              {alternatives.exemption.routes.map(({ name, text, href, label }) => (
+                <li key={href}>
+                  <h3>{name}</h3>
+                  <p>{text}</p>
+                  <Link href={href}>{label}</Link>
+                </li>
+              ))}
+            </ul>
+            <div className={styles.accommodations}>
+              <div>
+                <h3>פטור בגלל לקות למידה או קשב?</h3>
+                <p>
+                  בפסיכומטרי מקבלים התאמות במקום פטור: תוספת זמן, בחינה ממוחשבת, השמעת הבחינה ועוד.
+                </p>
+              </div>
+              <Link href="/psychometric-accommodations">{accommodationsLabel}</Link>
+            </div>
+            <div className={styles.calculator}>
+              <p>הזינו את ציוני הבגרות, בלי פסיכומטרי, וראו לאן אתם כבר עומדים בתנאים.</p>
+              <Link href="/calculator">בדקו את הבגרות שלכם במחשבון</Link>
+            </div>
+          </section>
 
           <section className={styles.guidance} aria-labelledby="prep-choice-heading">
             <h2 id="prep-choice-heading">{alternatives.prep.title}</h2>
@@ -181,7 +211,14 @@ export default async function WithoutPsychometricPage() {
               <div className={styles.faq} key={question}>
                 <h3>{question}</h3>
                 <p>
-                  <AdmissionGuidanceText text={answer} />
+                  {answer.endsWith(`${accommodationsLabel}.`) ? (
+                    <>
+                      {answer.slice(0, -accommodationsLabel.length - 1)}
+                      <Link href="/psychometric-accommodations">{accommodationsLabel}</Link>.
+                    </>
+                  ) : (
+                    <AdmissionGuidanceText text={answer} />
+                  )}
                 </p>
                 {question === 'האם מכינה מחליפה בגרות או פסיכומטרי?' && (
                   <Link href="/programs/prep">לטבלת המכינות</Link>
