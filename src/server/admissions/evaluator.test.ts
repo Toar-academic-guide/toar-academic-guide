@@ -2369,6 +2369,80 @@ describe('evaluateAdmissionsForProgram', () => {
     );
   });
 
+  describe.each(['economics', 'tau_economics'])('TAU economics (%s)', (degreeId) => {
+    const program = { ...tauPsychology, id: degreeId, name: 'כלכלה', thresholds: { tau: 670 } };
+
+    it.each([
+      [610, 108, 632, 4, undefined, 'below'],
+      [580, 110, 627, 4, undefined, 'below'],
+      [620, 110, 648, 4, undefined, 'accepted'],
+      [619, 110, 649, 4, undefined, 'below'],
+      [600, 115, 650, 4, undefined, 'accepted'],
+      [599, 115, 650, 4, undefined, 'below'],
+      [590, 110, 632, 5, 135, 'accepted'],
+      [590, 110, 632, 5, 134, 'below'],
+      [610, 108, 632, 4, 135, 'below'],
+    ] as const)(
+      'checks psychometric %i, bagrut %i, hatama %i, math units %i and quantitative %s',
+      async (psychometric, bagrut, hatama, mathUnits, psychometricMath, decision) => {
+        const fetcher = vi
+          .fn<typeof fetch>()
+          .mockResolvedValueOnce(Response.json({ data: { getLastScore: { body: { hatama } } } }))
+          .mockResolvedValueOnce(
+            Response.json({
+              data: {
+                getProgramByIdAndLang: {
+                  nid: '11821',
+                  field_plain_id_programs: ['101111050000'],
+                  receipt_threshol: [610],
+                  rejection_thresh: [609],
+                },
+              },
+            }),
+          );
+        const report = await evaluateAdmissionsForProgram({
+          input: {
+            degreeId,
+            psychometric,
+            bagrut,
+            extraInputs: { psychometricEnglish: 120, mathUnits, mathGrade: 80, psychometricMath },
+          },
+          program,
+          institutions,
+          fetcher,
+        });
+        expect(report.results[0]).toMatchObject({
+          linkedInstitutionId: 'tau',
+          kind: 'exact',
+          decision,
+        });
+        if (decision === 'accepted') {
+          expect(report.results[0]).toMatchObject({ score: hatama, threshold: 610 });
+        }
+      },
+    );
+
+    it('still enforces English before checking the score', async () => {
+      const fetcher = vi.fn<typeof fetch>();
+      const report = await evaluateAdmissionsForProgram({
+        input: {
+          degreeId,
+          psychometric: 700,
+          bagrut: 110,
+          extraInputs: { psychometricEnglish: 99 },
+        },
+        program,
+        institutions,
+        fetcher,
+      });
+      expect(report.results[0]).toMatchObject({
+        decision: 'below',
+        explanation: expect.stringContaining('אנגלית'),
+      });
+      expect(fetcher).not.toHaveBeenCalled();
+    });
+  });
+
   it('correctly returns open_admission for Open University and other open institutions', async () => {
     const openProgram: CatalogueProgram = {
       id: 'open_cs',
