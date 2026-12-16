@@ -72,7 +72,8 @@ describe('ProgramPage', () => {
     expect(label?.textContent).toMatch(/עילית ומועדי\u00A02027–2028/);
     expect(link.textContent).toMatch(/ומועדי\u00A02027–2028/);
     expect(link.textContent).not.toMatch(/ומועדי2027/);
-    const calculator = screen.getByRole('link', { name: 'איך מחשבון סיכויי הקבלה עובד' });
+    const calculator = screen.getByRole('link', { name: 'בדקו מסלולים נתמכים' });
+    expect(calculator.getAttribute('href')).toBe('/calculator');
     expect(calculator.parentElement).toBe(link.parentElement);
     expect(link.parentElement?.className).toContain('gap-x-6');
   });

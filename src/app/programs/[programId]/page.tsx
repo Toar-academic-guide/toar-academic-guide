@@ -7,7 +7,12 @@ import {
   loadSekhemCalculatorOfferings,
 } from '@/lib/sekhemCalculatorSupport';
 import SekhemCalculatorLink from '@/components/seo/SekhemCalculatorLink';
-import { getPublicRelatedPrograms, getPublicSubjectHub } from '@/lib/publicCatalogueLinks';
+import {
+  getPublicBrowseLinks,
+  getPublicRelatedPrograms,
+  getPublicSubjectHub,
+} from '@/lib/publicCatalogueLinks';
+import EngineeringGuide from '@/components/seo/EngineeringGuide';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import WayPageShell from '@/components/WayPageShell';
@@ -215,6 +220,18 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
   if (!pageData) {
     const subject = await getPublicSubjectHub(programId);
     if (!subject) notFound();
+    if (programId === 'engineering') {
+      const { hubs } = await getPublicBrowseLinks();
+      return (
+        <WayPageShell>
+          <EngineeringGuide
+            title={subject.hub.name}
+            hubs={hubs}
+            atudaLabel={<AtudaLinkText text={atudaLinksBySubject.engineering} />}
+          />
+        </WayPageShell>
+      );
+    }
     if (programId === 'prep') {
       return (
         <WayPageShell>

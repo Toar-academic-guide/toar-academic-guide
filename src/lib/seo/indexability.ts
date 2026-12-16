@@ -23,6 +23,8 @@ export async function isIndexableProgram(id: string, catalogue?: Catalogue): Pro
     canonicalProgramId(id) === id &&
     !id.startsWith('mon_') &&
     !!program &&
+    // Broad institution categories have no programme-specific admission requirements.
+    id !== `${program.institutionId}_engineering` &&
     program.isListed !== false &&
     institutions.some((institution) => program.linkedInstitutionIds.includes(institution.id)) &&
     // A subject page that links to no programme page is a thin hub: noindex,follow.
