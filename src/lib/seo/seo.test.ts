@@ -295,7 +295,8 @@ describe('crawl policy', () => {
     expect(urls).not.toContain(`${SITE_URL}/programs/ono_medicine`);
     expect(urls).toContain(`${SITE_URL}/programs/ono_nursing`);
     expect(urls).toContain(`${SITE_URL}/atuda`);
-    expect(urls).toHaveLength(446);
+    expect(urls).toContain(`${SITE_URL}/programs/shenkar_softwareeng`);
+    expect(urls).toHaveLength(447);
     for (const id of ['haifa_fine_arts', 'shenkar_fine_arts', 'tau_multidisciplinary_arts']) {
       expect(urls).toContain(`${SITE_URL}/programs/${id}`);
     }

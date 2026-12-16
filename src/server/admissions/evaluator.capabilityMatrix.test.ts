@@ -524,7 +524,7 @@ function comparePairs(a: MatrixRow, b: MatrixRow): number {
 
 it('preserves the pre-college capability matrix except approved medicine and duplicate-ID corrections', async () => {
   capture.rows.length = 0;
-  // This frozen matrix predates the 25 new college routes and Ono's
+  // This frozen matrix predates the sourced college routes and Ono's
   // behavioural-sciences route and the three fine-arts programmes. Their
   // no-formula behavior is checked separately, including exact programme IDs.
   const newCollegeIds = new Set([
@@ -532,7 +532,7 @@ it('preserves the pre-college capability matrix except approved medicine and dup
     ...fineArtsProgrammes.map((program) => program.id),
     'ono_psychology',
   ]);
-  expect(newCollegeIds.size).toBe(29);
+  expect(newCollegeIds.size).toBe(30);
   const staticPrograms = getStaticCataloguePrograms().filter(
     (program) => !newCollegeIds.has(program.id),
   );
@@ -718,6 +718,7 @@ it('keeps each sourced college route at requirements-only with no admissions dec
     david_yellin_secondary_education: ['manual_gate', 'requirements_only', 'unknown'],
     david_yellin_special_education: ['manual_gate', 'requirements_only', 'unknown'],
     david_yellin_non_formal_education: ['manual_gate', 'requirements_only', 'unknown'],
+    shenkar_softwareeng: ['manual_gate', 'requirements_only', 'unknown'],
   } as const;
   const expectedRouteIds = Object.keys(expectedRouteResults);
   expect(collegeProgrammes.map((program) => program.id)).toEqual(expectedRouteIds);
@@ -754,7 +755,7 @@ it('keeps each sourced college route at requirements-only with no admissions dec
       expect(report.results[0].explanation).toContain('תנאים ייחודיים לחוג אינם מפורטים');
     }
   }
-  expect(capture.rows).toHaveLength(25);
+  expect(capture.rows).toHaveLength(expectedRouteIds.length);
   for (const row of capture.rows) {
     expect(row[3], row[0]).toBe(
       expectedRouteResults[row[0] as keyof typeof expectedRouteResults][0],

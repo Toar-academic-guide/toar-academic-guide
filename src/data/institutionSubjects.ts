@@ -120,6 +120,7 @@ const VERIFIED_SUBJECT_NAMES: Readonly<Record<string, string>> = {
   rubin_classical: 'מוזיקה',
   jerusalem_academy_dance: 'מחול',
   achva_education: 'חינוך והוראה',
+  shenkar_softwareeng: 'הנדסת תוכנה',
   beit_berl_criminology: 'קרימינולוגיה',
 };
 
