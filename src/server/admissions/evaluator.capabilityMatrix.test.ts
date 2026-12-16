@@ -750,10 +750,11 @@ it('keeps each sourced college route at requirements-only with no admissions dec
       expect(report.results[0].explanation, program.id).not.toContain(inheritedClaim);
     }
     if (program.id === 'beit_berl_ai_education') {
-      expect(report.results[0].explanation).toContain('תנאי הקבלה למסלול אינם מפורטים');
+      expect(report.results[0].explanation).toContain('הענקת התואר מותנית');
     }
     if (program.id === 'david_yellin_non_formal_education') {
-      expect(report.results[0].explanation).toContain('תנאים ייחודיים לחוג אינם מפורטים');
+      expect(report.results[0].explanation).toContain('ועדת קבלה וריאיון אישי');
+      expect(report.results[0].explanation).not.toMatch(/92|95|540|110/);
     }
   }
   expect(capture.rows).toHaveLength(expectedRouteIds.length);

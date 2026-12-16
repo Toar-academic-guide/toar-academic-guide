@@ -9,6 +9,7 @@ import {
   type OfficialProgramme,
 } from '@/data/degrees/reviewedInstitutionProgrammes';
 import { isInstitutionCategory } from '@/data/degrees/institutionProgrammeIdentity';
+import { isSourcedCollegeProgrammeId } from '@/data/degrees/collegeProgrammes';
 import { catalogueSubjectName } from '@/data/institutionSubjects';
 import { applyCatalogueContentRepair } from '@/data/admissions/catalogueContentRepair';
 import { institutionProgramName } from '@/lib/institutionProgramName';
@@ -383,7 +384,10 @@ export async function getPublicProgramRequirementSources({
         ? officialUrl(prep.officialUrl, institution.id, {
             fallbackToWebsite: false,
           })
-        : (ee?.officialUrl ?? officialUrl(sourceDetail?.programUrl, institution.id)),
+        : (ee?.officialUrl ??
+          officialUrl(sourceDetail?.programUrl, institution.id, {
+            trackReferral: !isSourcedCollegeProgrammeId(sourceProgram.id),
+          })),
       ...([
         'tlvyaffo_cs',
         'mta_cs',
