@@ -77,7 +77,7 @@ it('publishes a self-canonical indexable route in the sitemap', async () => {
   expect(metadata.robots).toBeUndefined();
   const entries = (await sitemap()).filter((entry) => entry.url === metadata.alternates?.canonical);
   expect(entries).toHaveLength(1);
-  expect(entries[0].lastModified).toBe('2026-11-10');
+  expect(entries[0].lastModified).toBe('2026-11-19');
 });
 
 it('renders all five SAT rows with the approved exclusions and one matching six-item FAQ', async () => {

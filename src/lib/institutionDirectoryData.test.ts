@@ -23,6 +23,38 @@ beforeEach(() => {
 });
 
 describe('public institution directory', () => {
+  it('applies the approved provider dispositions without deleting legacy identities', async () => {
+    const { institutions } = await getPublicInstitutionDirectoryData();
+    expect(institutions.some((row) => row.id === 'broshim')).toBe(false);
+    expect((await getPublicInstitutionPageData('broshim'))?.institution.id).toBe('broshim');
+    expect(getStaticCataloguePrograms().filter((p) => p.institutionId === 'broshim')).toHaveLength(
+      3,
+    );
+    expect(
+      getStaticCataloguePrograms()
+        .filter((p) => p.institutionId === 'broshim')
+        .every((p) => p.isListed === false),
+    ).toBe(true);
+    expect(institutions.find((row) => row.id === 'mon_12341189852')?.sourceUrl).toBe(
+      'https://www.netanya.muni.il/Residents/Education/SecondaryEducation/SSchools/Pages/tichontelaviv.aspx',
+    );
+    for (const id of [
+      'mon_12341148232',
+      'mon_12341162554',
+      'mon_12220696299',
+      'pardeshana',
+      'mon_12341091770',
+      'mon_12341203595',
+      'mon_12341167263',
+      'mon_12341138306',
+    ]) {
+      const row = institutions.find((entry) => entry.id === id);
+      expect(row, id).toBeDefined();
+      expect(row?.sourceUrl, id).toBeNull();
+    }
+    expect(institutions.find((row) => row.id === 'hadassah')?.sourceUrl).toContain('jmc.ac.il');
+  });
+
   it('keeps all directory identities and real programme links without aliases or internal metadata', async () => {
     const { institutions } = await getPublicInstitutionDirectoryData();
     const ids = institutions.map((i) => i.id);
