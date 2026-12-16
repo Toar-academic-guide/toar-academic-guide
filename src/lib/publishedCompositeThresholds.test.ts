@@ -74,6 +74,7 @@ export const STATIC_THRESHOLD_PAGE_IDS = [
   'tau_psychology',
   'tau_socialwork',
   'technion_ee',
+  'technion_industrial',
   'technion_me',
 ];
 
@@ -95,7 +96,7 @@ describe('published composite threshold selector', () => {
     expect(selected.filter(Boolean).sort()).toEqual(STATIC_THRESHOLD_PAGE_IDS);
     // Approved test update: Jorje 2026-10-29, haifa_psychology and psychology become exact in the Haifa formula PR
     // haifa_cs added: official Haifa 3210 סכם 700 (תשפ״ז), approved by CEO 2026-10-30.
-    expect(STATIC_THRESHOLD_PAGE_IDS).toHaveLength(55);
+    expect(STATIC_THRESHOLD_PAGE_IDS).toHaveLength(56);
   });
 
   it.each([
