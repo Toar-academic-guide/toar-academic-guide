@@ -11,6 +11,7 @@ import {
 } from '@/lib/publicCataloguePages';
 import { buildSubjectHubs, getPublicSubjectHub } from '@/lib/publicCatalogueLinks';
 import { isIndexableInstitution, isIndexableProgram } from './indexability';
+import { socialHumanitiesDescription } from './socialHumanities';
 import { SITE_NAME } from '@/lib/site';
 import { industrialPrograms, industrialRows } from '@/data/industrialEngineering';
 import { withBet } from '@/lib/hebrew';
@@ -245,6 +246,14 @@ export async function buildProgramMetadata(id: string): Promise<Metadata> {
   if (!data) {
     const subject = await getPublicSubjectHub(id);
     if (!subject) return {};
+    if (id === 'social_humanities') {
+      return pageMetadata(
+        'תואר רב תחומי (B.A.) — תנאי קבלה ומוסדות',
+        socialHumanitiesDescription(subject),
+        '/programs/social_humanities',
+        subject.hub.programLinks > 0,
+      );
+    }
     if (id === 'engineering') {
       return pageMetadata(
         'לימודי הנדסה: תנאי קבלה לפי תחום ומוסד 2027',
