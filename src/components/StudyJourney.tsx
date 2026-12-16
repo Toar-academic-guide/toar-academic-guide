@@ -1,5 +1,7 @@
 'use client';
 
+import PsychometricFormat, { TechnionScore } from './PsychometricFormat';
+
 import { ISSUE_370_UNREVIEWED_CALCULATOR_PAIRS } from '@/data/admissions/unreviewedCalculatorPairs';
 import { savedAcademicRevision } from '@/lib/sekhemProfile';
 import { resultCalculatorHref } from '@/lib/resultCalculatorLink';
@@ -187,6 +189,19 @@ interface Draft {
   psyMode?: 'score' | 'target' | 'none';
   selectedRowId?: string;
 }
+function resetPsychometric(
+  scores: AcademicScores,
+  psychometricFormat?: 'two_domain',
+): AcademicScores {
+  return {
+    ...scores,
+    psychometric: undefined,
+    ...(scores.admissions?.psychometricFormat || psychometricFormat
+      ? { admissions: { ...scores.admissions, psychometricFormat } }
+      : {}),
+  };
+}
+
 const EMPTY: Draft = { fields: [], locations: ['all'], types: ['all'], scores: {} };
 function readDraft(): Draft | null {
   try {
@@ -481,7 +496,10 @@ export default function StudyJourney({
           bagrutPaths: keepBagrutInput
             ? { ...scores.bagrut, ...current.bagrutPaths, ...current.scores.bagrut }
             : scores.bagrut,
-          psyMode: scores.psychometric?.overall ? 'score' : 'none',
+          psyMode:
+            scores.psychometric?.overall || scores.admissions?.psychometricFormat
+              ? 'score'
+              : 'none',
           target: undefined,
         };
       });
@@ -690,7 +708,11 @@ export default function StudyJourney({
             degreeIds,
             psychometric: target ?? scores.psychometric?.overall,
             bagrut: scores.bagrut?.weightedAverage,
-            extraInputs: admissionsExtraInputsFromAcademicScores(scores),
+            extraInputs: admissionsExtraInputsFromAcademicScores(
+              target !== undefined && scores.admissions?.psychometricFormat
+                ? resetPsychometric(scores)
+                : scores,
+            ),
           });
           Object.assign(found, batch.reports);
           failed.push(...batch.failedDegreeIds);
@@ -804,7 +826,9 @@ export default function StudyJourney({
       match_count: groups.filter((group) => group === 'match').length,
       improve_count: groups.filter((group) => group === 'improve').length,
       explore_count: groups.filter((group) => group === 'explore').length,
-      has_psychometric: !!draft.scores.psychometric?.overall,
+      has_psychometric: !!(
+        draft.scores.psychometric?.overall || draft.scores.admissions?.psychometricFormat
+      ),
       has_bagrut: !!(draft.scores.bagrut?.weightedAverage || draft.scores.bagrut?.subjectRecord),
     });
   }, [
@@ -1478,7 +1502,7 @@ export default function StudyJourney({
                 onClick={() => {
                   patch({
                     psyMode: 'target',
-                    scores: { ...draft.scores, psychometric: undefined },
+                    scores: resetPsychometric(draft.scores),
                   });
                   go('psy-target');
                 }}
@@ -1491,7 +1515,7 @@ export default function StudyJourney({
                   patch({
                     psyMode: 'none',
                     target: undefined,
-                    scores: { ...draft.scores, psychometric: undefined },
+                    scores: resetPsychometric(draft.scores),
                   });
                   go('review');
                 }}
@@ -1513,31 +1537,41 @@ export default function StudyJourney({
               } else go('review');
             }}
           >
-            <label className="journey-number-label">
-              {step === 'psy-score' ? 'ציון כללי' : 'ציון יעד'}
-              <input
-                type="number"
-                inputMode="numeric"
-                min={200}
-                max={800}
-                step={1}
-                required
-                value={
-                  step === 'improve'
-                    ? (simulation ?? '')
-                    : step === 'psy-target'
-                      ? (draft.target ?? '')
-                      : (draft.scores.psychometric?.overall ?? '')
-                }
-                onChange={(event) => {
-                  const value = event.target.value ? Number(event.target.value) : undefined;
-                  if (step === 'improve') setSimulation(value);
-                  else if (step === 'psy-target') patch({ target: value });
-                  else
-                    patchScores({ psychometric: { ...draft.scores.psychometric, overall: value } });
-                }}
+            {step === 'psy-score' && (
+              <PsychometricFormat
+                format={draft.scores.admissions?.psychometricFormat}
+                onChange={(format) => patch({ scores: resetPsychometric(draft.scores, format) })}
               />
-            </label>
+            )}
+            {(step !== 'psy-score' || !draft.scores.admissions?.psychometricFormat) && (
+              <label className="journey-number-label">
+                {step === 'psy-score' ? 'ציון כללי' : 'ציון יעד'}
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={200}
+                  max={800}
+                  step={1}
+                  required
+                  value={
+                    step === 'improve'
+                      ? (simulation ?? '')
+                      : step === 'psy-target'
+                        ? (draft.target ?? '')
+                        : (draft.scores.psychometric?.overall ?? '')
+                  }
+                  onChange={(event) => {
+                    const value = event.target.value ? Number(event.target.value) : undefined;
+                    if (step === 'improve') setSimulation(value);
+                    else if (step === 'psy-target') patch({ target: value });
+                    else
+                      patchScores({
+                        psychometric: { ...draft.scores.psychometric, overall: value },
+                      });
+                  }}
+                />
+              </label>
+            )}
             {step === 'psy-score' && (
               <div className="journey-score-sections">
                 {(
@@ -1555,6 +1589,7 @@ export default function StudyJourney({
                       min={50}
                       max={150}
                       step={1}
+                      required={!!draft.scores.admissions?.psychometricFormat}
                       value={draft.scores.psychometric?.[key] ?? ''}
                       onChange={(event) =>
                         patchScores({
@@ -1568,6 +1603,9 @@ export default function StudyJourney({
                   </label>
                 ))}
               </div>
+            )}
+            {step === 'psy-score' && draft.scores.admissions?.psychometricFormat && (
+              <TechnionScore {...draft.scores.psychometric} />
             )}
             {step !== 'psy-score' && <p className="journey-helper">בדקו מה ציון היעד פותח לכם.</p>}
             <div className="journey-actions">
@@ -1605,7 +1643,9 @@ export default function StudyJourney({
                   'פסיכומטרי',
                   draft.target
                     ? `ציון יעד: ${draft.target}`
-                    : (draft.scores.psychometric?.overall ?? 'ללא ציון כרגע'),
+                    : draft.scores.admissions?.psychometricFormat
+                      ? `מילולי ${draft.scores.psychometric?.verbal}, כמותי ${draft.scores.psychometric?.quantitative}, אנגלית ${draft.scores.psychometric?.english}`
+                      : (draft.scores.psychometric?.overall ?? 'ללא ציון כרגע'),
                   'psy-mode',
                 ],
               ].map(([label, value, target]) => (

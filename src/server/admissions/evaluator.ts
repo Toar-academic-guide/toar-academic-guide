@@ -132,6 +132,7 @@ import {
 import { runBguEngineeringAdmissionsProof } from '@/server/ingestion/adapters/bguEngineeringAdmissions';
 import { getProgramVerificationArtifact } from '@/data/admissions/tauProgramVerification';
 import { getHaifaInformationSystemsTrackArtifact } from '@/data/admissions/haifaInformationSystemsVerification';
+import { technionEnglishGap, technionPsychometric } from '@/lib/technionPsychometric';
 import { TECHNION_MEDICINE_INVITATION_THRESHOLD } from '@/data/admissions/technionThresholds';
 import {
   getCodeReviewedTechnionWinterVerification,
@@ -241,6 +242,9 @@ export async function evaluateAdmissionsForProgram(args: {
       (item) => item.institutionId === result.linkedInstitutionId,
     );
     const institutionId = result.linkedInstitutionId;
+    if (result.psychometricRequirement) {
+      return { ...result, snapshot: createAdmissionsEvaluationSnapshot({ input, result }) };
+    }
     const usesProxy =
       !(program.id === 'architecture' && institutionId === 'tau') &&
       normalized.proxyInstitutions.has(institutionId) &&
@@ -328,10 +332,12 @@ function withVerifiedAdmissionInformation(
     return result;
 
   const verificationNote = `נתוני הבסיס אומתו למחזור ${contract.admissionCycle}.`;
-  const showVerificationNote = !(
-    result.linkedInstitutionId === 'bgu' &&
-    (input.degreeId === 'bgu_medicine' || input.degreeId === 'medicine')
-  );
+  const showVerificationNote =
+    !input.extraInputs?.psychometricFormat &&
+    !(
+      result.linkedInstitutionId === 'bgu' &&
+      (input.degreeId === 'bgu_medicine' || input.degreeId === 'medicine')
+    );
 
   if (result.capability === 'exact') {
     return result.scoreAssessment || !showVerificationNote
@@ -371,7 +377,7 @@ async function evaluateCapabilityEntries(args: {
   fetcher?: typeof fetch;
   now: Date;
 }): Promise<AdmissionsEvaluationResult[]> {
-  const { input, program, institutions, capabilityEntries, fetcher, now } = args;
+  const { program, institutions, capabilityEntries, fetcher, now } = args;
   const results = new Array<AdmissionsEvaluationResult | undefined>(capabilityEntries.length);
   const exactTasks: Array<() => Promise<void>> = [];
 
@@ -379,6 +385,72 @@ async function evaluateCapabilityEntries(args: {
     const institution = institutions.find((item) => item.id === entry.institutionId);
     if (!institution) {
       continue;
+    }
+
+    // Resolve per institution. A mixed report must never reuse Technion's total elsewhere.
+    let input = args.input;
+    const extra = input.extraInputs;
+    if (
+      extra?.psychometricFormat === 'two_domain' &&
+      program.type === 'academic' &&
+      program.isListed !== false &&
+      entry.capability !== 'open_admission'
+    ) {
+      if (institution.id !== 'technion') {
+        const guidance =
+          institution.id === 'huji'
+            ? 'באוניברסיטה העברית החוג קובע אם נדרש הציון הדו־תחומי, ציון בדגש כמותי או מילולי, או הגבוה מביניהם. האנגלית משמשת לסיווג בלבד.'
+            : institution.id === 'haifa'
+              ? 'בחיפה נדרש הציון הדו־תחומי שמופיע בדוח הציונים שלכם.'
+              : 'המחשבון תומך כאן בציון כללי מהמתכונת הקודמת בלבד.';
+        results[index] = {
+          ...requiredInputsResult(institution, ['psychometric_overall']),
+          psychometricRequirement: 'reported_score',
+          explanation: guidance,
+          nextAction: guidance,
+        };
+        continue;
+      }
+      const { psychometricMath, psychometricVerbal, psychometricEnglish } = extra;
+      if (
+        psychometricMath === undefined ||
+        psychometricVerbal === undefined ||
+        psychometricEnglish === undefined
+      ) {
+        results[index] = requiredInputsResult(institution, [
+          'psychometric_verbal',
+          'psychometric_math',
+          'psychometric_english',
+        ]);
+        continue;
+      }
+      const gap = technionEnglishGap(
+        psychometricEnglish,
+        ['technion_medicine', 'medicine'].includes(program.id),
+      );
+      if (gap) {
+        results[index] = {
+          institution: publicInstitutionShape(institution),
+          linkedInstitutionId: institution.id,
+          capability: 'exact',
+          kind: 'exact',
+          decision: 'below',
+          confidence: 'high',
+          psychometricRequirement: 'english_minimum',
+          sourceLabel: 'דרישת האנגלית',
+          explanation: gap,
+          nextAction: 'אפשר לשפר את הציון באנגלית בבחינת אמירנט.',
+        };
+        continue;
+      }
+      input = {
+        ...input,
+        psychometric: technionPsychometric(
+          psychometricVerbal,
+          psychometricMath,
+          psychometricEnglish,
+        ),
+      };
     }
 
     if (ISSUE_370_UNREVIEWED_CALCULATOR_PAIRS.has(`${program.id}__${institution.id}`)) {

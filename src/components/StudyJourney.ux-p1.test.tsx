@@ -43,6 +43,42 @@ describe('UX P1 subject selection', () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   });
 
+  it('sends three sections without a stale total from the calculator journey', async () => {
+    window.sessionStorage.setItem(
+      'myway_study_journey_v2',
+      JSON.stringify({
+        fields: ['cs'],
+        locations: ['all'],
+        types: ['all'],
+        scores: { psychometric: { overall: 700 } },
+        psyMode: 'score',
+      }),
+    );
+    render(<StudyJourney initialStep="psy-score" />);
+    fireEvent.click(await screen.findByRole('radio', { name: 'דו־תחומי' }));
+    expect(screen.queryByRole('spinbutton', { name: 'ציון כללי' })).toBeNull();
+    for (const [name, value] of [
+      ['מילולי', '130'],
+      ['כמותי', '140'],
+      ['אנגלית', '100'],
+    ]) {
+      fireEvent.change(screen.getByRole('spinbutton', { name }), { target: { value } });
+    }
+    expect(screen.getByText('659')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'המשיכו' }));
+    expect(screen.getByText('מילולי 130, כמותי 140, אנגלית 100')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'לגלות את האפשרויות שלי' }));
+    await waitFor(() => expect(state.evaluate).toHaveBeenCalled());
+    const [input] = state.evaluate.mock.calls[0];
+    expect(input.psychometric).toBeUndefined();
+    expect(input.extraInputs).toMatchObject({
+      psychometricFormat: 'two_domain',
+      psychometricVerbal: 130,
+      psychometricMath: 140,
+      psychometricEnglish: 100,
+    });
+  });
+
   it('does not link the psychometric score step to NITE', async () => {
     render(<StudyJourney initialStep="psy-score" />);
     expect(await screen.findByRole('spinbutton', { name: 'ציון כללי' })).toBeTruthy();

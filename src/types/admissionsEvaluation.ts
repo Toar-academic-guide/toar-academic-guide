@@ -152,6 +152,7 @@ export interface AdmissionsExtraInputs
   technionArchitectureExamScore?: number;
   technionArchitectureExamPassed?: boolean;
   technionArchitectureRequirementsConfirmed?: boolean;
+  psychometricFormat?: 'two_domain';
   psychometricMath?: number;
   psychometricVerbal?: number;
   psychometricEnglish?: number;
@@ -277,6 +278,7 @@ export interface FloorCheckRow {
 }
 
 export interface AdmissionsEvaluationResult {
+  psychometricRequirement?: 'english_minimum' | 'reported_score';
   stage?: 'academic';
   admissionCycle?: string;
   registrationStatus?: 'closed' | 'open' | 'unknown';

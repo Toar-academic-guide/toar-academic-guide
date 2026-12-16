@@ -308,6 +308,14 @@ export default function AcademicProfileForm({
     const admissions: NonNullable<AcademicScores['admissions']> = Object.fromEntries(
       Object.entries(bguQuantitative).filter(([, value]) => value !== undefined),
     );
+    if (
+      initialScores?.admissions?.psychometricFormat &&
+      overall === undefined &&
+      quantitative !== undefined &&
+      verbal !== undefined &&
+      english !== undefined
+    )
+      admissions.psychometricFormat = 'two_domain';
     if (bguEngineering !== undefined) admissions.bguEngineering = bguEngineering;
     if (
       bguQuantitative.bguPreparatoryAverage !== undefined &&

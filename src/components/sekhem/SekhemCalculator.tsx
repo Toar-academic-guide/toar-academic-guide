@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import PsychometricFormat, { TechnionScore } from '@/components/PsychometricFormat';
 import BagrutSubjectRows, {
   type BagrutSubjectRow,
   type BagrutFieldErrors,
@@ -112,6 +113,8 @@ export default function SekhemCalculator({
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
   const [rows, setRows] = useState(() => emptyRows());
+  const [psychometricFormat, setPsychometricFormat] =
+    useState<CalculatorProfile['psychometricFormat']>();
   const [psychometric, setPsychometric] = useState('');
   const [verbal, setVerbal] = useState('');
   const [quantitative, setQuantitative] = useState('');
@@ -243,6 +246,7 @@ export default function SekhemCalculator({
           ? inputs.rows
           : [{ label: '', units: '', grade: '', assessmentKind: 'exam' }],
       );
+      setPsychometricFormat(inputs.psychometricFormat);
       setPsychometric(inputs.psychometric);
       setVerbal(inputs.verbal);
       setQuantitative(inputs.quantitative);
@@ -283,6 +287,7 @@ export default function SekhemCalculator({
       return;
     const snapshot = {
       rows: subjectRowValues(rows),
+      psychometricFormat,
       psychometric,
       verbal,
       quantitative,
@@ -308,6 +313,7 @@ export default function SekhemCalculator({
     offerings,
     initialProgramId,
     rows,
+    psychometricFormat,
     psychometric,
     verbal,
     quantitative,
@@ -358,6 +364,7 @@ export default function SekhemCalculator({
     try {
       applicant = buildSekhemInput({
         rows: subjectRowValues(rows),
+        psychometricFormat,
         psychometric,
         verbal,
         quantitative,
@@ -473,6 +480,7 @@ export default function SekhemCalculator({
     rows: subjectRowValues(rows),
     sector,
     certificate,
+    psychometricFormat,
     psychometric,
     verbal,
     quantitative,
@@ -519,7 +527,7 @@ export default function SekhemCalculator({
               ]);
               setRows(exampleRows());
               setFieldErrors([]);
-              setPsychometric('700');
+              setPsychometric(psychometricFormat ? '' : '700');
               setVerbal('130');
               setQuantitative('140');
               setEnglish('135');
@@ -618,27 +626,43 @@ export default function SekhemCalculator({
             </details>
           )}
         </details>
-        <label className="block text-sm font-medium" htmlFor="psychometric-total">
-          פסיכומטרי — ציון כללי{' '}
-          <span aria-hidden="true" className="text-[#8c2438]">
-            *
-          </span>
-        </label>
-        <input
-          id="psychometric-total"
-          name="psychometric"
-          className="sekhem-input mt-2"
-          type="number"
-          min={200}
-          max={800}
-          step={1}
-          required
-          value={psychometric}
-          onChange={(event) => {
+        <PsychometricFormat
+          disabled={!restoredFor}
+          format={psychometricFormat}
+          onChange={(format) => {
             invalidate(['psychometric']);
-            setPsychometric(event.target.value);
+            setPsychometricFormat(format);
+            setPsychometric('');
+            setVerbal('');
+            setQuantitative('');
+            setEnglish('');
           }}
         />
+        {!psychometricFormat && (
+          <>
+            <label className="block text-sm font-medium" htmlFor="psychometric-total">
+              פסיכומטרי — ציון כללי{' '}
+              <span aria-hidden="true" className="text-[#8c2438]">
+                *
+              </span>
+            </label>
+            <input
+              id="psychometric-total"
+              name="psychometric"
+              className="sekhem-input mt-2"
+              type="number"
+              min={200}
+              max={800}
+              step={1}
+              required
+              value={psychometric}
+              onChange={(event) => {
+                invalidate(['psychometric']);
+                setPsychometric(event.target.value);
+              }}
+            />
+          </>
+        )}
         <div className="mt-4 grid grid-cols-3 gap-3">
           {[
             { label: 'מילולי', value: verbal, set: setVerbal, name: 'verbal' },
@@ -659,6 +683,9 @@ export default function SekhemCalculator({
                 min={50}
                 max={150}
                 step={1}
+                required={!!psychometricFormat}
+                inputMode="numeric"
+                dir="ltr"
                 value={field.value}
                 onChange={(event) => {
                   invalidate(['psychometric']);
@@ -668,6 +695,13 @@ export default function SekhemCalculator({
             </label>
           ))}
         </div>
+        {psychometricFormat && chosen.some((row) => row.institutionId === 'technion') && (
+          <TechnionScore
+            verbal={Number(verbal)}
+            quantitative={Number(quantitative)}
+            english={Number(english)}
+          />
+        )}
         <details className="mt-4">
           <summary className="cursor-pointer py-2 text-sm">בחירת תחום לימודים</summary>
           <label className="block text-sm">
