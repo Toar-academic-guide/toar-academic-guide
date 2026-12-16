@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import WayPageShell from '@/components/WayPageShell';
+import ProgramName from '@/components/ProgramName';
 
 import { getPublicInstitutionPageData } from '@/lib/publicCataloguePages';
 import { institutionProgramName } from '@/lib/institutionProgramName';
@@ -73,7 +74,7 @@ function ProgramCards({
           className="rounded-xl border border-slate-200 px-4 py-3 transition hover:border-slate-900"
         >
           <span className="block font-semibold">
-            {institutionProgramName(program, institution)}
+            <ProgramName name={institutionProgramName(program, institution)} />
           </span>{' '}
           {program.category !== program.name && (
             <span className="mt-1 block text-sm text-slate-500">{program.category}</span>
@@ -110,7 +111,14 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
   return (
     <WayPageShell>
       <JsonLd data={[institutionLd(data), institutionBreadcrumbLd(data)]} />
-      <main dir="rtl" className="px-4 py-10 text-right text-slate-900 sm:px-6">
+      <main
+        dir="rtl"
+        className={`px-4 py-10 text-right text-slate-900 sm:px-6 ${
+          ['achva', 'beit_berl', 'david_yellin', 'schechter', 'oranim'].includes(institution.id)
+            ? '[&_a]:min-h-11 [&_summary]:min-h-11'
+            : ''
+        }`}
+      >
         <section className="mx-auto flex max-w-4xl flex-col gap-8">
           <Link
             href={ROUTES.home}

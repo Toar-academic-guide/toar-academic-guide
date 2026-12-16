@@ -3,7 +3,7 @@ import type { Program } from './types';
 
 interface CollegeProgrammeSpec {
   id: string;
-  institutionId: Extract<InstitutionId, 'achva' | 'beit_berl' | 'david_yellin'>;
+  institutionId: Extract<InstitutionId, 'achva' | 'beit_berl' | 'david_yellin' | 'oranim'>;
   name: string;
   category: string;
   credential: string;
@@ -13,12 +13,16 @@ interface CollegeProgrammeSpec {
   notes: string[];
 }
 
-const davidYellinGeneralChecks = [
-  'נדרשים ועדת קבלה וריאיון אישי, וכן ציון מיון באנגלית.',
-  'ללומדים במסלול בעברית עם בגרות שאינה בעברית נדרש יע״ל 110 לפחות עד סוף שנה א׳. לבעלי בגרות מחו״ל תנאים נפרדים.',
+const davidYellinInterview = 'יש לעבור ועדת קבלה וריאיון אישי ולהציג ציון מיון באנגלית.';
+const davidYellinLanguageChecks = [
+  davidYellinInterview,
+  'במסלול בעברית, בעלי בגרות ישראלית בשפה אחרת נדרשים לציון 110 לפחות ביע״ל עד סוף שנה א׳. לבעלי בגרות מחו״ל תנאים נפרדים.',
 ];
 
+const oranimAdmissionsUrl =
+  'https://www.oranim.ac.il/sites/heb/about/admin-units/students-administration/registration/approval-degree/Pages/default.aspx';
 const institutionAdmissionsSourceUrls = new Set([
+  oranimAdmissionsUrl,
   'https://www.beitberl.ac.il/admission/b-ed/',
   'https://dyellin.ac.il/prerequisites',
 ]);
@@ -237,8 +241,10 @@ const specs: CollegeProgrammeSpec[] = [
     url: 'https://www.beitberl.ac.il/academic/bedfa/',
     admissionsUrl: 'https://www.beitberl.ac.il/admission/bed-fa/',
     notes: [
-      'ממוצע בגרות 85 לפחות, תיק עבודות, עבודת בית וראיון בפני ועדת מיון.',
-      'למועמדים מעל גיל 30 ללא בגרות יש אפיק מכינה ייעודית; פירוט באתר המכללה.',
+      'ממוצע בגרות 85 לפחות. בריאיון עם ועדת המיון מציגים תיק עבודות ועבודת בית.',
+      'בממוצע 80–85 אפשר להגיש מועמדות על סמך תרומה חברתית משמעותית. מתחת ל־85 וללא תרומה כזו ניתן לבקש קבלה חריגה.',
+      'מעל גיל 30 אפשר להתקבל ללא בגרות דרך מכינה ייעודית בהיקף 6 שעות שבועיות, בציון סופי של 85 לפחות.',
+      'בקבלה על סמך לימודים בשפה זרה נדרש ציון 80 לפחות ביע״ל.',
     ],
   },
   {
@@ -275,11 +281,7 @@ const specs: CollegeProgrammeSpec[] = [
     category: 'חינוך',
     credential: 'B.A.',
     url: 'https://www.beitberl.ac.il/degree/bed-ba/',
-    notes: [
-      'תואר ראשון בבינה מלאכותית וחינוך (B.A.).',
-      'הענקת התואר מותנית באישור המועצה להשכלה גבוהה.',
-      'תנאי הקבלה: לא מפורסם בעמוד הרשמי.',
-    ],
+    notes: ['הענקת התואר מותנית באישור המועצה להשכלה גבוהה.', 'תנאי הקבלה למסלול עדיין לא ידועים.'],
   },
   {
     id: 'david_yellin_early_childhood',
@@ -291,8 +293,8 @@ const specs: CollegeProgrammeSpec[] = [
     url: 'https://dyellin.ac.il/bed/kindergarden',
     notes: [
       'המסלול משלב תואר ראשון ותעודת הוראה לגיל הרך.',
-      'לפי עמוד המסלול: בגרות או מכינה בממוצע 92 לפחות, או בגרות וציון משולב 540 לפחות. המכללה מפרטת בנפרד את תנאי ההכרה במכינות.',
-      ...davidYellinGeneralChecks,
+      'ממוצע 92 לפחות בבגרות או במכינה מוכרת, או ציון משולב של 540 לפחות בבגרות ובפסיכומטרי.',
+      davidYellinInterview,
     ],
   },
   {
@@ -305,8 +307,9 @@ const specs: CollegeProgrammeSpec[] = [
     url: 'https://dyellin.ac.il/bed/elementary',
     notes: [
       'המסלול משלב תואר ראשון ותעודת הוראה לכיתות א׳–ו׳.',
-      'לפי עמוד המסלול: בגרות או מכינה בממוצע 92 לפחות, או בגרות וציון משולב 540 לפחות. המכללה מפרטת בנפרד את תנאי ההכרה במכינות.',
-      ...davidYellinGeneralChecks,
+      'ממוצע 92 לפחות בבגרות או במכינה מוכרת, או ציון משולב של 540 לפחות בבגרות ובפסיכומטרי.',
+      davidYellinInterview,
+      'מגיל 30 אפשר להגיש מועמדות ללא בגרות בתנאי שעומדים בדרישות תוכנית ההעצמה.',
     ],
   },
   {
@@ -318,8 +321,8 @@ const specs: CollegeProgrammeSpec[] = [
     url: 'https://dyellin.ac.il/bed/junior_high_ed',
     notes: [
       'מסלול תלת־שנתי לתעודת הוראה אחת או ארבע־שנתי לשתי תעודות הוראה.',
-      'לפי עמוד המסלול: בגרות או מכינה בממוצע 95 לפחות, או בגרות וציון משולב 540 לפחות. המכללה מפרטת בנפרד את תנאי ההכרה במכינות.',
-      ...davidYellinGeneralChecks,
+      'ממוצע 95 לפחות בבגרות או במכינה מוכרת, או ציון משולב של 540 לפחות בבגרות ובפסיכומטרי.',
+      ...davidYellinLanguageChecks,
     ],
   },
   {
@@ -333,8 +336,8 @@ const specs: CollegeProgrammeSpec[] = [
     admissionsUrl: 'https://dyellin.ac.il/prerequisites',
     notes: [
       'המסלול משלב תואר ראשון ותעודת הוראה בחינוך מיוחד לגילי 6–21.',
-      'לפי עמוד המסלול: בגרות או מכינה בממוצע 95 לפחות, או בגרות וציון משולב 540 לפחות. המכללה מפרטת בנפרד את תנאי ההכרה במכינות.',
-      ...davidYellinGeneralChecks,
+      'ממוצע 95 לפחות בבגרות או במכינה מוכרת, או ציון משולב של 540 לפחות בבגרות ובפסיכומטרי.',
+      ...davidYellinLanguageChecks,
     ],
   },
   {
@@ -344,15 +347,17 @@ const specs: CollegeProgrammeSpec[] = [
     category: 'חינוך',
     credential: 'B.Ed.',
     durationYears: 3,
-    url: 'https://dyellin.ac.il/bed/non_formal_education',
+    url: 'https://www.dyellin.ac.il/bed/non_formal_education',
+    admissionsUrl: 'https://dyellin.ac.il/prerequisites',
     notes: [
-      'תואר ראשון בחינוך והוראה (B.Ed.) ותעודת עובד חינוך בשלוש שנים. אפשר להרחיב את הלימודים לארבע שנים ולשלב גם תעודת הוראה.',
-      'תנאי הקבלה: לא מפורסם בעמוד הרשמי.',
+      'בשלוש שנים מקבלים תואר ראשון בחינוך והוראה ותעודת עובד חינוך. אפשר להוסיף שנה רביעית לתעודת הוראה.',
+      davidYellinInterview,
+      'כדאי לברר עם המכללה מהו סף הקבלה למסלול התלת־שנתי.',
     ],
   },
 ];
 
-export const collegeProgrammes: Program[] = specs.map((spec) => {
+function collegeProgramme(spec: CollegeProgrammeSpec): Program {
   const institution = INSTITUTION_BY_ID[spec.institutionId].name;
   return {
     id: spec.id,
@@ -393,20 +398,50 @@ export const collegeProgrammes: Program[] = specs.map((spec) => {
       },
     ],
   };
+}
+
+export const collegeProgrammes = specs.map(collegeProgramme);
+
+// Oranim already has a catalogue ID. Correct that record without adding a second route.
+const oranimEducation = collegeProgramme({
+  id: 'oranim_education',
+  institutionId: 'oranim',
+  name: 'חינוך והוראה - אורנים המכללה האקדמית לחינוך',
+  category: 'חינוך',
+  credential: 'B.Ed.',
+  url: oranimAdmissionsUrl,
+  admissionsUrl: oranimAdmissionsUrl,
+  notes: [
+    'לתואר בחינוך (B.Ed) נדרש ממוצע 92 לפחות בבגרות או במכינה קדם־אקדמית, עם 4 יחידות באנגלית ומקצוע מוגבר בהיקף 5 יחידות.',
+    'אפשר גם להתקבל בציון משולב של 525 לפחות, המבוסס על ממוצע הבגרות המשוקלל והציון בפסיכומטרי.',
+    'בלי ציון פסיכומטרי יש להיבחן באמירנט לפני תחילת הלימודים.',
+    'אם שפת הלימוד בתיכון או שפת הבחינה הפסיכומטרית לא הייתה עברית, נדרש ציון 110 לפחות ביע״ל או ביעלנט עד סוף שנה א׳, וגם ציון 80 בבגרות בעברית בהיקף 5 יחידות או במכינת עברית.',
+    'בחוגים לאנגלית ולערבית יש דרישות שפה נוספות. מי שלא עומדים בתנאי הקבלה יכולים לפנות לוועדת חריגים.',
+  ],
 });
 
-const collegeProgrammeIds = new Set(collegeProgrammes.map((program) => program.id));
+const collegeProgrammeIds = new Set(
+  [...collegeProgrammes, oranimEducation].map((program) => program.id),
+);
 
 export function isSourcedCollegeProgrammeId(programId: string): boolean {
   return collegeProgrammeIds.has(programId);
 }
 
-/** Approved presentation for two source-incomplete routes and one legacy duplicate. */
+/** Keep existing database rows in sync only for routes reviewed in this correction. */
 export function applyCollegeProgrammeDispositions<T extends Program>(program: T): T {
   if (program.id === 'mon_12220696298_graphic_design') return { ...program, isListed: false };
-  if (!['beit_berl_ai_education', 'david_yellin_non_formal_education'].includes(program.id))
-    return program;
-  const reviewed = collegeProgrammes.find((entry) => entry.id === program.id)!;
+  const reviewed =
+    program.id === oranimEducation.id
+      ? oranimEducation
+      : collegeProgrammes.find(
+          (entry) =>
+            entry.id === program.id &&
+            (entry.institutionId === 'david_yellin' ||
+              entry.id === 'beit_berl_ai_education' ||
+              entry.id === 'beit_berl_art_teaching'),
+        );
+  if (!reviewed) return program;
   return {
     ...program,
     name: reviewed.name,

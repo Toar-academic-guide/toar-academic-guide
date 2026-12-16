@@ -2,10 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { unstable_getResponseFromNextConfig } from 'next/experimental/testing/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import nextConfig from '../../next.config';
-import {
-  collegeProgrammes,
-  applyCollegeProgrammeDispositions,
-} from '@/data/degrees/collegeProgrammes';
+import { applyCollegeProgrammeDispositions } from '@/data/degrees/collegeProgrammes';
 import { getStaticCatalogueInstitutions, getStaticCataloguePrograms } from './catalogueStatic';
 import { getPublicInstitutionPageData } from './publicCataloguePages';
 import { getEnquiryTarget } from './enquiryTarget';
@@ -45,25 +42,38 @@ beforeEach(() => {
 });
 
 describe('approved college dispositions', () => {
-  it.each(['beit_berl_ai_education', 'david_yellin_non_formal_education'])(
+  it.each(['beit_berl_ai_education', 'david_yellin_non_formal_education', 'oranim_education'])(
     'keeps %s honest and without calculator promises',
     async (id) => {
-      const program = collegeProgrammes.find((p) => p.id === id)!;
+      const program = getStaticCataloguePrograms().find((p) => p.id === id)!;
       const text = program.institutionDetails![0].specificAdmissionNotes.join(' ');
-      expect(text).toContain('לא מפורסם בעמוד הרשמי');
-      expect(text).not.toMatch(/92|95|540|110|יש לבדוק|אפשר לברר/);
-      expect(program.institutionDetails![0].admissionsSourceCandidates).toBeUndefined();
-      if (id === 'beit_berl_ai_education')
-        expect(text).toContain('הענקת התואר מותנית באישור המועצה להשכלה גבוהה');
-      else expect(text).toContain('תעודת עובד חינוך');
       const html = renderToStaticMarkup(
         await ProgramPage({ params: Promise.resolve({ programId: id }) }),
       );
-      expect(html).toContain('לא מפורסם בעמוד הרשמי');
+      if (id === 'oranim_education') {
+        expect(text).toContain('ממוצע 92 לפחות');
+        expect(text).toContain('4 יחידות באנגלית ומקצוע מוגבר בהיקף 5 יחידות');
+        expect(text).toContain('ציון משולב של 525 לפחות');
+        expect(html).toContain('>525<');
+        expect(html).toContain('>92<');
+        expect(text).not.toMatch(/יש לבדוק באתר|אין צורך בבגרות|540/);
+      } else {
+        expect(text).not.toMatch(/92|95|540|110/);
+        if (id === 'beit_berl_ai_education') {
+          expect(html).toContain('הענקת התואר מותנית באישור המועצה להשכלה גבוהה');
+          expect(html).toContain('תנאי הקבלה למסלול עדיין לא ידועים');
+        } else {
+          expect(html).toContain('תעודת עובד חינוך');
+          expect(html).toContain('שנה רביעית לתעודת הוראה');
+          expect(html).toContain('ועדת קבלה וריאיון אישי');
+          expect(html).toContain('סף הקבלה למסלול התלת־שנתי');
+        }
+      }
+      expect(html).not.toMatch(/בעמוד הרשמי|לפי עמוד המסלול/);
       expect(html).not.toContain('/sekhem-calculator?');
       expect(html).not.toContain('למחשבון המכללה');
       expect(html).not.toContain('עודכן לאחרונה');
-      expect(html).toContain(program.institutionDetails![0].programUrl);
+      expect(html).toContain(`href="${program.institutionDetails![0].programUrl}"`);
     },
   );
 
@@ -76,6 +86,23 @@ describe('approved college dispositions', () => {
     expect(response.headers.get('location')).toBe(
       'https://findmyway.co.il/programs/beit_berl_art_teaching?ref=saved',
     );
+  });
+
+  it('keeps the David Yellin thresholds with their named teaching tracks', () => {
+    const programs = getStaticCataloguePrograms();
+    for (const [track, average] of [
+      ['early_childhood', 92],
+      ['primary_education', 92],
+      ['secondary_education', 95],
+      ['special_education', 95],
+    ] as const) {
+      const program = programs.find((p) => p.id === `david_yellin_${track}`)!;
+      const notes = program.institutionDetails![0].specificAdmissionNotes.join(' ');
+      expect(notes).toContain(`ממוצע ${average} לפחות`);
+      expect(notes).toContain('ציון משולב של 540');
+      expect(notes.includes('יע״ל עד סוף שנה')).toBe(average === 95);
+      expect(notes).not.toContain('לפי עמוד המסלול');
+    }
   });
 
   it('shows only the canonical art degree and resolves its old enquiry pair to the same school', async () => {

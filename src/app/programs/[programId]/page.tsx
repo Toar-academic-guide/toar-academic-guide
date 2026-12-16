@@ -1,5 +1,6 @@
 import ProgramTrackedLink from '@/components/ProgramTrackedLink';
 import ProgramName from '@/components/ProgramName';
+import { isSourcedCollegeProgrammeId } from '@/data/degrees/collegeProgrammes';
 import { RelatedPrograms } from '@/components/seo/CatalogueLinks';
 import {
   canLinkToSekhemCalculator,
@@ -305,7 +306,11 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
         dir="rtl"
         // Lets crawl tests tell subject pages from institution programme pages.
         data-page-kind={isGeneral ? 'subject' : 'programme'}
-        className="px-4 py-10 text-right text-slate-900 sm:px-6"
+        className={`px-4 py-10 text-right text-slate-900 sm:px-6 ${
+          isSourcedCollegeProgrammeId(program.id)
+            ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:gap-1 [&_summary]:min-h-11'
+            : ''
+        }`}
       >
         <section
           className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub ? 'max-w-6xl' : 'max-w-4xl'}`}

@@ -48,7 +48,10 @@ export function institutionWebsite(itemId: string): string | null {
 export function institutionLink(
   value?: string | null,
   institutionId?: string,
-  { fallbackToWebsite = true }: { fallbackToWebsite?: boolean } = {},
+  {
+    fallbackToWebsite = true,
+    trackReferral = true,
+  }: { fallbackToWebsite?: boolean; trackReferral?: boolean } = {},
 ): string | undefined {
   let url = parseWebUrl(value);
   if (institutionId) {
@@ -62,7 +65,9 @@ export function institutionLink(
     return undefined;
   }
   if (!url) return undefined;
-  url.searchParams.set('utm_source', 'myway');
-  url.searchParams.set('utm_medium', 'referral');
+  if (trackReferral) {
+    url.searchParams.set('utm_source', 'myway');
+    url.searchParams.set('utm_medium', 'referral');
+  }
   return url.href;
 }
