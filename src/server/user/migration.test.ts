@@ -3,6 +3,23 @@ import { describe, expect, it } from 'vitest';
 import { hasMeaningfulProfileData, mergeUserProfileDraft } from '@/server/user/migration';
 
 describe('user profile migration helpers', () => {
+  it('preserves two-domain sections together without merging them into a previous exam', () => {
+    const draft = {
+      geographicPreference: 'any' as const,
+      academicScores: {
+        psychometric: { verbal: 130, quantitative: 140, english: 105 },
+        admissions: { psychometricFormat: 'two_domain' as const },
+      },
+    };
+    expect(mergeUserProfileDraft(null, draft).academicScores).toEqual(draft.academicScores);
+    const classic = {
+      geographicPreference: 'any' as const,
+      savedProgramIds: [],
+      academicScores: { psychometric: { overall: 700 } },
+    };
+    expect(mergeUserProfileDraft(classic, draft).academicScores).toEqual(classic.academicScores);
+  });
+
   it('detects empty drafts as non-meaningful', () => {
     expect(hasMeaningfulProfileData({ geographicPreference: 'any' })).toBe(false);
   });
