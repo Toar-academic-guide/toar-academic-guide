@@ -45,7 +45,7 @@ function withDates(text: string) {
 }
 
 export default async function Page() {
-  const { today, statuses, year, answer, questions } = getSchedule();
+  const { today, statuses, year, answer, registrationInfo, questions } = getSchedule();
   const examDates = statuses.flatMap(({ sitting }) =>
     sitting.testDays
       .filter((day) => day >= today)
@@ -95,7 +95,17 @@ export default async function Page() {
           <h1>
             מועדי פסיכומטרי <bdi dir="ltr">{year}</bdi>
           </h1>
-          <p className={styles.answer}>{withDates(answer)}</p>
+          <p className={styles.answer}>
+            {answer && <>{withDates(answer)} </>}
+            <Link
+              className="flex min-h-11 w-fit items-center"
+              href="/psychometric-two-domain#admissions"
+              prefetch={false}
+            >
+              איזה ציון נחשב בכל אוניברסיטה
+            </Link>{' '}
+            {registrationInfo}
+          </p>
         </div>
         <section className={styles.tool} aria-label="מועדי הבחינה הקרובים">
           <table>
