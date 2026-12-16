@@ -48,6 +48,7 @@ import {
 } from '@/components/seo/NursingGuide';
 import { nursingInstitutionCount, nursingInstitutions } from '@/data/nursingInstitutions';
 import PrepGuide, { prepFaqLd } from '@/components/seo/PrepGuide';
+import SocialHumanitiesGuide from '@/components/seo/SocialHumanitiesGuide';
 import { prepRow } from '@/lib/prepGuide';
 import ThresholdAlertCta from '@/components/ThresholdAlertCta';
 
@@ -200,6 +201,13 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
   if (!pageData) {
     const subject = await getPublicSubjectHub(programId);
     if (!subject) notFound();
+    if (programId === 'social_humanities') {
+      return (
+        <WayPageShell>
+          <SocialHumanitiesGuide subject={subject} />
+        </WayPageShell>
+      );
+    }
     if (programId === 'prep') {
       return (
         <WayPageShell>

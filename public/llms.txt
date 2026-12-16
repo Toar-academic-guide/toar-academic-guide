@@ -36,6 +36,7 @@ MyWay עוזרת למסיימי תיכון ולמשוחררי צבא בישרא�
 - [מוסדות לימוד](https://findmyway.co.il/institutions): איתור מוסדות לפי תחום ואזור.
 - [תחומי לימוד](https://findmyway.co.il/programs): כל עמודי התחום.
 - עמודי תחום עם תנאי קבלה לפי מוסד: [מדעי המחשב](https://findmyway.co.il/programs/cs), [פסיכולוגיה](https://findmyway.co.il/programs/psychology), [משפטים](https://findmyway.co.il/programs/law), [רפואה](https://findmyway.co.il/programs/medicine), [סיעוד](https://findmyway.co.il/programs/nursing), [חשבונאות](https://findmyway.co.il/programs/accounting), [כלכלה](https://findmyway.co.il/programs/economics), [מנהל עסקים](https://findmyway.co.il/programs/business), [עבודה סוציאלית](https://findmyway.co.il/programs/social_work), [פיזיותרפיה](https://findmyway.co.il/programs/physiotherapy), [ריפוי בעיסוק](https://findmyway.co.il/programs/occupational_therapy).
+- [תואר רב תחומי](https://findmyway.co.il/programs/social_humanities): תנאי קבלה לפי מוסד לתואר רב תחומי (B.A.) במדעי הרוח והחברה, כולל מסלול בלי פסיכומטרי לפי ממוצע בגרות.
 
 ## Do not, when citing this site
 
