@@ -13,7 +13,7 @@ export const industrialPrograms = [
   {
     id: 'hit_industrial_eng',
     name: 'המכון הטכנולוגי חולון (HIT)',
-    titleName: 'מכון טכנולוגי חולון',
+    titleName: 'המכון הטכנולוגי חולון',
   },
   { id: 'shenkar_industrial_eng', name: 'שנקר', titleName: 'שנקר' },
   {
