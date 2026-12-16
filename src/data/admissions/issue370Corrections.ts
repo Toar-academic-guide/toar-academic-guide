@@ -280,10 +280,10 @@ export const ISSUE_370_CORRECTIONS: Issue370Correction[] = [
   ...row(
     ['tau_economics', 'economics'],
     'tau',
-    'https://go.tau.ac.il/he/social-sciences/ba/economics?s=15831',
-    checkedRoutes,
+    'https://go.tau.ac.il/he/social-sciences/ba/economics?v=requirements',
+    '2026-12-10',
     [
-      'בסמסטר א׳ תשפ״ז: סף קבלה בציון התאמה 610; סף דחייה 609. יש לעמוד גם בתנאי הקבלה הכלליים של האוניברסיטה.',
+      'בסמסטר א׳ תשפ״ז: ציון התאמה 610 לפחות (סף דחייה 609) וגם פסיכומטרי 620 לפחות. ללא פסיכומטרי: ממוצע בגרות משוקלל 104 לפחות ושלושה קורסים מקוונים בציון 85 לפחות. פסיכומטרי בלבד: 700 לפחות וזכאות לבגרות. מתמטיקה: 4 יחידות בציון עובר, או 138 בפרק הכמותי. יש לעמוד גם בתנאי הקבלה הכלליים של האוניברסיטה.',
     ],
   ),
   {
@@ -302,8 +302,8 @@ export const ISSUE_370_CORRECTIONS: Issue370Correction[] = [
   ...row(['huji_cs'], 'huji', hujiBagrutUrl, checkedRoutes, [
     'ללא פסיכומטרי: ממוצע בגרות 114 לפחות, או 110.5 לראויים לקידום. נדרשת עמידה גם בתנאי המתמטיקה, השפה ושאר תנאי החוג.',
   ]),
-  ...row(['huji_economics'], 'huji', hujiBagrutUrl, checkedRoutes, [
-    'ללא פסיכומטרי: ממוצע בגרות 110 לפחות, או 106.5 לראויים לקידום. נדרשת עמידה גם בתנאי הקבלה הנוספים של החוג.',
+  ...row(['huji_economics'], 'huji', 'https://info.huji.ac.il/bachelor/Economics', '2026-12-10', [
+    'ציון משוקלל פסיכומטרי ובגרות: 20.750. ללא פסיכומטרי: ממוצע בגרות 11.00 לפחות בסולם האוניברסיטה, או 10.65 לראויים לקידום. פסיכומטרי בלבד (לבעלי זכאות לבגרות): 675 לפחות, או 640 לראויים לקידום. נדרשת עמידה גם בתנאי הקבלה הנוספים של החוג.',
   ]),
   hujiBagrutRow('huji_law', 113, 109.5, 'https://info.huji.ac.il/bachelor/Law'),
   hujiBagrutRow('huji_accounting', 110, 106.5, 'https://info.huji.ac.il/bachelor/Accounting'),

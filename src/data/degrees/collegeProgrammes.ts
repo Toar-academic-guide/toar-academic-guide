@@ -3,7 +3,10 @@ import type { Program } from './types';
 
 interface CollegeProgrammeSpec {
   id: string;
-  institutionId: Extract<InstitutionId, 'achva' | 'beit_berl' | 'david_yellin'>;
+  institutionId: Extract<
+    InstitutionId,
+    'achva' | 'beit_berl' | 'david_yellin' | 'ruppin' | 'hit' | 'shenkar' | 'sce'
+  >;
   name: string;
   category: string;
   credential: string;
@@ -23,8 +26,7 @@ const institutionAdmissionsSourceUrls = new Set([
   'https://dyellin.ac.il/prerequisites',
 ]);
 
-// Individual current programme and admissions pages checked on 2026-11-08.
-// Exact claim-to-source records are in docs/admissions-verification/2026-11-08-four-colleges.md.
+// For the original entries see docs/admissions-verification/2026-11-08-four-colleges.md.
 const specs: CollegeProgrammeSpec[] = [
   {
     id: 'achva_psychology',
@@ -350,6 +352,69 @@ const specs: CollegeProgrammeSpec[] = [
       'ללומדים במסלול בעברית עם בגרות שאינה בעברית נדרש יע״ל 110 לפחות עד סוף שנה א׳. לבעלי בגרות מחו״ל תנאים נפרדים.',
     ],
   },
+  {
+    id: 'shenkar_softwareeng',
+    institutionId: 'shenkar',
+    name: 'הנדסת תוכנה (B.Sc.)',
+    category: 'הנדסה',
+    credential: 'B.Sc.',
+    durationYears: 4,
+    url: 'https://www.shenkar.ac.il/engineering/bachelors/software_engineering/admission/',
+    notes: [
+      'בכל המסלולים נדרשות 4 או 5 יחידות במתמטיקה והוכחת שליטה בעברית.',
+      'עם פסיכומטרי: בגרות מלאה בממוצע 80 לפחות ופסיכומטרי 580 לפחות.',
+      'ללא פסיכומטרי: בגרות מלאה בממוצע 90 לפחות.',
+      'להנדסאים: ממוצע דיפלומה 80 לפחות בבחינות החיצוניות, פרויקט גמר ותעודת בגרות מלאה.',
+      'על סמך לימודים אקדמיים: השלמת שנה מלאה בתואר מדעי רלוונטי בממוצע שנתי 75 לפחות וממוצע בגרות 70 לפחות.',
+      'בכל המסלולים נדרשים מבחני סיווג במתמטיקה ובפיזיקה. אם לא עברתם מבחן, עליכם להשתתף בקורס ״רמה 0״ של שנקר באותו מקצוע ולקבל ציון 65 לפחות.',
+      'ועדת חריגים תבחן במקרים מיוחדים את קבלתכם גם אם אינכם עומדים בתנאים.',
+    ],
+  },
+  // #529, 2026-12-03. SCE's department page uses strict boundaries, unlike its FAQ.
+  {
+    id: 'ruppin_industrial_eng',
+    institutionId: 'ruppin',
+    name: 'הנדסת תעשייה וניהול',
+    category: 'הנדסה',
+    credential: 'B.Sc.',
+    url: 'https://www.ruppin.ac.il/faculties/ba/industrial-engineering/application-requirements/',
+    notes: [
+      'בגרות מלאה או תעודה מוכרת מקבילה, ובנוסף אחת מהאפשרויות: ממוצע בגרות משוקלל עם בונוסים 100 לפחות; או ממוצע 98 עם מתמטיקה 5 יחידות בציון 80 לפחות או 4 יחידות בציון 95 לפחות; או פסיכומטרי רב־תחומי או בדגש כמותי 580 לפחות, או 570 לפחות עם ציון כמותי 120 לפחות; או ציון קבלה משולב 106 לפחות עם פסיכומטרי 550 לפחות. מתמטיקה: 5 יחידות בציון 70 לפחות או 4 יחידות בציון 85 לפחות; אחרת קורס קדם או מבחן פטור בציון 70 לפחות. פיזיקה: 5 יחידות בציון 70 לפחות; אחרת קורסי יסודות הפיזיקה, קורס קיץ או מבחן פטור. להנדסאים: ממוצע 80 לפחות בבחינות החיצוניות כולל הפרויקט, או ממוצע פשוט 85 לפחות בקורסי ההנדסאות.',
+    ],
+  },
+  {
+    id: 'hit_industrial_eng',
+    institutionId: 'hit',
+    name: 'הנדסת תעשייה וניהול',
+    category: 'הנדסה',
+    credential: 'B.Sc.',
+    url: 'https://www.hit.ac.il/academic/industrial_engineering_and_tech_management/bsc/',
+    notes: [
+      'בגרות מלאה ופסיכומטרי או פסיכוטכני 550 לפחות. תנאי פטור: ממוצע בגרות משוקלל 102 לפחות, הנדסאי עם ממוצע חיצוני 80 לפחות, או גיל 30 ומעלה. מתמטיקה: 5 יחידות בציון 70 לפחות או 4 יחידות בציון 80 לפחות; אחרת מכינה בציון 80 לפחות. פיזיקה: 3 יחידות בציון 70 לפחות; אחרת מכינה בציון 70 לפחות. מועמדים מעל גיל 30 עוברים מכינת השלמה במתמטיקה, בפיזיקה וביסודות המחשב.',
+    ],
+  },
+  {
+    id: 'shenkar_industrial_eng',
+    institutionId: 'shenkar',
+    name: 'הנדסת תעשייה וניהול',
+    category: 'הנדסה',
+    credential: 'B.Sc.',
+    url: 'https://www.shenkar.ac.il/engineering/bachelors/industrial_engineering_management/admission/',
+    notes: [
+      'בלי פסיכומטרי: תעודת בגרות בממוצע 90 לפחות כולל בונוסים, עם מתמטיקה 4 יחידות בציון 85 לפחות או 5 יחידות בציון 75 לפחות. עם פסיכומטרי: ממוצע בגרות 90 לפחות כולל בונוסים וציון פסיכומטרי 620 לפחות, עם ציון כמותי 110 לפחות. להנדסאים: ממוצע 90 לפחות בבחינות החיצוניות ובפרויקט הגמר. המתקבלים משתתפים בקורס קיץ במתמטיקה ופיזיקה ונדרשים לציון עובר.',
+    ],
+  },
+  {
+    id: 'sce_industrial_eng',
+    institutionId: 'sce',
+    name: 'הנדסת תעשייה וניהול',
+    category: 'הנדסה',
+    credential: 'B.Sc.',
+    url: 'https://www.sce.ac.il/academic-units1/beersheva/engineering/industrial-engineering',
+    notes: [
+      'בגרות מלאה; פסיכומטרי או פסיכוטכני בציון מעל 560; מתמטיקה 5 יחידות בציון מעל 70 או 4 יחידות בציון מעל 80.',
+    ],
+  },
 ];
 
 export const collegeProgrammes: Program[] = specs.map((spec) => {
@@ -362,7 +427,10 @@ export const collegeProgrammes: Program[] = specs.map((spec) => {
     institutionId: spec.institutionId,
     type: 'academic',
     category: spec.category,
-    profileScore: { AN: 3, TE: 3, CR: 3, SO: 3, LE: 3, OR: 3, DI: 3, ER: 3 },
+    profileScore:
+      spec.category === 'הנדסה'
+        ? { AN: 3, TE: 2, CR: 0, SO: 1, LE: 3, OR: 4, DI: 2, ER: 2 }
+        : { AN: 3, TE: 3, CR: 3, SO: 3, LE: 3, OR: 3, DI: 3, ER: 3 },
     admissionType: 'requirements',
     admissionRequirements: [],
     institutionDetails: [

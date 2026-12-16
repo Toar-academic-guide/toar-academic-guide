@@ -1,6 +1,11 @@
 import 'server-only';
 import { cache } from 'react';
-import { loadPublicCatalogue, subjectProgramPages } from '@/lib/publicCataloguePages';
+import {
+  CLB_BUSINESS_ID,
+  HUB_SUBJECT_NAMES,
+  loadPublicCatalogue,
+  subjectProgramPages,
+} from '@/lib/publicCataloguePages';
 import {
   canonicalProgramId,
   PROGRAM_CANONICAL_ALIASES,
@@ -29,8 +34,15 @@ const complementaryMedicineIds = new Set([
 ]);
 
 const SUBJECT_HUB_NAMES: Readonly<Record<string, string>> = {
+  ...HUB_SUBJECT_NAMES,
   colmgmt_infosystems: 'מערכות מידע',
+  technion_civil: 'הנדסה אזרחית',
+  ariel_civil_eng: 'הנדסה אזרחית',
+  tlvyaffo_business: 'כלכלה',
+  seminar_dance: 'מחול',
 };
+
+const priorityCsPrograms = new Set(['hit_cs', 'ruppin_cs']);
 
 /**
  * The one source of subject hubs: the /programs index, the hub route and the
@@ -40,7 +52,11 @@ export function buildSubjectHubs(catalogue: PublicCatalogue) {
   const programs = catalogue.programs.filter(
     (program) =>
       program.isListed !== false &&
-      (!program.id.startsWith('mon_') || complementaryMedicineIds.has(program.id)) &&
+      program.id !== 'minshar_dance' &&
+      program.id !== 'ramat_gan_business' &&
+      (!program.id.startsWith('mon_') ||
+        program.id === CLB_BUSINESS_ID ||
+        complementaryMedicineIds.has(program.id)) &&
       canonicalProgramId(program.id) === program.id &&
       catalogue.institutions.some((institution) =>
         program.linkedInstitutionIds.includes(institution.id),
@@ -77,11 +93,18 @@ export function buildSubjectHubs(catalogue: PublicCatalogue) {
         ([alias, canonical]) => canonical === program.id && !PROGRAM_RETIREMENT_REDIRECTS[alias],
       )?.[0] ?? program.id;
     const prefix = `${program.institutionId}_`;
-    const subjectId = complementaryMedicineIds.has(program.id)
+    const derivedId = complementaryMedicineIds.has(program.id)
       ? 'complementary_medicine'
       : descriptiveId.startsWith(prefix)
         ? descriptiveId.slice(prefix.length)
         : descriptiveId.slice(descriptiveId.indexOf('_') + 1);
+    // Canonical hub IDs cannot depend on which provider appears first.
+    const subjectId =
+      name === 'הנדסת תעשייה וניהול'
+        ? 'industrial'
+        : derivedId === 'civil_eng'
+          ? 'civil'
+          : derivedId;
     if (unpublishedNames.has(name)) continue;
     let hub =
       hubByName.get(name) ??
@@ -113,6 +136,13 @@ export function buildSubjectHubs(catalogue: PublicCatalogue) {
   }
 
   for (const hub of hubs) {
+    // Reserve space in the eight sibling links before applying the per-page
+    // institution and self exclusions. Preserve catalogue order for the rest.
+    if (hub.id === 'cs') {
+      hub.programs.sort(
+        (a, b) => Number(priorityCsPrograms.has(b.id)) - Number(priorityCsPrograms.has(a.id)),
+      );
+    }
     const general = catalogue.generalProgramIds.has(hub.id)
       ? catalogue.programs.find((program) => program.id === hub.id)
       : undefined;
@@ -167,7 +197,7 @@ export async function getPublicRelatedPrograms(programId: string) {
             seen.add(candidate.institutionId);
             return true;
           })
-          .slice(0, 8)
+          .slice(0, hub.id === 'ee' ? undefined : 8)
       : [];
   return { hub, programs, institutions: catalogue.institutions };
 }

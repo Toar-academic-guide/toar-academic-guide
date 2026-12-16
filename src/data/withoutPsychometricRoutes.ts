@@ -18,7 +18,7 @@ export interface WithoutPsychometricRoute {
 
 const hujiSource = 'https://info.huji.ac.il/reception-channels/KabalaYeshira_Bagrut';
 const hujiConditions =
-  'לראויים לקידום יש סף נפרד כמפורט בטבלה. נדרשת גם עמידה בדרישות החוג האחרות, כגון אנגלית, עברית, מתמטיקה, מקצוע מדעי נוסף, ריאיון או בחינת כניסה, לפי החוג.';
+  'נדרשת גם עמידה בדרישות החוג האחרות, כגון אנגלית, עברית, מתמטיקה, מקצוע מדעי נוסף, ריאיון או בחינת כניסה, לפי החוג.';
 const huji = (
   programme: string,
   programId: string | undefined,
@@ -32,7 +32,7 @@ const huji = (
   average,
   averageLabel: `ממוצע בגרות ${average} בסולם האוניברסיטה; ראויים לקידום ${promoted}`,
   conditions: hujiConditions,
-  status: 'הטבלה הרשמית ללא שנת לימודים; האתר בעדכון לקראת תשפ״ח.',
+  status: 'שנת הלימודים שאליה מתייחס הסף לא צוינה.',
   source: hujiSource,
 });
 
@@ -53,7 +53,8 @@ const biu = (programme: string, programId: string): WithoutPsychometricRoute => 
   institution: 'אוניברסיטת בר־אילן',
   programme,
   programId,
-  conditions: 'בדקו באתר המוסד את סף הבגרות ואת הדרישות הנוספות לפני הרשמה.',
+  conditions: 'נדרשת תעודת בגרות ישראלית ועמידה בתנאי המחלקה.',
+  status: 'תשפ״ז: ההרשמה סגורה.',
   source: 'https://www.biu.ac.il/registration-and-admission/information/acceptance-no-psychometry',
 });
 
@@ -271,7 +272,7 @@ export const withoutPsychometricRoutes: readonly WithoutPsychometricRoute[] = [
     averageLabel: 'ממוצע בגרות משוקלל 105',
     conditions:
       'בגרות מלאה; מתמטיקה 4 יחידות בציון 85 או 5 יחידות בציון 75; דרישות סיווג באנגלית ובעברית, קורות חיים, וקורסי מסלול אופק. מספר המקומות מוגבל והקבלה נתונה לשיקול ועדה.',
-    status: 'מסלול מותנה החל מתשפ״ז; הקבלה אינה מובטחת.',
+    status: 'מסלול מותנה החל מתשפ״ז.',
     source: 'https://admissions.haifa.ac.il/computer-information-science/program/3210/',
   },
   {
@@ -344,7 +345,16 @@ export const withoutPsychometricRoutes: readonly WithoutPsychometricRoute[] = [
     conditions: 'נדרשת עמידה גם בתנאי הקבלה הנוספים של החוג.',
     source: 'https://info.huji.ac.il/bachelor/Accounting',
   },
-  huji('כלכלה', 'huji_economics', 110, 106.5),
+  {
+    institutionId: 'huji',
+    institution: 'האוניברסיטה העברית',
+    programme: 'כלכלה',
+    programId: 'huji_economics',
+    average: 11,
+    averageLabel: 'ממוצע בגרות 11.00 בסולם האוניברסיטה; ראויים לקידום 10.65',
+    conditions: 'נדרשת עמידה גם בתנאי הקבלה הנוספים של החוג.',
+    source: 'https://info.huji.ac.il/bachelor/Economics',
+  },
   huji('מנהל עסקים', 'huji_business', 110, 106.5),
   huji('סטטיסטיקה ומדע הנתונים', undefined, 110, 106.5),
   huji('מדעי התזונה', undefined, 105, 101.5),

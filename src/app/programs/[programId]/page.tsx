@@ -1,3 +1,4 @@
+import HaifaNursingPathways from '@/components/seo/HaifaNursingPathways';
 import ProgramTrackedLink from '@/components/ProgramTrackedLink';
 import ProgramName from '@/components/ProgramName';
 import { RelatedPrograms } from '@/components/seo/CatalogueLinks';
@@ -6,15 +7,21 @@ import {
   loadSekhemCalculatorOfferings,
 } from '@/lib/sekhemCalculatorSupport';
 import SekhemCalculatorLink from '@/components/seo/SekhemCalculatorLink';
-import { getPublicRelatedPrograms, getPublicSubjectHub } from '@/lib/publicCatalogueLinks';
+import {
+  getPublicBrowseLinks,
+  getPublicRelatedPrograms,
+  getPublicSubjectHub,
+} from '@/lib/publicCatalogueLinks';
+import EngineeringGuide from '@/components/seo/EngineeringGuide';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import WayPageShell from '@/components/WayPageShell';
-import AdmissionRequirements from '@/components/AdmissionRequirements';
+import AdmissionRequirements, { RequirementList } from '@/components/AdmissionRequirements';
 import TechnionThresholdNotice from '@/components/TechnionThresholdNotice';
 import RequirementTiles from '@/components/RequirementTiles';
 
 import {
+  CLB_BUSINESS_ID,
   getPublicProgramPageData,
   getPublicProgramRequirementSources,
 } from '@/lib/publicCataloguePages';
@@ -25,6 +32,14 @@ import { programLd, programBreadcrumbLd } from '@/lib/seo/jsonLd';
 import JsonLd from '@/components/seo/JsonLd';
 import { ISSUE_370_UNREVIEWED_CALCULATOR_PAIRS } from '@/data/admissions/issue370Corrections';
 import { CsComparison, CsFaq, csFaqLd } from '@/components/seo/CsComparison';
+import {
+  EconomicsAnswer,
+  EconomicsComparison,
+  EconomicsFaq,
+  EconomicsLinks,
+  economicsSchema,
+} from '@/components/seo/EconomicsComparison';
+import { economicsDescription, economicsTitle } from '@/data/economicsComparison';
 import {
   csAnswer,
   csComparedProgramIds,
@@ -42,6 +57,7 @@ import {
   nursingFaqLd,
   NursingHubLink,
   NursingInstitutionsTable,
+  NursingRegionsTable,
   NursingRelatedLink,
 } from '@/components/seo/NursingGuide';
 import { nursingInstitutionCount, nursingInstitutions } from '@/data/nursingInstitutions';
@@ -54,8 +70,19 @@ import {
   accountingAnswer,
   accountingFaqLd,
 } from '@/components/seo/AccountingComparison';
+import { industrialGuide } from '@/components/seo/IndustrialGuide';
+import { industrialPrograms } from '@/data/industrialEngineering';
+import { EeComparison, eeItemList } from '@/components/seo/EeComparison';
+import { eeAnswer, eeRows, eeTitle, eeDescription } from '@/data/eeComparison';
 
 const nursingRelatedSubjects = new Set(['medicine', 'physiotherapy', 'occupational_therapy']);
+// Link these programmes in the institution list only. The reviewed business
+// cards belong to #527; the legacy CLB requirements must not be promoted here.
+const businessLinksOnly = new Set([
+  '/programs/peres_business',
+  '/programs/netanya_business',
+  `/programs/${CLB_BUSINESS_ID}`,
+]);
 
 export const dynamic = 'force-dynamic';
 
@@ -99,6 +126,41 @@ export async function generateMetadata({ params }: ProgramPageProps) {
     };
   }
   const metadata = await buildProgramMetadata(programId);
+  if (programId === 'economics') {
+    const data = await getPublicProgramPageData(programId);
+    if (!data?.isGeneral) return metadata;
+    const description = economicsDescription(data.institutions.length);
+    return {
+      ...metadata,
+      title: economicsTitle,
+      description,
+      openGraph: { ...metadata.openGraph, title: `${economicsTitle} | MyWay`, description },
+    };
+  }
+  const ee = eeRows.find((row) => row.id === programId);
+  if (programId === 'ee' || ee) {
+    const title = ee
+      ? ee.card
+        ? `${ee.degree} – ${ee.institution}: תנאי קבלה`
+        : (metadata.title ?? undefined)
+      : eeTitle;
+    const description = ee
+      ? `תנאי קבלה ללימודי ${ee.degree} – ${ee.institution}. השוו את דרישות הקבלה למסלולי הנדסת חשמל במוסדות נוספים.`
+      : eeDescription;
+    return {
+      ...metadata,
+      title,
+      description,
+      openGraph: { ...metadata.openGraph, title, description },
+    };
+  }
+  if (programId === 'softwareeng' || programId === 'shenkar_softwareeng') {
+    const description =
+      programId === 'softwareeng'
+        ? 'השוו את תנאי הקבלה להנדסת תוכנה בשנקר ובמכללת אפקה, כולל דרישות הבגרות והמסלולים עם ובלי פסיכומטרי.'
+        : 'תנאי קבלה להנדסת תוכנה בשנקר עם ובלי פסיכומטרי, מסלולים להנדסאים ולבעלי רקע אקדמי ומבחני הסיווג במתמטיקה ובפיזיקה.';
+    return { ...metadata, description, openGraph: { ...metadata.openGraph, description } };
+  }
   if (programId === 'nursing') {
     const title = 'לימודי סיעוד: איפה לומדים ותנאי קבלה';
     const description = `איפה לומדים סיעוד? כל ${nursingInstitutionCount} המסגרות לתואר ראשון ברשימת משרד הבריאות, מסלולי הסבה ועתודה, ותנאי קבלה לפי מוסד עם קישור לאתר הרשמי.`;
@@ -204,6 +266,21 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
   if (!pageData) {
     const subject = await getPublicSubjectHub(programId);
     if (!subject) notFound();
+    if (programId === 'industrial') {
+      return <WayPageShell>{await industrialGuide(subject.hub)}</WayPageShell>;
+    }
+    if (programId === 'engineering') {
+      const { hubs } = await getPublicBrowseLinks();
+      return (
+        <WayPageShell>
+          <EngineeringGuide
+            title={subject.hub.name}
+            hubs={hubs}
+            atudaLabel={<AtudaLinkText text={atudaLinksBySubject.engineering} />}
+          />
+        </WayPageShell>
+      );
+    }
     if (programId === 'prep') {
       return (
         <WayPageShell>
@@ -247,7 +324,14 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           )}
           <ul className="grid gap-4 sm:grid-cols-2">
             {subject.hub.programs.map((program) => (
-              <li key={program.id}>
+              <li
+                key={program.id}
+                className={
+                  programId === 'softwareeng'
+                    ? 'self-start rounded-2xl border border-slate-200 bg-white p-5 [&>a]:font-semibold [&>a]:underline [&_summary]:min-h-11'
+                    : undefined
+                }
+              >
                 <Link
                   className="inline-flex min-h-11 items-center text-[var(--text-body)] underline-offset-4 hover:underline"
                   href={`/programs/${encodeURIComponent(program.id)}`}
@@ -256,6 +340,15 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                     (institution) => institution.id === program.institutionId,
                   )?.name ?? program.institution}{' '}
                 </Link>
+                {program.id === 'shenkar_softwareeng' && (
+                  <AdmissionRequirements
+                    requirements={catalogueAdmissionRequirements(
+                      program.institutionDetails?.[0]?.specificAdmissionNotes,
+                      program.admissionRequirements,
+                      program.id,
+                    )}
+                  />
+                )}
               </li>
             ))}
           </ul>
@@ -276,6 +369,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
   const { program, institutions, isGeneral, institutionProgramPaths } = data;
   const isNursingProgramme = nursingInstitutions.some((row) => row.programId === programId);
   const prep = prepRow(program.id);
+  const industrial = industrialPrograms.find((row) => row.id === program.id);
   const institutionRequirementSources = await getPublicProgramRequirementSources(data);
   const related = await getPublicRelatedPrograms(program.id);
   const possibleCalculatorInstitutions = institutions.filter((institution) =>
@@ -293,6 +387,11 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
       ISSUE_370_UNREVIEWED_CALCULATOR_PAIRS.has(`${program.id}__${institution.id}`),
     );
   const isCsHub = isGeneral && program.id === 'cs';
+  const isEconomicsHub = isGeneral && program.id === 'economics';
+  const economicsPage =
+    isEconomicsHub || ['tau_economics', 'huji_economics', 'bgu_economics'].includes(program.id);
+  const isEeHub = isGeneral && program.id === 'ee';
+  const eeRow = eeRows.find((row) => row.id === program.id);
   const isPsychologyHub = isGeneral && program.id === 'psychology';
   const isAccountingHub = isGeneral && program.id === 'accounting';
 
@@ -302,7 +401,9 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
         data={[
           await programLd(data),
           programBreadcrumbLd(data),
+          ...(isEeHub ? [eeItemList] : []),
           ...(isCsHub ? [csFaqLd()] : []),
+          ...(isEconomicsHub ? economicsSchema : []),
           ...(isPsychologyHub ? [psychologyFaqLd()] : []),
           ...(isNursingHub ? [nursingFaqLd()] : []),
           ...(isAccountingHub ? [accountingFaqLd] : []),
@@ -313,10 +414,10 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
         dir="rtl"
         // Lets crawl tests tell subject pages from institution programme pages.
         data-page-kind={isGeneral ? 'subject' : 'programme'}
-        className="px-4 py-10 text-right text-slate-900 sm:px-6"
+        className={`px-4 py-10 text-right text-slate-900 sm:px-6 ${industrial || economicsPage || isEeHub || eeRow ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:max-w-full' : ''}`}
       >
         <section
-          className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub || isAccountingHub ? 'max-w-6xl' : 'max-w-4xl'} ${isAccountingHub || programId === 'huji_accounting' ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center' : ''}`}
+          className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub || isEconomicsHub || isEeHub || isAccountingHub ? 'max-w-6xl' : 'max-w-4xl'} ${isAccountingHub || programId === 'huji_accounting' ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center' : ''}`}
         >
           <Link
             href={ROUTES.home}
@@ -327,13 +428,45 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
             <p className="text-sm font-semibold text-cyan-700">{program.category}</p>{' '}
             <h1 className="mt-2 text-3xl font-black sm:text-4xl">
-              <ProgramName name={isAccountingHub ? 'לימודי חשבונאות (B.A.)' : program.name} />
+              <ProgramName
+                name={
+                  isAccountingHub
+                    ? 'לימודי חשבונאות (B.A.)'
+                    : isEconomicsHub
+                      ? 'לימודי כלכלה (B.A.)'
+                      : program.name
+                }
+              />
             </h1>{' '}
             {isAccountingHub && (
               <p className="mt-4 max-w-3xl leading-7 text-slate-700">
                 <ProgramName name={accountingAnswer} />
               </p>
             )}
+            {isEconomicsHub && <EconomicsAnswer />}
+            {isEeHub && <p className="mt-4 max-w-3xl leading-7 text-slate-700">{eeAnswer}</p>}
+            {programId === 'tlvyaffo_cs' && (
+              <p className="mt-3 text-sm leading-6 text-slate-700">
+                מחפשים מדעי המחשב באוניברסיטת תל אביב? זה עמוד אחר.{' '}
+                <Link
+                  href="/programs/tau_cs"
+                  className="inline-flex min-h-11 items-center font-semibold text-[#6554b8] underline underline-offset-2"
+                >
+                  לתנאי הקבלה באוניברסיטת תל אביב ←
+                </Link>
+              </p>
+            )}{' '}
+            {programId === 'tau_cs' && (
+              <p className="mt-3 text-sm leading-6 text-slate-700">
+                מחפשים מדעי המחשב באקדמית תל אביב-יפו?{' '}
+                <Link
+                  href="/programs/tlvyaffo_cs"
+                  className="inline-flex min-h-11 items-center font-semibold text-[#6554b8] underline underline-offset-2"
+                >
+                  לתנאי הקבלה באקדמית תל אביב-יפו ←
+                </Link>
+              </p>
+            )}{' '}
             {isCsHub && <p className="mt-4 max-w-3xl leading-7 text-slate-700">{csAnswer}</p>}
             {isNursingHub && <NursingAnswer />}
             <div className="mt-6 flex flex-wrap gap-3">
@@ -347,6 +480,14 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                 >
                   {isCsHub ? 'בדקו מסלולים נתמכים' : 'בדקו אם אתם מתקבלים'}{' '}
                 </ProgramTrackedLink>
+              )}
+              {isNursingHub && (
+                <a
+                  href="#by-region"
+                  className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-[#6554b8] underline underline-offset-2"
+                >
+                  לימודי סיעוד לפי אזור
+                </a>
               )}
               {isGeneral && program.id !== 'medicine' && (
                 <Link
@@ -462,7 +603,13 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             </section>
           )}
           {isAccountingHub && <AccountingComparison sources={institutionRequirementSources} />}
+          {isEeHub && (
+            <EeComparison biuRequirements={institutionRequirementSources.biu.requirements} />
+          )}
           {isCsHub && <CsComparison />}
+          {isEconomicsHub && (
+            <EconomicsComparison data={data} sources={institutionRequirementSources} />
+          )}
           {isCsHub && (
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
               <h2 className="text-xl font-bold">מתלבטים בין מדעי המחשב למדעי הנתונים?</h2>
@@ -476,22 +623,31 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
               >
                 להשוואה עם מדעי הנתונים
               </Link>
+              <Link
+                href="/programs/ee"
+                className="ms-5 inline-flex min-h-11 items-center font-semibold text-[#6554b8] underline underline-offset-2"
+              >
+                הנדסת חשמל
+              </Link>
             </section>
           )}
           {isPsychologyHub && <PsychologyComparison />}
           {isNursingHub && (
-            <NursingInstitutionsTable
-              programmePaths={new Set(institutions.map(({ id }) => institutionProgramPaths[id]))}
-            />
+            <>
+              <NursingInstitutionsTable
+                programmePaths={new Set(institutions.map(({ id }) => institutionProgramPaths[id]))}
+              />
+              <NursingRegionsTable />
+            </>
           )}
-          {!isPsychologyHub && (
+          {!isPsychologyHub && !isEeHub && (
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
               <h2 className="text-xl font-bold">מוסדות לימוד</h2>{' '}
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {institutions.map((institution) => (
                   <div
                     key={institution.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3"
+                    className={`flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3 ${industrial ? 'max-sm:flex-col max-sm:items-start' : ''}`}
                   >
                     <Link
                       className={isGeneral ? 'inline-flex min-h-11 items-center' : undefined}
@@ -499,31 +655,35 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                     >
                       {institution.name}{' '}
                     </Link>
-                    <ProgramTrackedLink
-                      event="program_contact_cta_clicked"
-                      programId={program.id}
-                      institutionId={institution.id}
-                      className={`shrink-0 rounded-full border border-[#c9c2e4] px-3 py-2 text-sm text-[#6554b8]${
-                        program.id === 'law' &&
-                        lawBarOutcomes.additionalHubProgramIds.some(
-                          (id) => institutionProgramPaths[institution.id] === `/programs/${id}`,
-                        )
-                          ? ' inline-flex min-h-11 items-center'
-                          : ''
-                      }`}
-                      href={`/enquiry?program=${encodeURIComponent(program.id)}&institution=${encodeURIComponent(institution.id)}`}
-                    >
-                      קבלו שיחה מהמוסד{' '}
-                    </ProgramTrackedLink>
+                    {!eeRow?.card && (
+                      <ProgramTrackedLink
+                        event="program_contact_cta_clicked"
+                        programId={program.id}
+                        institutionId={institution.id}
+                        className={`shrink-0 rounded-full border border-[#c9c2e4] px-3 py-2 text-sm text-[#6554b8]${
+                          program.id === 'law' &&
+                          lawBarOutcomes.additionalHubProgramIds.some(
+                            (id) => institutionProgramPaths[institution.id] === `/programs/${id}`,
+                          )
+                            ? ' inline-flex min-h-11 items-center'
+                            : ''
+                        }`}
+                        href={`/enquiry?program=${encodeURIComponent(program.id)}&institution=${encodeURIComponent(institution.id)}`}
+                      >
+                        קבלו שיחה מהמוסד{' '}
+                      </ProgramTrackedLink>
+                    )}
                   </div>
                 ))}
               </div>
             </section>
           )}
           {isGeneral && program.id === 'law' && <LawBarOutcomesTable />}
-          {!isPsychologyHub && program.isListed !== false && (
+          {!isPsychologyHub && !isEeHub && program.isListed !== false && (
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-              <h2 className="text-xl font-bold">תנאי קבלה</h2>{' '}
+              <h2 className="text-xl font-bold">
+                תנאי קבלה{industrial?.id === 'ruppin_industrial_eng' && ` ל${industrial.cycle}`}
+              </h2>{' '}
               {!hasUnreviewedHubRoute && (
                 <SekhemCalculatorLink
                   data={data}
@@ -538,6 +698,11 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                   />
                 )}
                 {institutions.map((institution) => {
+                  if (
+                    program.id === 'business' &&
+                    businessLinksOnly.has(institutionProgramPaths[institution.id])
+                  )
+                    return null;
                   if (
                     program.id === 'law' &&
                     lawBarOutcomes.additionalHubProgramIds.some(
@@ -557,6 +722,13 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                     );
                   }
                   const source = institutionRequirementSources[institution.id];
+                  if (source.sourceProgramId === 'shenkar_softwareeng') {
+                    return (
+                      <div key={institution.id} className="text-sm text-[#35415b]">
+                        <RequirementList items={source.requirements} />
+                      </div>
+                    );
+                  }
                   const isCsReichman = isCsHub && institution.id === 'reichman';
                   const displayRequirements = isCsReichman
                     ? [...csReichmanHubRequirements]
@@ -570,23 +742,26 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                     ['tau', 'huji', 'technion'].includes(institution.id)
                       ? `${currentSourceUrl}${currentSourceUrl.includes('?') ? '&' : '?'}utm_source=myway&utm_medium=referral`
                       : currentSourceUrl;
-                  const officialLink = !isAccountingHub && officialLinkHref && (
-                    <ProgramTrackedLink
-                      event="institution_site_clicked"
-                      programId={program.id}
-                      institutionId={institution.id}
-                      href={officialLinkHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={
-                        prep
-                          ? 'inline-flex min-h-11 min-w-11 items-center font-semibold text-[#6554b8] underline'
-                          : `font-semibold text-[#6554b8] underline ${isCsHub ? 'inline-flex min-h-11 items-center' : ''}`
-                      }
-                    >
-                      לאתר המוסד
-                    </ProgramTrackedLink>
-                  );
+                  const officialLink = !industrial &&
+                    !isEconomicsHub &&
+                    !isAccountingHub &&
+                    officialLinkHref && (
+                      <ProgramTrackedLink
+                        event="institution_site_clicked"
+                        programId={program.id}
+                        institutionId={institution.id}
+                        href={officialLinkHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={
+                          prep
+                            ? 'inline-flex min-h-11 min-w-11 items-center font-semibold text-[#6554b8] underline'
+                            : `font-semibold text-[#6554b8] underline ${isCsHub ? 'inline-flex min-h-11 items-center' : ''}`
+                        }
+                      >
+                        לאתר המוסד
+                      </ProgramTrackedLink>
+                    );
                   const isTauNursing = isNursingHub && institution.id === 'tau';
                   return (
                     <div
@@ -627,6 +802,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                             showCalculatorLink
                             institutionId={institution.id}
                             requirements={displayRequirements}
+                            haifaNursingPathways={isNursingHub && institution.id === 'haifa'}
                           />
                           {(source.fullDetailsPath ||
                             officialLink ||
@@ -712,6 +888,10 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             </Link>
           )}{' '}
           {isCsHub && <CsFaq />}
+          {isEconomicsHub && <EconomicsFaq />}
+          {(isEconomicsHub || (isGeneral && program.id === 'business')) && (
+            <EconomicsLinks fromBusiness={!isEconomicsHub} />
+          )}
           {program.id === 'haifa_psychology' && <HaifaPsychologyOfek />}
           {lawBarOutcomes.rows.map((row) =>
             'programId' in row && row.programId === program.id ? (
@@ -726,6 +906,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                 : related.programs
             }
           />
+          {isNursingHub && program.isListed !== false && <HaifaNursingPathways />}
           {isNursingHub && <NursingFaq />}
           {isAccountingHub && <AccountingFaq />}
           {isNursingRelatedSubject && <NursingRelatedLink />}

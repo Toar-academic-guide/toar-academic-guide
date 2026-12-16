@@ -25,7 +25,10 @@ import { evaluateMtaComputerScience } from './mtaComputerScienceEvaluation';
 import { evaluateMtaPublishedRoutes } from './mtaPublishedRoutesEvaluation';
 import { evaluateColmanPublishedRoutes } from './colmanPublishedRoutesEvaluation';
 import { canonicalProgramId } from '@/lib/seo/programAliases';
-import { evaluateReichmanPublishedRoutes } from './reichmanPublishedRoutesEvaluation';
+import {
+  evaluateReichmanPublishedRoutes,
+  isReichmanPublishedRoutePair,
+} from './reichmanPublishedRoutesEvaluation';
 import { evaluateColmanBagrutResult } from './colmanBagrutEvaluation';
 import { DANON_PROGRAM_URLS } from '@/data/admissions/danon';
 import { isSourcedCollegeProgrammeId } from '@/data/degrees/collegeProgrammes';
@@ -327,17 +330,7 @@ function withVerifiedAdmissionInformation(
   if (!contract || contract.proof.state !== 'verified' || !contract.proof.liveComparedAt)
     return result;
 
-  const verificationNote = `נתוני הבסיס אומתו למחזור ${contract.admissionCycle}.`;
-  const showVerificationNote = !(
-    result.linkedInstitutionId === 'bgu' &&
-    (input.degreeId === 'bgu_medicine' || input.degreeId === 'medicine')
-  );
-
-  if (result.capability === 'exact') {
-    return result.scoreAssessment || !showVerificationNote
-      ? result
-      : { ...result, explanation: `${result.explanation} ${verificationNote}` };
-  }
+  if (result.capability === 'exact') return result;
   if (
     !['degraded', 'authority_unavailable', 'unsupported'].includes(result.kind) ||
     !Number.isFinite(contract.calculation.cutoff.acceptance) ||
@@ -347,11 +340,11 @@ function withVerifiedAdmissionInformation(
 
   return {
     ...result,
-    explanation: `${result.explanation} סף הקבלה השמור למסלול הוא ${contract.calculation.cutoff.acceptance} בציון המוסדי.${showVerificationNote ? ` ${verificationNote}` : ''}`,
+    explanation: `${result.explanation} סף הקבלה האחרון שידוע לנו הוא ${contract.calculation.cutoff.acceptance} בציון המוסדי.`,
     nextAction:
       result.kind === 'degraded' && isBguPsychologyProgram(input.degreeId)
         ? result.nextAction
-        : 'המידע השמור זמין לעיון, אך אין כרגע החלטת קבלה עדכנית. בדקו באתר המוסד את הסף ואת יתר תנאי הקבלה.',
+        : 'בדקו באתר המוסד אם הסף השתנה ומהם תנאי הקבלה הנוספים.',
     officialUrls: [
       result.institution.calculatorUrl ??
         result.institution.programUrl ??
@@ -497,16 +490,7 @@ async function evaluateCapabilityEntries(args: {
       continue;
     }
 
-    if (
-      [
-        'reichman_cs',
-        'reichman_law',
-        'reichman_psychology',
-        'reichman_business',
-        'reichman_economics',
-      ].includes(program.id) &&
-      institution.id === 'reichman'
-    ) {
+    if (isReichmanPublishedRoutePair(program.id, institution.id)) {
       results[index] = evaluateReichmanPublishedRoutes({ input, institution });
       continue;
     }
@@ -812,7 +796,6 @@ async function evaluateExactScores(args: {
       const result = normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'סכם ההנדסה ותנאי הקבלה הרשמיים של בן־גוריון',
       });
       if (result.capability !== 'exact') return result;
       return {
@@ -880,7 +863,6 @@ async function evaluateExactScores(args: {
       const result = normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'תנאי מדעי הבריאות בקמפוס באר שבע',
         positiveDecision: 'eligible_to_apply',
       });
       if (result.capability !== 'exact') return result;
@@ -927,7 +909,6 @@ async function evaluateExactScores(args: {
       const result = normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'תנאי פסיכולוגיה בקמפוס באר שבע',
         positiveDecision: 'eligible_to_apply',
       });
       if (result.capability !== 'exact') {
@@ -1044,7 +1025,6 @@ async function evaluateExactScores(args: {
       const normalized = normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'תנאי רפואה בעברית',
         positiveDecision: 'eligible_to_apply',
       });
       if (normalized.capability !== 'exact') return normalized;
@@ -1244,7 +1224,6 @@ async function evaluateExactScores(args: {
       const result = normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: `תנאי ${rule.name} בקמפוס באר שבע`,
         positiveDecision: 'eligible_to_apply',
       });
       if (result.capability !== 'exact') return result;
@@ -1292,7 +1271,6 @@ async function evaluateExactScores(args: {
       const result = normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של בן־גוריון',
         positiveDecision: 'eligible_to_apply',
       });
       if (result.capability !== 'exact') return result;
@@ -1359,7 +1337,6 @@ async function evaluateExactScores(args: {
         const result = normalizeExactProofResult({
           institution,
           proof: proof.normalizedPayload,
-          explanationPrefix: 'הנוסחה והסף הרשמיים של הטכניון',
         });
         if (result.scoreAssessment === 'meets_threshold') {
           return {
@@ -1381,7 +1358,6 @@ async function evaluateExactScores(args: {
         baseResult: normalizeExactProofResult({
           institution,
           proof: proof.normalizedPayload,
-          explanationPrefix: 'אתר המוסד של הטכניון',
         }),
       });
     }
@@ -1435,7 +1411,6 @@ async function evaluateExactScores(args: {
         baseResult: normalizeExactProofResult({
           institution,
           proof: proof.normalizedPayload,
-          explanationPrefix: 'אתר המוסד של אוניברסיטת בן-גוריון',
         }),
       });
     }
@@ -1453,7 +1428,6 @@ async function evaluateExactScores(args: {
       const result = normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של האוניברסיטה העברית',
       });
       return HUJI_PSYCHOLOGY_DIRECT_ROUTE_PROGRAM_IDS.includes(program.id)
         ? applyHujiPsychologyDirectRoute(result, input.psychometric, proof.normalizedPayload)
@@ -1502,7 +1476,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
         positiveDecision: 'eligible_to_apply',
       });
     }
@@ -1532,7 +1505,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
         positiveDecision: 'eligible_to_apply',
       });
     }
@@ -1565,7 +1537,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1585,7 +1556,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1614,7 +1584,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1647,7 +1616,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1679,7 +1647,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1708,7 +1675,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1737,7 +1703,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1767,7 +1732,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1775,6 +1739,8 @@ async function evaluateExactScores(args: {
       exactTarget.targetId === 'tau-economics-live' ||
       exactTarget.targetId === 'tau-economics-legacy-live'
     ) {
+      const requirementsUrl =
+        'https://go.tau.ac.il/he/management/ba/economics?v=admission-requirements';
       const psychometricEnglish = input.extraInputs?.psychometricEnglish;
       if (typeof psychometricEnglish !== 'number') {
         return requiredInputsResult(institution, ['psychometric_english']);
@@ -1783,8 +1749,7 @@ async function evaluateExactScores(args: {
         return exactGateFailureResult({
           institution,
           unmetRequirements: ['אנגלית בפסיכומטרי ברמת 100 ומעלה'],
-          requirementsUrl:
-            'https://go.tau.ac.il/he/management/ba/economics?v=admission-requirements',
+          requirementsUrl,
         });
       }
 
@@ -1797,10 +1762,30 @@ async function evaluateExactScores(args: {
         },
       });
 
-      return normalizeExactProofResult({
+      const result = normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
+      });
+      // TAU's score verdict alone does not check the main route's psychometric floor.
+      if (result.decision !== 'accepted' || input.psychometric >= 620) return result;
+
+      const { units, grade } = examSubject(input, 'mathematics');
+      const quantitative = input.extraInputs?.psychometricMath;
+      const score = result.score ?? 0;
+      const highScoreRoute = score >= 650 && input.psychometric >= 600;
+      const quantitativeRoute =
+        score >= 600 &&
+        input.psychometric >= 590 &&
+        units === 5 &&
+        grade !== undefined &&
+        quantitative !== undefined &&
+        grade + quantitative >= 215;
+      if (highScoreRoute || quantitativeRoute) return result;
+
+      return exactGateFailureResult({
+        institution,
+        unmetRequirements: ['פסיכומטרי 620 ומעלה'],
+        requirementsUrl,
       });
     }
 
@@ -1831,7 +1816,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1870,7 +1854,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1909,7 +1892,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1942,7 +1924,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1981,7 +1962,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -2015,10 +1995,9 @@ async function evaluateExactScores(args: {
       baseResult: normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       }),
     });
-  } catch (error) {
+  } catch {
     return {
       institution: publicInstitutionShape(institution),
       linkedInstitutionId: institution.id,
@@ -2026,11 +2005,8 @@ async function evaluateExactScores(args: {
       kind: 'degraded',
       decision: 'unknown',
       confidence: 'low',
-      sourceLabel: 'אימות רשמי לא זמין',
-      explanation:
-        error instanceof Error
-          ? `לא הצלחנו לקבל אימות רשמי כרגע: ${error.message}`
-          : 'לא הצלחנו לקבל אימות רשמי כרגע.',
+      sourceLabel: 'נדרשת בדיקה מול המוסד',
+      explanation: 'כרגע אי אפשר לחשב את סיכויי הקבלה למסלול הזה.',
       nextAction: institution.calculatorUrl
         ? 'נסו שוב מאוחר יותר או בדקו ישירות במחשבון הרשמי.'
         : 'נסו שוב מאוחר יותר.',
@@ -2042,10 +2018,9 @@ async function evaluateExactScores(args: {
 function normalizeExactProofResult(args: {
   institution: CatalogueInstitution;
   proof: Record<string, unknown>;
-  explanationPrefix: string;
   positiveDecision?: 'accepted' | 'eligible_to_apply';
 }): AdmissionsEvaluationResult {
-  const { institution, proof, explanationPrefix } = args;
+  const { institution, proof } = args;
   const decisionProvenance = proof.decisionProvenance;
   if (
     proof.proofStatus !== 'succeeded' ||
@@ -2060,7 +2035,7 @@ function normalizeExactProofResult(args: {
       decision: 'unknown',
       confidence: 'low',
       sourceLabel: 'אימות רשמי חלקי',
-      explanation: `${explanationPrefix} לא החזיר הוכחת החלטה מלאה ומאומתת.`,
+      explanation: 'אין כרגע מספיק מידע כדי לקבוע אם אתם עומדים בתנאי הקבלה.',
       nextAction: 'בדקו ישירות באתר המוסד או נסו שוב מאוחר יותר.',
       degradationReason: 'official_source_partial',
     };
@@ -2082,7 +2057,7 @@ function normalizeExactProofResult(args: {
       decision: 'unknown',
       confidence: 'low',
       sourceLabel: 'אימות רשמי חלקי',
-      explanation: `${explanationPrefix} החזיר נתונים חלקיים ללא סף קבלה מאומת.`,
+      explanation: 'כרגע אי אפשר להשוות את הציון שלכם לסף הקבלה.',
       nextAction: 'בדקו ישירות באתר המוסד או נסו שוב מאוחר יותר.',
       degradationReason: 'official_source_partial',
     };
@@ -2132,12 +2107,12 @@ function normalizeExactProofResult(args: {
             : 'אימות רשמי',
     explanation:
       decision === 'eligible_to_apply'
-        ? `${explanationPrefix} אישר עמידה בסף המספרי. עדיין נדרשים מבדק התאמה, ולעיתים גם ראיון אישי; זו אינה קבלה סופית.`
+        ? 'הציון שלכם מאפשר להמשיך למיון. עמידה בסף אינה קבלה סופית ללימודים.'
         : bguScoreMatch
-          ? `${explanationPrefix} אישר שהציון עומד בסף המספרי למסלול זה.`
+          ? 'הציון שלכם עומד בסף המסלול.'
           : derivedVerdict === 'pending'
-            ? `${explanationPrefix} הציב את הציון בין סף הדחייה לסף הקבלה, ולכן עדיין אין החלטה סופית.`
-            : `${explanationPrefix} סיפק ציון וסף קבלה מעודכנים למסלול זה.`,
+            ? 'הציון שלכם בין סף הדחייה לסף הקבלה. עדיין אין החלטה סופית.'
+            : '',
     nextAction:
       decision === 'accepted' || bguScoreMatch
         ? 'בדקו את דף ההרשמה הרשמי והשלימו את בדיקת העבר האקדמי, העברית ושאר דרישות המסמכים.'
@@ -2221,9 +2196,8 @@ function evaluateNonExactResult(args: {
       kind: 'tracked_missing_rule',
       decision: 'unknown',
       confidence: 'low',
-      sourceLabel: 'מיפוי המסלול טרם אומת',
-      explanation:
-        'המיפוי של מסלול מערכות המידע החד־חוגי הרגיל למחשבון הרשמי טרם אומת. לא ניתן לקבוע זכאות עבורו.',
+      sourceLabel: 'בדיקה מול החוג',
+      explanation: 'אי אפשר לחשב כאן את סיכויי הקבלה למסלול החד־חוגי הרגיל במערכות מידע.',
       nextAction:
         'בדקו את המסלול מול החוג. בחרו מסלול אחר רק אם זה המסלול שאליו אתם מתכוונים להירשם.',
       officialUrls: ['https://admissions.haifa.ac.il/computer-information-science/program/3218/'],
@@ -2265,12 +2239,8 @@ function evaluateNonExactResult(args: {
       kind: 'authority_unavailable',
       decision: 'unknown',
       confidence: 'low',
-      sourceLabel: 'האימות הרשמי טרם הושלם',
-      explanation:
-        entry.pairVerification?.state === 'exact'
-          ? 'תנאי המסלול נבדקו, אך עדיין חסר אימות עדכני של אתר המוסד. בדקו במוסד לפני הרשמה.'
-          : (entry.pairVerification?.reason ??
-            'עדיין אין מספיק מידע רשמי מאומת כדי להציג החלטת קבלה למסלול זה.'),
+      sourceLabel: 'נדרשת בדיקה מול המוסד',
+      explanation: 'אין כרגע מספיק מידע עדכני כדי לקבוע אם אתם עומדים בתנאי הקבלה.',
       nextAction: entry.pairVerification?.sourceUrl
         ? 'בדקו בינתיים ישירות במחשבון הרשמי של המוסד.'
         : 'בדקו בינתיים ישירות באתר המוסד.',
@@ -2289,9 +2259,8 @@ function evaluateNonExactResult(args: {
       kind: 'unsupported',
       decision: 'unknown',
       confidence: 'low',
-      sourceLabel: 'מחוץ להיקף האימות',
-      explanation:
-        'מסלולי אריאל ובר־אילן מוחרגים במפורש מפרויקט אימות המחשבונים הנוכחי, ולכן לא נציג עבורם תוצאת קבלה משוערת.',
+      sourceLabel: 'בדיקה באתר המוסד',
+      explanation: 'אי אפשר לחשב כאן את סיכויי הקבלה למסלול הזה.',
       nextAction: 'בדקו את תנאי הקבלה והמחשבון ישירות באתר המוסד.',
     };
   }
@@ -2304,10 +2273,10 @@ function evaluateNonExactResult(args: {
       kind: 'unsupported',
       decision: 'unknown',
       confidence: 'low',
-      sourceLabel: 'האתר חסום',
+      sourceLabel: 'בדיקה באתר המוסד',
       explanation:
         hebrewStudentText(entry.sourceTarget?.blockedReason) ??
-        'צריך לבדוק את התנאים ידנית באתר המוסד.',
+        'תנאי הקבלה העדכניים למסלול אינם זמינים כאן.',
       nextAction: hebrewStudentText(entry.sourceTarget?.nextAction) ?? 'בדקו ישירות באתר המוסד.',
     };
   }
@@ -2320,8 +2289,8 @@ function evaluateNonExactResult(args: {
       kind: 'degraded',
       decision: 'unknown',
       confidence: 'low',
-      sourceLabel: 'אימות רשמי לא זמין',
-      explanation: 'לא הצלחנו להשלים אימות עדכני של תנאי הקבלה.',
+      sourceLabel: 'נדרשת בדיקה מול המוסד',
+      explanation: 'ייתכן שתנאי הקבלה למסלול השתנו.',
       nextAction: 'נסו שוב מאוחר יותר או בדקו ישירות באתר המוסד.',
       degradationReason: 'source_stale',
     };
@@ -2361,6 +2330,31 @@ function evaluateNonExactResult(args: {
   );
 
   if (entry.capability === 'manual_gate') {
+    if (program.id === 'sce_industrial_eng' && institution.id === 'sce') {
+      const { units, grade } = examSubject(input, 'mathematics');
+      if (units !== undefined && grade !== undefined) {
+        // The Be'er Sheva department uses מעל for all three cutoffs (#529).
+        // Only assess the psychometric route; no input confirms the alternate test.
+        const meets =
+          input.psychometric > 560 && ((units === 5 && grade > 70) || (units === 4 && grade > 80));
+        return {
+          institution: publicInstitutionShape(institution),
+          linkedInstitutionId: institution.id,
+          capability: 'manual_gate',
+          kind: 'manual_gate',
+          decision: meets ? 'pending' : 'below',
+          scoreAssessment: meets ? 'meets_threshold' : 'below_threshold',
+          confidence: 'high',
+          sourceLabel: 'מסלול פסיכומטרי',
+          explanation: meets
+            ? 'הציונים שלכם עומדים בדרישות הפסיכומטרי והמתמטיקה. נדרשת גם תעודת בגרות מלאה.'
+            : 'במסלול הפסיכומטרי נדרש ציון מעל 560, ובמתמטיקה מעל 70 ב־5 יחידות או מעל 80 ב־4 יחידות.',
+          nextAction: meets
+            ? 'אם נבחנתם בפסיכומטרי בשפה זרה, נדרש גם מבחן רמה בעברית.'
+            : 'אפשר להגיש גם ציון פסיכוטכני מעל 560 במקום פסיכומטרי. דרישת המתמטיקה נשארת בתוקף.',
+        };
+      }
+    }
     if (entry.pairVerification?.pairId === 'architecture__tau') {
       const { contract } = getProgramVerificationArtifact('architecture__tau')!;
       const gates = contract.calculation.gates;
@@ -2670,10 +2664,8 @@ function evaluateNonExactResult(args: {
     const sourceBlocked =
       entry.evidence?.officialVerificationStatus.startsWith('blocked_') ?? false;
     const defaultExplanation = sourceBlocked
-      ? 'אתר המוסד חסום כרגע, לכן התוצאה מבוססת על נוסחת סכם ממופה ועל סף קבלה שנשמר בקטלוג, בלי אימות חי של אתר המוסד.'
-      : entry.capability === 'estimated'
-        ? 'התוצאה מבוססת על נוסחת סכם וסף קבלה שמופו מפרסום המוסד ונבדקו בקטלוג.'
-        : 'התוצאה מבוססת על נוסחת סכם ממופה וסף קבלה שנבדק בקטלוג, כשאתר המוסד מספק חלק מהמידע.';
+      ? 'זוהי הערכה בלבד. ייתכן שסף הקבלה השתנה.'
+      : 'ההשוואה לסף הקבלה היא הערכה בלבד. ייתכנו תנאי קבלה נוספים.';
     const defaultNextAction = sourceBlocked
       ? (entry.evidence?.nextAction ??
         'בדקו ישירות באתר המוסד או במחשבון הרשמי כשהוא זמין, לפני קבלת החלטה סופית.')
@@ -2692,11 +2684,7 @@ function evaluateNonExactResult(args: {
         kind: 'estimated',
         decision: evaluation.status === 'accepted' ? 'accepted' : 'below',
         confidence: sourceBlocked ? 'medium' : entry.capability === 'estimated' ? 'high' : 'medium',
-        sourceLabel: sourceBlocked
-          ? 'כלל קבלה ממופה, אתר המוסד חסום'
-          : entry.capability === 'estimated'
-            ? 'כלל קבלה ממופה'
-            : 'כלל קבלה ממופה מפרסום חלקי',
+        sourceLabel: 'הערכת סיכויי קבלה',
         explanation: evaluation.explanation ?? defaultExplanation,
         nextAction: defaultNextAction,
         score: evaluation.sekhem ?? undefined,
@@ -3545,9 +3533,9 @@ function unsupportedResult(
     sourceLabel: 'אין מספיק מידע',
     explanation:
       (institution.id === 'hit'
-        ? 'אין כרגע נוסחת קבלה מאומתת למסלול זה. בדקו את תנאי הקבלה באתר המוסד.'
+        ? 'אי אפשר לחשב כאן את סיכויי הקבלה למסלול הזה.'
         : entry.sourceTarget?.limitations[0]) ??
-      'אין כרגע מספיק מידע מאומת כדי לחשב תוצאה אמינה למסלול זה.',
+      'אין כרגע מספיק מידע כדי לחשב את סיכויי הקבלה למסלול הזה.',
     nextAction:
       institution.id === 'hit'
         ? 'בדקו את תנאי הקבלה באתר המוסד או במחשבון הרשמי.'
@@ -3574,14 +3562,14 @@ function trackedMissingRuleResult(
     kind: 'tracked_missing_rule',
     decision: 'unknown',
     confidence: evidence?.confidence ?? 'medium',
-    sourceLabel: 'חסר כלל רשמי ממופה',
-    explanation: 'עדיין חסר כלל רשמי כדי לתת החלטת קבלה.',
+    sourceLabel: 'בדיקה מול המוסד',
+    explanation: 'אין כרגע מספיק מידע כדי לקבוע אם אתם עומדים בתנאי הקבלה.',
     nextAction:
       hebrewStudentText(evidence?.nextAction) ??
       hebrewStudentText(entry.sourceTarget?.nextAction) ??
       (institution.id === 'ariel'
         ? 'בדקו את תנאי הקבלה ישירות באתר של אוניברסיטת אריאל.'
-        : 'צריך להשלים אימות רשמי לפני שנציג קבלה או דחייה.'),
+        : 'בררו במוסד מהם תנאי הקבלה למסלול.'),
     evidenceItemId: evidence?.itemId,
     evidenceItemName: evidence?.itemName,
     missingData,

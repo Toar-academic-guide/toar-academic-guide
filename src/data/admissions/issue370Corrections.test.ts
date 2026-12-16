@@ -107,7 +107,9 @@ describe('issue 370 source corrections', () => {
     expect(notesFor('tau_cs', 'tau')?.[0]).toContain('בסמסטר ב׳ תשפ״ז');
     expect(notesFor('tau_cs', 'tau')?.[0]).toContain('705; סף דחייה 695');
     expect(notesFor('tau_ee', 'tau')?.[0]).toContain('725; סף דחייה 695');
-    expect(notesFor('tau_economics', 'tau')?.[0]).toContain('610; סף דחייה 609');
+    expect(notesFor('tau_economics', 'tau')?.[0]).toContain(
+      '610 לפחות (סף דחייה 609) וגם פסיכומטרי 620 לפחות',
+    );
     expect(notesFor('reichman_cs', 'reichman')?.[1]).toContain('ממוצע 104');
     expect(notesFor('reichman_cs', 'reichman')?.[1]).toContain('מתמטיקה 5 יחידות בציון 75');
     expect(notesFor('cs', 'reichman')).toEqual(notesFor('reichman_cs', 'reichman'));
@@ -117,7 +119,6 @@ describe('issue 370 source corrections', () => {
     for (const [id, average] of [
       ['huji_psychology', 113],
       ['huji_cs', 114],
-      ['huji_economics', 110],
       ['huji_law', 113],
       ['huji_accounting', 110],
       ['huji_business', 110],
@@ -126,6 +127,9 @@ describe('issue 370 source corrections', () => {
       expect(line, id).toContain(`ממוצע בגרות ${average}`);
       expect(line, id).not.toMatch(/תשפ״[זח]/);
     }
+    expect(notesFor('huji_economics', 'huji')?.[0]).toContain(
+      '11.00 לפחות בסולם האוניברסיטה, או 10.65 לראויים לקידום',
+    );
     expect(notesFor('huji_datascience', 'huji')?.join(' ')).not.toMatch(/106\.5|110/);
   });
 

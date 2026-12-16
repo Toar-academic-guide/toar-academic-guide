@@ -3,8 +3,8 @@ import official from '../docs/admissions-verification/2026-10-23-official-requir
 
 const vercelAutomationBypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 test.use({
-  extraHTTPHeaders: async ({ extraHTTPHeaders }, use) => {
-    await use({
+  extraHTTPHeaders: async ({ extraHTTPHeaders }, provideHeaders) => {
+    await provideHeaders({
       ...extraHTTPHeaders,
       'x-forwarded-for': '198.51.100.25',
       ...(vercelAutomationBypassSecret
@@ -79,7 +79,11 @@ for (const width of [390, 1440]) {
     );
     await expect(
       // Approved copy update, Amit via Jorje 2026-10-29 (sales-copy rows 2)
-      page.getByRole('main').getByText('חסרות לכם 15 נקודות לסף', { exact: true }),
+      page
+        .getByRole('main')
+        .getByText('חסרות לכם 15 נקודות בממוצע בגרות משוקלל — מסלול בגרות (70 לעומת סף של 85)', {
+          exact: true,
+        }),
     ).toBeVisible();
     // Approved copy update, Amit via Jorje 2026-10-29 (sales-copy rows 15)
     await page.getByRole('button', { name: 'השלימו וקבלו תשובה', exact: true }).click();
