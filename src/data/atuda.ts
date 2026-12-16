@@ -192,7 +192,7 @@ export const atudaElite = [
     name: 'אלונים',
     studies: '4.5 שנים: תואר ראשון ושני בהנדסת נתונים ומידע בטכניון',
     psychometric: 680,
-    dapar: 'לא צוין בעמוד',
+    dapar: null,
   },
   {
     name: 'גבישים',
@@ -204,7 +204,7 @@ export const atudaElite = [
     name: 'אביבים',
     studies: '4.5 שנים: תואר ראשון ושני בהנדסת תעשייה וניהול בטכניון',
     psychometric: 660,
-    dapar: 'לא צוין בעמוד',
+    dapar: null,
   },
   {
     name: 'ביו',

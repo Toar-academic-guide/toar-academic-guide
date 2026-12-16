@@ -5,6 +5,8 @@ export const semesterValiditySources = {
   technionValidity: 'https://admissions.technion.ac.il/technion_psychometri/',
   haifa: 'https://admissions.haifa.ac.il/registration-deadlines-and-entrance-exams/',
   huji: 'https://info.huji.ac.il/registration-process/calendar',
+  hujiPsychometric: 'https://info.huji.ac.il/reception-components/Psychometric',
+  tauDentistry: 'https://go.tau.ac.il/he/med/ba/dental?v=important-info',
   bgu: 'https://www.bgu.ac.il/events/registrastion-2027-2028/',
   tauSpring: 'https://go.tau.ac.il/he/reg-dates',
   bguSpring: 'https://www.bgu.ac.il/welcome/contents/spring-semester/ba-spring-semester/',
@@ -15,12 +17,6 @@ export default function SemesterValidity() {
   return (
     <section className={styles.semesters} aria-labelledby="semester-validity">
       <h2 id="semester-validity">איזה מועד פסיכומטרי נחשב לאיזה סמסטר</h2>
-      <p>
-        בחרתם מועד פסיכומטרי ורוצים לדעת איזה סמסטר הוא פותח? בטבלאות כאן תמצאו, מוסד אחרי מוסד, מתי
-        נפתחת ההרשמה ומה המועד האחרון התקף שפורסם. ציוני דצמבר <bdi dir="ltr">2026</bdi> צפויים ב-
-        <bdi dir="ltr">20.1.2027</bdi>, ובטכניון ההרשמה הרגילה לסמסטר ב&apos; נסגרת ב-
-        <bdi dir="ltr">28.1.2027</bdi>.
-      </p>
       <table className={styles.semesterTable}>
         <caption>
           סמסטר ב&apos; תשפ&quot;ז (פברואר–מרץ <bdi dir="ltr">2027</bdi>)
@@ -122,14 +118,13 @@ export default function SemesterValidity() {
         <thead>
           <tr>
             <th scope="col">מוסד</th>
-            <th scope="col">המידע שפורסם</th>
+            <th scope="col">מועדי בחינה והרשמה</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <th scope="row">הטכניון</th>
-            <td data-label="המידע שפורסם">
-              <p>כלל תוקף כפי שמפורסם באתר הטכניון</p>
+            <td data-label="מועדי בחינה והרשמה">
               <ul>
                 <li>אפריל תקף לסמסטר א&apos; — המועד האחרון לרפואה ולמסלולי רפואה.</li>
                 <li>יולי: הדיון לסמסטר א&apos; על בסיס מקום פנוי.</li>
@@ -139,16 +134,52 @@ export default function SemesterValidity() {
           </tr>
           <tr>
             <th scope="row">אוניברסיטת בן־גוריון</th>
-            <td data-label="המידע שפורסם">
+            <td data-label="מועדי בחינה והרשמה">
               פתיחת הרשמה: <bdi dir="ltr">31.1.2027</bdi>. שנת הלימודים מתחילה באוקטובר{' '}
               <bdi dir="ltr">2027</bdi>.
             </td>
           </tr>
           <tr>
             <th scope="row">בית הספר לעיצוב, אוניברסיטת חיפה</th>
-            <td data-label="המידע שפורסם">
+            <td data-label="מועדי בחינה והרשמה">
               פתיחת הרשמה לשנת תשפ&quot;ח: <bdi dir="ltr">01.11.2026</bdi>.
             </td>
+          </tr>
+          <tr>
+            <th scope="row">האוניברסיטה העברית</th>
+            <td data-label="מועדי בחינה והרשמה">
+              <ul>
+                <li>
+                  <strong>
+                    אפריל <bdi dir="ltr">2027</bdi>:
+                  </strong>{' '}
+                  תקף לכל תחומי הלימוד, והוא המועד האחרון לרפואה (כולל צמרת ורפואה ומחקר ביו־רפואי
+                  בתוכנית מרום), לרפואת שיניים (למעט עתודאים במסלול בינה ותלמידי המכינה של העברית
+                  בתשפ״ז), לרפואה וטרינרית ולתכנית אמירים רוח.
+                </li>
+                <li>
+                  <strong>
+                    יולי <bdi dir="ltr">2027</bdi>:
+                  </strong>{' '}
+                  תקף רק למסיימי המכינה האוניברסיטאית של העברית בתשפ״ז (למעט רפואה), לעתודאים (למעט
+                  צמרת) ולנרשמים לשנה ב׳ ומעלה בחוגים שבהם נדרשת הבחינה.
+                </li>
+                <li>
+                  <strong>
+                    ספטמבר <bdi dir="ltr">2027</bdi>:
+                  </strong>{' '}
+                  תקף לתחומים שיישארו פתוחים להרשמה, בהתאם לתנאי הקבלה באותו מועד.
+                </li>
+              </ul>
+              <p>
+                באוניברסיטה העברית נלקח הציון הגבוה מבין הבחינות. ציון פסיכומטרי ממועד אוקטובר{' '}
+                <bdi dir="ltr">1990</bdi> ואילך תקף.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">אוניברסיטת תל אביב — רפואת שיניים</th>
+            <td />
           </tr>
         </tbody>
       </table>

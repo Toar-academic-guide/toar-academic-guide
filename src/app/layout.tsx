@@ -5,6 +5,7 @@ import SiteFooter from '@/components/SiteFooter';
 import SkipLink from '@/components/SkipLink';
 import JsonLd from '@/components/seo/JsonLd';
 import { organizationLd, websiteLd } from '@/lib/seo/jsonLd';
+import { siteShareImage } from '@/lib/seo/shareCards';
 import { SITE_DESCRIPTION, SITE_URL } from '@/lib/site';
 import './globals.css';
 
@@ -21,27 +22,11 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'he_IL',
     siteName: 'MyWay',
-    images: [
-      {
-        url: '/opengraph-image.png',
-        width: 1200,
-        height: 630,
-        type: 'image/png',
-        alt: 'MyWay — הדרך ללימודים שלכם מתחילה כאן.',
-      },
-    ],
+    images: [siteShareImage],
   },
   twitter: {
     card: 'summary_large_image',
-    images: [
-      {
-        url: '/opengraph-image.png',
-        width: 1200,
-        height: 630,
-        type: 'image/png',
-        alt: 'MyWay — הדרך ללימודים שלכם מתחילה כאן.',
-      },
-    ],
+    images: [siteShareImage],
   },
 };
 
