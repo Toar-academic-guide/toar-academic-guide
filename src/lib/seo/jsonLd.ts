@@ -1,5 +1,6 @@
+import { institutionListings } from '@/lib/institutionAdmissions';
 import type { PublicInstitutionPageData, PublicProgramPageData } from '@/lib/publicCataloguePages';
-import { getPublicInstitutionPageData } from '@/lib/publicCataloguePages';
+import { dataScienceProgramTitle, getPublicInstitutionPageData } from '@/lib/publicCataloguePages';
 import { absoluteUrl, SITE_ALT_NAMES, SITE_NAME } from '@/lib/site';
 import type { InstitutionDirectoryItem } from '@/data/institutionDirectory';
 import { canonicalProgramPath } from './programAliases';
@@ -61,22 +62,44 @@ function officialHttpsUrl(value: string | undefined): string | undefined {
   }
 }
 
-export function institutionLd({
-  institution,
-  programs,
-  officialProgrammes = [],
-}: PublicInstitutionPageData) {
-  const offerings = [
-    ...programs.map((p) => ({ name: p.name, url: absoluteUrl(canonicalProgramPath(p.id)) })),
-    ...officialProgrammes.map((p) => ({ name: p.name, url: p.url })),
-  ];
+export function institutionLd(data: PublicInstitutionPageData) {
+  return institutionWithCatalog(data, (id) =>
+    institutionListings(data).map(({ program, name }) => {
+      const url = absoluteUrl(canonicalProgramPath(program.id));
+      return {
+        item: {
+          '@type': 'EducationalOccupationalProgram',
+          '@id': url + '#program',
+          name,
+          url,
+          provider: { '@id': id },
+        },
+      };
+    }),
+  );
+}
+
+// Embedded providers on programme pages retain their compact catalogue entries.
+function programProviderLd(data: PublicInstitutionPageData) {
+  return institutionWithCatalog(data, () => [
+    ...data.programs.map((p) => ({ name: p.name, url: absoluteUrl(canonicalProgramPath(p.id)) })),
+    ...(data.officialProgrammes ?? []).map((p) => ({ name: p.name, url: p.url })),
+  ]);
+}
+
+function institutionWithCatalog<T extends object>(
+  { institution, programs, officialProgrammes = [] }: PublicInstitutionPageData,
+  entries: (id: string) => T[],
+) {
+  const id = absoluteUrl(`/institutions/${encodeURIComponent(institution.id)}#institution`);
+  const offerings = entries(id);
   const academic =
     Boolean(institution.universityId) ||
     [...programs, ...officialProgrammes].some((program) => program.type === 'academic');
   const sameAs = officialHttpsUrl(institution.programUrl) ?? officialHttpsUrl(institution.domain);
   return {
     '@type': academic ? 'CollegeOrUniversity' : 'EducationalOrganization',
-    '@id': absoluteUrl(`/institutions/${encodeURIComponent(institution.id)}#institution`),
+    '@id': id,
     name: institution.name,
     url: absoluteUrl(`/institutions/${encodeURIComponent(institution.id)}`),
     hasOfferCatalog: {
@@ -86,8 +109,7 @@ export function institutionLd({
       itemListElement: offerings.map((program, index) => ({
         '@type': 'ListItem',
         position: index + 1,
-        name: program.name,
-        url: program.url,
+        ...program,
       })),
     },
     ...(sameAs ? { sameAs } : {}),
@@ -122,9 +144,14 @@ export async function programLd({ program, institutions, isGeneral }: PublicProg
         : program.name,
     url: absoluteUrl(canonicalProgramPath(program.id)),
     provider: await Promise.all(
-      institutions.map(async (institution) =>
-        institutionLd((await getPublicInstitutionPageData(institution.id))!),
-      ),
+      institutions.map(async (institution) => {
+        const provider = (await getPublicInstitutionPageData(institution.id))!;
+        return programProviderLd(
+          program.id === 'datascience' || program.id.endsWith('_datascience')
+            ? { ...provider, programs: provider.programs.map(dataScienceProgramTitle) }
+            : provider,
+        );
+      }),
     ),
     inLanguage: 'he',
     ...(Number.isInteger(months) && months > 0 ? { timeToComplete: `P${months}M` } : {}),

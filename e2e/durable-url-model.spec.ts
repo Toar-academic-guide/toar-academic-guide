@@ -105,7 +105,9 @@ test.describe('durable URL model', () => {
     ).toHaveAttribute('href', '/app/calculator?program=cs');
 
     await page.goto('/institutions/tau');
-    await expect(page.getByRole('heading', { name: 'אוניברסיטת תל אביב' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'אוניברסיטת תל אביב: תנאי קבלה' }),
+    ).toBeVisible();
     await expect(page.getByRole('link', { name: 'שאלון התאמה' })).toHaveAttribute(
       'href',
       '/app/assessment',

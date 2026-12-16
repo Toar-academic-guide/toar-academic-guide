@@ -9,6 +9,7 @@ import {
   type OfficialProgramme,
 } from '@/data/degrees/reviewedInstitutionProgrammes';
 import { isInstitutionCategory } from '@/data/degrees/institutionProgrammeIdentity';
+import { isSourcedCollegeProgrammeId } from '@/data/degrees/collegeProgrammes';
 import { catalogueSubjectName } from '@/data/institutionSubjects';
 import { applyCatalogueContentRepair } from '@/data/admissions/catalogueContentRepair';
 import { institutionProgramName } from '@/lib/institutionProgramName';
@@ -21,13 +22,20 @@ import { getStaticCatalogueInstitutions, getStaticCataloguePrograms } from '@/li
 import { catalogueAdmissionRequirements } from '@/lib/catalogueDisplayText';
 import { officialUrl } from '@/lib/studyJourney';
 import { canonicalProgramId } from '@/lib/seo/programAliases';
-import { getRequirementsChecked, type RequirementsChecked } from '@/lib/requirementsChecked';
+import {
+  formatRequirementsCheckedDate,
+  getRequirementsChecked,
+  type RequirementsChecked,
+} from '@/lib/requirementsChecked';
 import { getCodeReviewedTechnionWinterVerification } from '@/data/admissions/technionProgramVerification';
 import { listCatalogueInstitutions, listCataloguePrograms } from '@/server/catalogue/queries';
 import type { CatalogueInstitution, CatalogueProgram } from '@/types/catalogue';
 import { lawBarOutcomes } from '@/data/lawBarOutcomes';
+import { dataScienceCards } from '@/data/dataScienceAdmissions';
+import { bguEconomics } from '@/data/economicsComparison';
+import { eePublicPrograms, eeRequirements, eeRows } from '@/data/eeComparison';
 
-const PUBLIC_PROGRAMS = getStaticCataloguePrograms();
+const PUBLIC_PROGRAMS = [...getStaticCataloguePrograms(), ...eePublicPrograms];
 const PUBLIC_INSTITUTIONS = getStaticCatalogueInstitutions();
 const STATIC_PROGRAM_BY_ID = new Map(PUBLIC_PROGRAMS.map((program) => [program.id, program]));
 
@@ -131,6 +139,7 @@ export const loadPublicCatalogue = cache(async () => {
       .map((program) => program.id),
   );
   const institutionProgramsByName = new Map<string, Map<string, CatalogueProgram>>();
+  const accounting = new Map<string, CatalogueProgram>();
   for (const program of allPrograms) {
     if (
       program.isListed === false ||
@@ -140,6 +149,15 @@ export const loadPublicCatalogue = cache(async () => {
       generalProgramIds.has(program.id)
     )
       continue;
+    // Combined degrees and specialisations have different official names.
+    if (
+      program.id.endsWith('_accounting') &&
+      !program.id.startsWith('mon_') &&
+      program.category === 'כלכלה ועסקים' &&
+      program.linkedInstitutionIds.includes(program.institutionId)
+    ) {
+      accounting.set(program.institutionId, program);
+    }
     // A qualification in a specific programme title should not hide that
     // provider from an existing subject page with the same subject name.
     const subject = HUB_SUBJECT_NAMES[program.id];
@@ -154,6 +172,8 @@ export const loadPublicCatalogue = cache(async () => {
         ];
     // The DB uses a Monday provider ID for CLB, the directory uses ramat_gan.
     const provider = program.id === CLB_BUSINESS_ID ? 'ramat_gan' : program.institutionId;
+    // Keep full track names on the degree pages while joining the same subject hub.
+    if (dataScienceCards[program.id]) names.push('מדעי הנתונים');
     for (const name of new Set(names)) {
       const providers = institutionProgramsByName.get(name) ?? new Map();
       // A verified match takes precedence over an inferred title match.
@@ -161,13 +181,27 @@ export const loadPublicCatalogue = cache(async () => {
       institutionProgramsByName.set(name, providers);
     }
   }
+  institutionProgramsByName.set('חשבונאות', accounting);
   const resolvedPrograms = allPrograms.map((program) => {
     if (!generalProgramIds.has(program.id)) return program;
+    if (program.id === 'accounting') {
+      return { ...program, institutionId: undefined, linkedInstitutionIds: [...accounting.keys()] };
+    }
 
     const thresholdIds = Object.entries(program.thresholds ?? {})
       .filter(([, threshold]) => threshold != null)
       .map(([id]) => id);
     const detailNames = program.institutionDetails?.map((detail) => detail.institutionName) ?? [];
+    if (program.id === 'datascience') {
+      const degrees = institutionProgramsByName.get(program.name);
+      return {
+        ...program,
+        institutionId: undefined,
+        linkedInstitutionIds: allInstitutions
+          .filter(({ id }) => degrees?.get(id)?.type === 'academic')
+          .map(({ id }) => id),
+      };
+    }
     const providerIds = new Set([
       ...thresholdIds,
       ...(institutionProgramsByName.get(program.name)?.keys() ?? []),
@@ -233,6 +267,20 @@ export interface PublicInstitutionPageData {
   categoryPages?: CatalogueProgram[];
 }
 
+// Kinneret still links its software degree through a legacy engineering URL.
+export function linkedEngineeringName(program: CatalogueProgram) {
+  const provider = program.institutionId;
+  if (
+    provider !== 'kinneret' ||
+    program.id !== provider + '_engineering' ||
+    !isInstitutionCategory(program)
+  )
+    return;
+  return officialInstitutionProgrammes(provider, new Set()).find(
+    (p) => p.id === provider + '_softwareeng',
+  )?.name;
+}
+
 export async function getPublicProgramPageData(
   programId: string,
 ): Promise<PublicProgramPageData | null> {
@@ -267,22 +315,29 @@ export async function getPublicProgramPageData(
       ? `/programs/${encodeURIComponent(specific.id)}`
       : `/institutions/${encodeURIComponent(institution.id)}`;
   }
+  const displayName = linkedEngineeringName(program);
   return {
-    program,
+    program: displayName ? { ...program, name: displayName } : dataScienceProgramTitle(program),
     institutions,
     isGeneral,
     institutionProgramPaths,
   };
 }
 
+export function dataScienceProgramTitle(program: CatalogueProgram) {
+  const card = dataScienceCards[program.id];
+  return card ? { ...program, name: card.name } : program;
+}
+
 /** Presentation-only summaries; metadata and JSON-LD need only the page's relations. */
-export async function getPublicProgramRequirementSources({
-  program,
-  institutions,
-  isGeneral,
-  institutionProgramPaths,
-}: PublicProgramPageData): Promise<Record<string, PublicProgramRequirementSource>> {
-  const catalogue = await loadPublicCatalogue();
+export async function getPublicProgramRequirementSources(data: PublicProgramPageData) {
+  return programRequirementSources(data, await loadPublicCatalogue());
+}
+
+export function programRequirementSources(
+  { program, institutions, isGeneral, institutionProgramPaths }: PublicProgramPageData,
+  catalogue: Awaited<ReturnType<typeof loadPublicCatalogue>>,
+) {
   const institutionRequirementSources: Record<string, PublicProgramRequirementSource> = {};
   const genericRequirement = catalogueAdmissionRequirements()[0];
   const hasRequirements = (items: string[]) =>
@@ -310,6 +365,8 @@ export async function getPublicProgramRequirementSources({
       program.isListed !== false &&
       !!specific &&
       (!hasRequirements(requirements) ||
+        program.id === 'accounting' ||
+        program.id === 'datascience' ||
         (program.id === 'psychology' && institution.id === 'huji'));
     const sourceProgram = useSpecific ? specific : requirementsProgram;
     const sourceDetail = useSpecific
@@ -330,23 +387,50 @@ export async function getPublicProgramRequirementSources({
     const winterCutoff = getCodeReviewedTechnionWinterVerification(
       `${sourceProgram.id}__${institution.id}`,
     )?.contract.calculation.cutoff?.acceptance;
-    const displayRequirements =
-      winterCutoff == null
-        ? sourceRequirements
-        : [`בחורף תשפ"ז: סכם ${winterCutoff}`, ...sourceRequirements];
+    const card = dataScienceCards[sourceProgram.id];
+    const exemption =
+      sourceProgram.id === 'technion_datascience' && !isGeneral
+        ? sourceRequirements.filter((line) => line.startsWith('פטור מבחינת הסיווג במתמטיקה:'))
+        : [];
+    const ee = eeRows.find(
+      (row) => row.id === sourceProgram.id && row.institutionId === institution.id,
+    );
+    // #529, winter תשפ"ז, https://admissions.technion.ac.il/sechem-for-admission/
+    const displayRequirements = card
+      ? [...card.notes, ...exemption]
+      : sourceProgram.id === 'technion_industrial' && institution.id === 'technion'
+        ? [
+            'סכם 89 (סולם הטכניון), תנאי הקבלה הראשוניים לחורף תשפ"ז; תנאי תשפ"ח יפורסמו בינואר 2027',
+            ...sourceRequirements,
+          ]
+        : winterCutoff == null
+          ? eeRequirements(sourceProgram.id, sourceRequirements)
+          : [`בחורף תשפ"ז: סכם ${winterCutoff}`, ...sourceRequirements];
     const prep = prepRow(sourceProgram.id);
+    // Display the reviewed routes until the guarded BGU note update is published.
+    // Leave newer catalogue copy, thresholds and calculator inputs alone.
+    const showBguEconomics =
+      institution.id === 'bgu' &&
+      (program.id === 'bgu_economics' || program.id === 'economics') &&
+      displayRequirements.length === 1 &&
+      displayRequirements[0] === '4 יח"ל מתמטיקה — מומלץ';
     institutionRequirementSources[institution.id] = {
-      program: sourceProgram,
+      program: dataScienceProgramTitle(sourceProgram),
       sourceProgramId: sourceProgram.id,
       requirements:
         isGeneral && program.isListed !== false && !hasRequirements(displayRequirements)
           ? []
           : displayRequirements,
-      officialUrl: prep
-        ? officialUrl(prep.officialUrl, institution.id, {
-            fallbackToWebsite: false,
-          })
-        : officialUrl(sourceDetail?.programUrl, institution.id),
+      officialUrl: card
+        ? card.url
+        : prep
+          ? officialUrl(prep.officialUrl, institution.id, {
+              fallbackToWebsite: false,
+            })
+          : (ee?.officialUrl ??
+            officialUrl(sourceDetail?.programUrl, institution.id, {
+              trackReferral: !isSourcedCollegeProgrammeId(sourceProgram.id),
+            })),
       ...([
         'tlvyaffo_cs',
         'mta_cs',
@@ -365,6 +449,14 @@ export async function getPublicProgramRequirementSources({
         institution,
         sourceDetail?.specificAdmissionNotes,
       ),
+      ...(showBguEconomics && {
+        requirements: bguEconomics.notes,
+        officialUrl: officialUrl(bguEconomics.sourceUrl, institution.id),
+        checked: {
+          date: formatRequirementsCheckedDate(bguEconomics.checkedAt)!,
+          sourceUrl: bguEconomics.sourceUrl,
+        },
+      }),
     };
   }
   return institutionRequirementSources;

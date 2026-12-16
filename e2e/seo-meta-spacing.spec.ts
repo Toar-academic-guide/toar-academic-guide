@@ -28,7 +28,11 @@ for (const width of [1280, 390]) {
         expect(title).toBe('ביולוגיה – אוניברסיטת תל אביב: תנאי קבלה וסיכויי קבלה | MyWay');
         expect(title).toHaveLength(61);
       }
-      expect(title).not.toMatch(/סכם|מתואם|מצרף|composite/i);
+      if (path === '/institutions/tau') {
+        expect(title).toBe('אוניברסיטת תל אביב: תנאי קבלה ומחשבון סכם 2027 | MyWay');
+      } else {
+        expect(title).not.toMatch(/סכם|מתואם|מצרף|composite/i);
+      }
       const description = await page.locator('meta[name="description"]').getAttribute('content');
       expect(description!.length).toBeLessThanOrEqual(160);
       for (const platform of ['og', 'twitter']) {

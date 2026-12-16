@@ -31,6 +31,115 @@ import * as publicCataloguePages from '@/lib/publicCataloguePages';
 import InstitutionPage from './page';
 
 describe('InstitutionPage', () => {
+  it.each([
+    ['mta', 3, 3],
+    ['reichman', 5, 2],
+    ['shenkar', 7, 3],
+    ['kinneret', 0, 0],
+    ['david_yellin', 5, 3],
+  ] as const)(
+    'renders %s routes and identical plain-text FAQ schema',
+    async (institutionId, lines, count) => {
+      const { container } = render(
+        await InstitutionPage({ params: Promise.resolve({ institutionId }) }),
+      );
+      expect(container.querySelectorAll('[data-route-line]')).toHaveLength(lines);
+      expect(!!screen.queryByTestId('institution-answer')).toBe(!!lines);
+      if (institutionId === 'shenkar') {
+        expect(container.querySelectorAll('a[href="/programs/shenkar_softwareeng"]')).toHaveLength(
+          1,
+        );
+        expect(container.querySelector('[data-program="shenkar_engineering"]')).toBeNull();
+        expect(
+          container.querySelector('a[href="/programs/shenkar_engineering"]')?.textContent,
+        ).toBe('הנדסה וטכנולוגיה');
+      }
+      if (institutionId === 'david_yellin') {
+        const line = container.querySelector(
+          '[data-program="david_yellin_non_formal_education"] [data-route-line]',
+        )?.textContent;
+        expect(line).toContain('ריאיון אישי');
+        expect(line).not.toMatch(/92|95|540/);
+      }
+      expect(container.querySelectorAll('main a[href="/calculator"]')).toHaveLength(1);
+      const faq = screen.queryByTestId('institution-faq');
+      const graph = JSON.parse(
+        container.querySelector('script[type="application/ld+json"]')!.textContent!,
+      )['@graph'];
+      const schema = graph.find((item: Record<string, string>) => item['@type'] === 'FAQPage');
+      expect(!!schema).toBe(!!count);
+      const questions = Array.from(faq?.querySelectorAll('h3') ?? []);
+      expect(questions).toHaveLength(count);
+      expect(schema?.mainEntity ?? []).toEqual(
+        questions.map((q) => ({
+          '@type': 'Question',
+          name: q.textContent,
+          acceptedAnswer: { '@type': 'Answer', text: q.nextElementSibling!.textContent },
+        })),
+      );
+      expect(!!faq?.querySelector('a[href="/without-psychometric"]')).toBe(
+        ['mta', 'reichman', 'david_yellin', 'shenkar'].includes(institutionId),
+      );
+    },
+  );
+
+  it('uses the same engineering label as the Kinneret page and skips its placeholder', async () => {
+    const { container } = render(
+      await InstitutionPage({ params: Promise.resolve({ institutionId: 'kinneret' }) }),
+    );
+    const row = container.querySelector('[data-program="kinneret_engineering"]')!;
+    expect(row.querySelector('a')?.textContent).toBe('הנדסת תוכנה');
+    expect(
+      (await publicCataloguePages.getPublicProgramPageData('kinneret_engineering'))?.program.name,
+    ).toBe(row.textContent);
+    expect(row.querySelector('[data-route-line]')).toBeNull();
+  });
+
+  it('trims MTA nursing without dropping a required score or adding an economics route', async () => {
+    const { container } = render(
+      await InstitutionPage({ params: Promise.resolve({ institutionId: 'mta' }) }),
+    );
+    expect(
+      container.querySelector('[data-program="tlvyaffo_nursing"] [data-route-line]')?.textContent,
+    ).toBe('קבלה אוטומטית: ממוצע בגרות 90 ופסיכומטרי 520');
+    expect(
+      container.querySelector('[data-program="tlvyaffo_economics"] [data-route-line]'),
+    ).toBeNull();
+    expect(screen.getByTestId('institution-answer').textContent).toContain('מבגרות 96');
+  });
+
+  it.each(['tau_cs', 'bgu_psychology', 'haifa_cs', 'huji_medicine'])(
+    'links to the supported %s calculator',
+    async (program) => {
+      render(
+        await InstitutionPage({
+          params: Promise.resolve({ institutionId: program.split('_')[0] }),
+        }),
+      );
+      expect(
+        screen.getByTestId('institution-sekhem').querySelector('a')?.getAttribute('href'),
+      ).toBe('/sekhem-calculator?program=' + program);
+      expect(
+        screen.getByTestId('institution-sekhem-answer').textContent!.split(/\s+/).length,
+      ).toBeGreaterThanOrEqual(40);
+    },
+  );
+
+  it('offers only clearly labelled postgraduate and certificate outbound choices for Schechter', async () => {
+    const { container } = render(
+      await InstitutionPage({ params: Promise.resolve({ institutionId: 'schechter' }) }),
+    );
+    const main = within(screen.getByRole('main'));
+    expect(main.getByRole('link', { name: 'מסלולי תואר שני (M.A.)' }).getAttribute('href')).toBe(
+      'https://schechter.ac.il/tracks/',
+    );
+    expect(main.getByRole('link', { name: 'לימודי תעודה' }).getAttribute('href')).toBe(
+      'https://schechter.ac.il/diplomas/',
+    );
+    expect(main.queryByRole('link', { name: 'מחשבון קבלה' })).toBeNull();
+    expect(container.querySelectorAll('main a[href^="/programs/"]')).toHaveLength(0);
+  });
+
   it('links the Shenkar degree once and keeps the B.Sc. punctuation left-to-right', async () => {
     render(await InstitutionPage({ params: Promise.resolve({ institutionId: 'shenkar' }) }));
     const link = screen.getByRole('link', { name: /הנדסת תוכנה/ });
@@ -43,23 +152,28 @@ describe('InstitutionPage', () => {
 
     render(await InstitutionPage({ params: Promise.resolve({ institutionId: institution.id }) }));
 
-    expect(screen.getByRole('heading', { name: institution.name })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: institution.name + ': תנאי קבלה' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'שאלון התאמה' }).getAttribute('href')).toBe(
       '/app/assessment',
     );
     expect(
       within(screen.getByRole('main'))
-        .getByRole('link', { name: 'מחשבון קבלה' })
+        .getByRole('link', { name: 'בדקו את הסיכויים שלכם במחשבון הקבלה' })
         .getAttribute('href'),
-    ).toBe('/app/calculator');
+    ).toBe('/calculator');
     expect(screen.queryByText('academicScores')).toBeNull();
   });
 
-  it('does not promise a calculator for an institution with no supported programme', async () => {
+  it('links only to the general calculator for an unsupported institution', async () => {
     render(await InstitutionPage({ params: Promise.resolve({ institutionId: 'danon' }) }));
 
-    expect(screen.getByRole('heading', { name: /דנון/ })).toBeTruthy();
-    expect(screen.queryByRole('link', { name: 'מחשבון קבלה' })).toBeNull();
+    expect(screen.getByRole('heading', { name: /דנון/, level: 1 })).toBeTruthy();
+    expect(screen.queryByTestId('institution-sekhem')).toBeNull();
+    expect(
+      screen
+        .getByRole('link', { name: 'בדקו את הסיכויים שלכם במחשבון הקבלה' })
+        .getAttribute('href'),
+    ).toBe('/calculator');
     expect(screen.getByRole('link', { name: 'שאלון התאמה' })).toBeTruthy();
   });
 
@@ -71,7 +185,7 @@ describe('InstitutionPage', () => {
     const section = screen
       .getByRole('heading', { name: 'אפיקי מעבר מהאוניברסיטה הפתוחה' })
       .closest('section')!;
-    expect(section.textContent).toContain('8 בנובמבר 2026');
+    expect(section.textContent).not.toContain('בדיקת הקישורים');
     for (const track of openUniversityTransferTracks) {
       expect(section.textContent).toContain(track.label);
       expect(section.querySelector(`a[href="${track.href}"]`)).toBeNull();

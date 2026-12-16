@@ -1,3 +1,4 @@
+import { isSourcedFineArtsProgrammeId } from '@/data/degrees/fineArtsProgrammes';
 import { isCalculatedAdmissionResult } from '@/lib/isCalculatedAdmissionResult';
 import { guardProxyEvaluation, usesInstitutionAverageProxy } from './proxyEvaluationGuard';
 import { normalizeEvaluationInputs } from './evaluationInputs';
@@ -378,8 +379,18 @@ async function evaluateCapabilityEntries(args: {
       continue;
     }
 
-    // Resolve per institution. A mixed report must never reuse Technion's total elsewhere.
     let input = args.input;
+    if (isSourcedFineArtsProgrammeId(program.id)) {
+      results[index] = evaluateNonExactResult({ input, program, institution, entry });
+      continue;
+    }
+
+    if (ISSUE_370_UNREVIEWED_CALCULATOR_PAIRS.has(`${program.id}__${institution.id}`)) {
+      results[index] = unverifiedRequirementsResult(institution, []);
+      continue;
+    }
+
+    // Resolve per institution. A mixed report must never reuse Technion's total elsewhere.
     const extra = input.extraInputs;
     if (
       extra?.psychometricFormat === 'two_domain' &&
@@ -442,11 +453,6 @@ async function evaluateCapabilityEntries(args: {
           psychometricEnglish,
         ),
       };
-    }
-
-    if (ISSUE_370_UNREVIEWED_CALCULATOR_PAIRS.has(`${program.id}__${institution.id}`)) {
-      results[index] = unverifiedRequirementsResult(institution, []);
-      continue;
     }
 
     if (getMedicineAcademicVerification(program.id, institution.id, input.extraInputs)) {
@@ -2276,7 +2282,9 @@ function evaluateNonExactResult(args: {
   // These route-specific records must not inherit broad institution claims about
   // grade gates or interviews when building the student-facing requirements copy.
   const evidenceRecord =
-    isSourcedCollegeProgrammeId(program.id) || ISSUE_370_LINK_ONLY_PROGRAM_IDS.has(program.id)
+    isSourcedCollegeProgrammeId(program.id) ||
+    isSourcedFineArtsProgrammeId(program.id) ||
+    ISSUE_370_LINK_ONLY_PROGRAM_IDS.has(program.id)
       ? undefined
       : (entry.evidence ?? getMondayAdmissionEvidenceByCatalogueInstitutionId(institution.id)[0]);
   const dynamicRequirements = getDynamicRequirementsFromEvidence(evidenceRecord);
@@ -2400,6 +2408,31 @@ function evaluateNonExactResult(args: {
   );
 
   if (entry.capability === 'manual_gate') {
+    if (program.id === 'sce_industrial_eng' && institution.id === 'sce') {
+      const { units, grade } = examSubject(input, 'mathematics');
+      if (units !== undefined && grade !== undefined) {
+        // The Be'er Sheva department uses מעל for all three cutoffs (#529).
+        // Only assess the psychometric route; no input confirms the alternate test.
+        const meets =
+          input.psychometric > 560 && ((units === 5 && grade > 70) || (units === 4 && grade > 80));
+        return {
+          institution: publicInstitutionShape(institution),
+          linkedInstitutionId: institution.id,
+          capability: 'manual_gate',
+          kind: 'manual_gate',
+          decision: meets ? 'pending' : 'below',
+          scoreAssessment: meets ? 'meets_threshold' : 'below_threshold',
+          confidence: 'high',
+          sourceLabel: 'מסלול פסיכומטרי',
+          explanation: meets
+            ? 'הציונים שלכם עומדים בדרישות הפסיכומטרי והמתמטיקה. נדרשת גם תעודת בגרות מלאה.'
+            : 'במסלול הפסיכומטרי נדרש ציון מעל 560, ובמתמטיקה מעל 70 ב־5 יחידות או מעל 80 ב־4 יחידות.',
+          nextAction: meets
+            ? 'אם נבחנתם בפסיכומטרי בשפה זרה, נדרש גם מבחן רמה בעברית.'
+            : 'אפשר להגיש גם ציון פסיכוטכני מעל 560 במקום פסיכומטרי. דרישת המתמטיקה נשארת בתוקף.',
+        };
+      }
+    }
     if (entry.pairVerification?.pairId === 'architecture__tau') {
       const { contract } = getProgramVerificationArtifact('architecture__tau')!;
       const gates = contract.calculation.gates;

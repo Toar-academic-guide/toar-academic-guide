@@ -657,6 +657,11 @@ describe('public catalogue page data', () => {
         if (hidden.length) extraHides[institution.id] = hidden.map((p) => p.id);
       }
       expect(extraHides).toEqual({
+        huji: ['ee'],
+        hit: ['ee'],
+        braude: ['ee'],
+        sce: ['ee'],
+        lev: ['ee'],
         haifa: ['communication'],
         ariel: ['communication'],
         biu: ['medicine'],

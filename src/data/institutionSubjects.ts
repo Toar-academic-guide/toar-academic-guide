@@ -112,6 +112,14 @@ const SUBJECT_FIELDS: Record<string, FieldKey> = {
 
 // Keep campus and qualification in the programme title; the pill compares the subject.
 const VERIFIED_SUBJECT_NAMES: Readonly<Record<string, string>> = {
+  haifa_fine_arts: 'אמנות',
+  shenkar_fine_arts: 'אמנות',
+  tau_multidisciplinary_arts: 'אמנות',
+  huji_ee: 'הנדסת חשמל',
+  hit_ee: 'הנדסת חשמל',
+  braude_ee: 'הנדסת חשמל',
+  sce_ee: 'הנדסת חשמל',
+  jct_ee: 'הנדסת חשמל',
   biu_medicine: 'רפואה',
   bezalel_graphic_design: 'תקשורת חזותית',
   rubin_classical: 'מוזיקה',

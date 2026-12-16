@@ -57,6 +57,18 @@ it('renders official sourced routes in numeric order, preserving cycle and condi
   expect(jmc[0].textContent).toContain('מבחן תי״ל');
 });
 
+it('links the two economics routes and keeps the HUJI programme scale', async () => {
+  render(await Page());
+  const links = screen.getAllByRole('link', { name: 'השוואת מוסדות לכלכלה' });
+  expect(links).toHaveLength(2);
+  for (const link of links) expect(link.getAttribute('href')).toBe('/programs/economics');
+  const rows = links.map((link) => link.closest('tr')!.textContent);
+  expect(rows).toContainEqual(
+    expect.stringContaining('11.00 בסולם האוניברסיטה; ראויים לקידום 10.65'),
+  );
+  expect(rows).toContainEqual(expect.stringContaining('מנהל עסקים — כלכלה חד־מחלקתי'));
+});
+
 it('keeps source-only identities off internal programme and calculator links', async () => {
   render(await Page());
   for (const name of ['סטטיסטיקה ומדע הנתונים', 'מדעי התזונה', 'רוקחות', 'הנדסת הסביבה']) {
@@ -162,4 +174,20 @@ it('renders all five SAT rows with the approved exclusions and one matching eigh
   expect(within(prep).getByRole('link', { name: 'מכינה קדם־אקדמית' }).getAttribute('href')).toBe(
     '/programs/prep',
   );
+});
+
+it('links all three accounting routes to the comparison and uses the HUJI scale', async () => {
+  const { container } = render(await Page());
+  const links = container.querySelectorAll('a[href="/programs/accounting"]');
+  expect(links).toHaveLength(3);
+  for (const id of ['huji', 'haifa', 'tau']) {
+    const row = container.querySelector(`a[href="/programs/${id}_accounting"]`)!.closest('tr')!;
+    expect(
+      within(row).getByRole('link', { name: 'השוואת מוסדות לחשבונאות' }).getAttribute('href'),
+    ).toBe('/programs/accounting');
+    if (id === 'huji')
+      expect(row.cells[0].textContent).toBe(
+        'ממוצע בגרות 11.00 בסולם האוניברסיטה; ראויים לקידום 10.65',
+      );
+  }
 });
