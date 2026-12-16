@@ -1,5 +1,5 @@
 import type { PublicInstitutionPageData, PublicProgramPageData } from '@/lib/publicCataloguePages';
-import { getPublicInstitutionPageData } from '@/lib/publicCataloguePages';
+import { dataScienceProgramTitle, getPublicInstitutionPageData } from '@/lib/publicCataloguePages';
 import { absoluteUrl, SITE_ALT_NAMES, SITE_NAME } from '@/lib/site';
 import type { InstitutionDirectoryItem } from '@/data/institutionDirectory';
 import { canonicalProgramPath } from './programAliases';
@@ -122,9 +122,14 @@ export async function programLd({ program, institutions, isGeneral }: PublicProg
         : program.name,
     url: absoluteUrl(canonicalProgramPath(program.id)),
     provider: await Promise.all(
-      institutions.map(async (institution) =>
-        institutionLd((await getPublicInstitutionPageData(institution.id))!),
-      ),
+      institutions.map(async (institution) => {
+        const provider = (await getPublicInstitutionPageData(institution.id))!;
+        return institutionLd(
+          program.id === 'datascience' || program.id.endsWith('_datascience')
+            ? { ...provider, programs: provider.programs.map(dataScienceProgramTitle) }
+            : provider,
+        );
+      }),
     ),
     inLanguage: 'he',
     ...(Number.isInteger(months) && months > 0 ? { timeToComplete: `P${months}M` } : {}),

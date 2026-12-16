@@ -25,6 +25,7 @@ import { getCodeReviewedTechnionWinterVerification } from '@/data/admissions/tec
 import { listCatalogueInstitutions, listCataloguePrograms } from '@/server/catalogue/queries';
 import type { CatalogueInstitution, CatalogueProgram } from '@/types/catalogue';
 import { lawBarOutcomes } from '@/data/lawBarOutcomes';
+import { dataScienceCards } from '@/data/dataScienceAdmissions';
 
 const PUBLIC_PROGRAMS = getStaticCataloguePrograms();
 const PUBLIC_INSTITUTIONS = getStaticCatalogueInstitutions();
@@ -104,6 +105,8 @@ export const loadPublicCatalogue = cache(async () => {
         program.name.replace(/ \((?:B\.A\.|B\.Sc\.|B\.Ed\.|B\.Ed\.F\.A\.)\)$/, ''),
       ),
     ];
+    // Keep full track names on the degree pages while joining the same subject hub.
+    if (dataScienceCards[program.id]) names.push('מדעי הנתונים');
     for (const name of new Set(names)) {
       const providers = institutionProgramsByName.get(name) ?? new Map();
       // Preserve the first listed match, as the page links did before indexing.
@@ -118,6 +121,16 @@ export const loadPublicCatalogue = cache(async () => {
       .filter(([, threshold]) => threshold != null)
       .map(([id]) => id);
     const detailNames = program.institutionDetails?.map((detail) => detail.institutionName) ?? [];
+    if (program.id === 'datascience') {
+      const degrees = institutionProgramsByName.get(program.name);
+      return {
+        ...program,
+        institutionId: undefined,
+        linkedInstitutionIds: allInstitutions
+          .filter(({ id }) => degrees?.get(id)?.type === 'academic')
+          .map(({ id }) => id),
+      };
+    }
     const providerIds = new Set([
       ...thresholdIds,
       ...(institutionProgramsByName.get(program.name)?.keys() ?? []),
@@ -218,11 +231,16 @@ export async function getPublicProgramPageData(
       : `/institutions/${encodeURIComponent(institution.id)}`;
   }
   return {
-    program,
+    program: dataScienceProgramTitle(program),
     institutions,
     isGeneral,
     institutionProgramPaths,
   };
+}
+
+export function dataScienceProgramTitle(program: CatalogueProgram) {
+  const card = dataScienceCards[program.id];
+  return card ? { ...program, name: card.name } : program;
 }
 
 /** Presentation-only summaries; metadata and JSON-LD need only the page's relations. */
@@ -259,7 +277,8 @@ export async function getPublicProgramRequirementSources({
       isGeneral &&
       program.isListed !== false &&
       !!specific &&
-      (!hasRequirements(requirements) ||
+      (program.id === 'datascience' ||
+        !hasRequirements(requirements) ||
         (program.id === 'psychology' && institution.id === 'huji'));
     const sourceProgram = useSpecific ? specific : requirementsProgram;
     const sourceDetail = useSpecific
@@ -280,23 +299,31 @@ export async function getPublicProgramRequirementSources({
     const winterCutoff = getCodeReviewedTechnionWinterVerification(
       `${sourceProgram.id}__${institution.id}`,
     )?.contract.calculation.cutoff?.acceptance;
-    const displayRequirements =
-      winterCutoff == null
+    const card = dataScienceCards[sourceProgram.id];
+    const exemption =
+      sourceProgram.id === 'technion_datascience' && !isGeneral
+        ? sourceRequirements.filter((line) => line.startsWith('פטור מבחינת הסיווג במתמטיקה:'))
+        : [];
+    const displayRequirements = card
+      ? [...card.notes, ...exemption]
+      : winterCutoff == null
         ? sourceRequirements
         : [`בחורף תשפ"ז: סכם ${winterCutoff}`, ...sourceRequirements];
     const prep = prepRow(sourceProgram.id);
     institutionRequirementSources[institution.id] = {
-      program: sourceProgram,
+      program: dataScienceProgramTitle(sourceProgram),
       sourceProgramId: sourceProgram.id,
       requirements:
         isGeneral && program.isListed !== false && !hasRequirements(displayRequirements)
           ? []
           : displayRequirements,
-      officialUrl: prep
-        ? officialUrl(prep.officialUrl, institution.id, {
-            fallbackToWebsite: false,
-          })
-        : officialUrl(sourceDetail?.programUrl, institution.id),
+      officialUrl: card
+        ? card.url
+        : prep
+          ? officialUrl(prep.officialUrl, institution.id, {
+              fallbackToWebsite: false,
+            })
+          : officialUrl(sourceDetail?.programUrl, institution.id),
       ...([
         'tlvyaffo_cs',
         'mta_cs',

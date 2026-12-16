@@ -565,7 +565,12 @@ describe('ProgramPage', () => {
     const { container } = render(
       await ProgramPage({ params: Promise.resolve({ programId: 'datascience' }) }),
     );
-    expect(screen.getByRole('heading', { level: 1, name: 'מדעי הנתונים' })).toBeTruthy();
+    const heading = screen.getByRole('heading', { level: 1, name: /לימודי מדעי הנתונים/ });
+    expect(heading.textContent).toBe('לימודי מדעי הנתונים (B.Sc.)');
+    const answer = heading.nextElementSibling!;
+    expect(answer.tagName).toBe('P');
+    expect(answer.textContent).not.toMatch(/\d/);
+    expect(answer.textContent.split(/\s+/)).toHaveLength(50);
     const comparison = screen
       .getByRole('heading', {
         name: 'מדעי הנתונים או מדעי המחשב — מה מתאים לכם?',
@@ -609,11 +614,148 @@ describe('ProgramPage', () => {
     expect(
       await generateMetadata({ params: Promise.resolve({ programId: 'datascience' }) }),
     ).toMatchObject({
-      title: 'מדעי הנתונים: השוואת מסלולים ותנאי קבלה',
+      title: 'לימודי מדעי הנתונים: איפה לומדים ותנאי קבלה',
       description:
-        'השוו מסלולי לימוד במדעי הנתונים, הבינו את ההבדל ממדעי המחשב ובדקו את תנאי הקבלה של התוכניות שמעניינות אתכם.',
+        'לימודי מדעי הנתונים: סף הקבלה, אפיקים בלי פסיכומטרי ודרישות מתמטיקה באוניברסיטת תל אביב, באוניברסיטה העברית, בטכניון ובבן-גוריון, וההבדל ממדעי המחשב.',
       alternates: { canonical: '/programs/datascience' },
     });
+  });
+
+  it('maps the data science degree catalogue to the table, cards, metadata and FAQ', async () => {
+    const programs = getStaticCataloguePrograms();
+    const institutions = getStaticCatalogueInstitutions();
+    const additions: [InstitutionId, string, string[]][] = [
+      ['haifa', 'haifa_datascience', ['סכם 700 לפחות; ציונים 680–699 נמצאים בטווח ההמתנה.']],
+      [
+        'afeka',
+        'afeka_datascience',
+        [
+          'קבלה על סמך פסיכומטרי: פסיכומטרי 620 לפחות (שקלול רב-תחומי או דגש כמותי) וציון 115 לפחות בחלק הכמותי; מתמטיקה 4 יחידות בציון 80 לפחות, 5 יחידות בציון 70 לפחות או מכינה במתמטיקה בציון 70 לפחות.',
+          'קבלה על סמך פסיכומטרי עם מקצוע מדעי מוגבר: פסיכומטרי 600 לפחות (שקלול רב-תחומי או דגש כמותי) וציון 115 לפחות בחלק הכמותי, עם אותן דרישות מתמטיקה ומקצוע מדעי מוגבר.',
+        ],
+      ],
+      [
+        'sapir',
+        'sapir_datascience',
+        [
+          'קבלה מן המניין: תעודת בגרות מלאה, ציון 90 לפחות בבגרות במתמטיקה ב-5 יחידות, וראיון קבלה.',
+        ],
+      ],
+      [
+        'colman',
+        'colmgmt_datascience',
+        [
+          'קבלה אוטומטית, מסלול בגרות: ממוצע בגרות משוקלל 85 לפחות, מתמטיקה 5 יחידות בציון 70 לפחות או 4 יחידות בציון 80 לפחות, ומעבר מבדק פנימי.',
+        ],
+      ],
+    ];
+    for (const [institutionId, id, admissionRequirements] of additions) {
+      programs.push({
+        id,
+        institutionId,
+        linkedInstitutionIds: [institutionId],
+        institution: institutions.find((row) => row.id === institutionId)!.name,
+        name: 'מדעי הנתונים',
+        type: 'academic',
+        category: 'מדעי המחשב',
+        profileScore: programs.find((row) => row.id === 'datascience')!.profileScore,
+        admissionType: 'requirements',
+        admissionRequirements,
+      });
+    }
+    vi.mocked(listCataloguePrograms).mockResolvedValue({
+      data: programs,
+      meta: { catalogueSource: 'database' },
+    });
+    const params = Promise.resolve({ programId: 'datascience' });
+    const { container } = render(await ProgramPage({ params }));
+    const main = screen.getByRole('main');
+    const table = within(main).getByRole('table', { name: 'השוואת תנאי הקבלה למדעי הנתונים' });
+    const expected = programs.filter(
+      (p) => p.type === 'academic' && p.id.endsWith('_datascience') && p.isListed !== false,
+    );
+    const rows = Array.from(table.querySelectorAll('tbody tr'));
+    expect(rows).toHaveLength(expected.length);
+    const paths = expected.map((p) => '/programs/' + p.id).sort();
+    for (const section of [
+      table,
+      ...['מוסדות לימוד', 'תנאי קבלה'].map((name) =>
+        within(main).getByRole('heading', { name }).closest('section')!,
+      ),
+    ]) {
+      expect(
+        Array.from(section.querySelectorAll('a[href^="/programs/"]'), (a) =>
+          a.getAttribute('href'),
+        ).sort(),
+      ).toEqual(paths);
+    }
+    const cells = (id: string) =>
+      Array.from(
+        table.querySelector(`a[href="/programs/${id}_datascience"]`)!.closest('tr')!.cells,
+        (c) => c.textContent,
+      );
+    expect(cells('tau')[2]).toContain('689 (סף דחייה 688)');
+    expect(cells('tau')[3]).toBe('');
+    expect(cells('huji')[1]).toBe('סטטיסטיקה ומדע הנתונים');
+    expect(cells('huji')[2]).toContain('20.750');
+    expect(cells('technion').slice(1, 3)).toEqual(['הנדסת נתונים ומידע', 'סכם 91, חורף תשפ״ז']);
+    expect(cells('bgu')[1]).toBe('מדעי המחשב – מגמת מדעי הנתונים');
+    expect(cells('bgu')[2]).toContain('720 ופסיכומטרי 600');
+    expect(cells('haifa')[2]).toContain('700');
+    expect(cells('afeka')[2]).toMatch(/620.*600.*115/);
+    expect(cells('sapir')[4]).toContain('90');
+    expect(cells('colmgmt')[3]).toContain('85');
+    expect(main.textContent).not.toMatch(/ITC|652|678|635|לא פורסם|מקור|לאתר המוסד/);
+    expect(main.querySelector('a[href^="http"]')).toBeNull();
+    expect(main.querySelector('a[href="/without-psychometric"]')).toBeTruthy();
+    const graph = JSON.parse(
+      container.querySelector('script[type="application/ld+json"]')!.textContent,
+    )['@graph'];
+    expect(JSON.stringify(graph)).not.toMatch(/itc_data_science|Israel Tech Challenge/);
+    expect(graph[0].provider).toHaveLength(expected.length);
+    expect(graph[0].provider).toContainEqual(
+      expect.objectContaining({
+        hasOfferCatalog: expect.objectContaining({
+          itemListElement: expect.arrayContaining([
+            expect.objectContaining({
+              name: 'מדעי המחשב – מגמת מדעי הנתונים',
+              url: expect.stringMatching(/\/programs\/bgu_datascience$/),
+            }),
+          ]),
+        }),
+      }),
+    );
+    const faq = within(main).getByRole('heading', { name: 'שאלות נפוצות' }).parentElement!;
+    const questions = Array.from(faq.querySelectorAll('h3'));
+    expect(questions).toHaveLength(2);
+    expect(graph.filter((item: Record<string, string>) => item['@type'] === 'FAQPage')).toEqual([
+      {
+        '@type': 'FAQPage',
+        mainEntity: questions.map((q) => ({
+          '@type': 'Question',
+          name: q.textContent,
+          acceptedAnswer: { '@type': 'Answer', text: q.nextElementSibling!.textContent },
+        })),
+      },
+    ]);
+    const meta = await generateMetadata({ params });
+    expect(meta.description).toContain(`ב-${expected.length} תוכניות`);
+    expect(meta.description!.length).toBeLessThanOrEqual(160);
+    expect(
+      await generateMetadata({ params: Promise.resolve({ programId: 'colmgmt_datascience' }) }),
+    ).toMatchObject({ title: expect.stringMatching(/: תנאי קבלה$/) });
+  });
+
+  it.each([
+    ['huji_datascience', 'סטטיסטיקה ומדע הנתונים', '20.750'],
+    ['technion_datascience', 'הנדסת נתונים ומידע', 'סכם 91'],
+    ['bgu_datascience', 'מדעי המחשב – מגמת מדעי הנתונים', 'סכם כמותי 720'],
+  ])('shows the correct %s programme and its requirements', async (programId, name, score) => {
+    render(await ProgramPage({ params: Promise.resolve({ programId }) }));
+    expect(screen.getByRole('heading', { level: 1, name })).toBeTruthy();
+    const main = screen.getByRole('main');
+    expect(main.textContent).toContain(score);
+    expect(main.textContent).not.toMatch(/ITC|מתמטיקה — חובה|635|678|לאתר המוסד/);
   });
 
   it('does not promise the old TAU calculator route from the electrical engineering hub', async () => {

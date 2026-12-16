@@ -71,7 +71,7 @@ const D: Record<string, InstitutionDetail[]> = {
       quantitativeMinRequirement: null,
       englishMinRequirement: null,
       specificAdmissionNotes: ['5 יח"ל מתמטיקה — חובה'],
-      officialCalculatorUrl: 'https://info.huji.ac.il/bachelor/Data-Science',
+      officialCalculatorUrl: 'https://info.huji.ac.il/bachelor/Statistics-And-Data-Science',
       programDescription:
         'תוכנית רב-תחומית ייחודית המשלבת מתמטיקה, סטטיסטיקה ומדעי המחשב. הדגש הוא על ניתוח נתונים, למידת מכונה ופרויקטים מחקריים עם פקולטות שונות.',
     },
@@ -1471,7 +1471,7 @@ export const academicPrograms: Program[] = [
     profileScore: P.dataScience,
     admissionType: 'sekhem',
     admissionRequirements: [],
-    thresholds: { tau: null, huji: 678, technion: null, bgu: null },
+    thresholds: { tau: null, huji: null, technion: null, bgu: null },
     institutionDetails: D['huji_datascience'],
   },
   {
@@ -1598,7 +1598,7 @@ export const academicPrograms: Program[] = [
     profileScore: P.dataScience,
     admissionType: 'sekhem',
     admissionRequirements: [],
-    thresholds: { tau: 652, huji: null, technion: null, bgu: null },
+    thresholds: { tau: 689, huji: null, technion: null, bgu: null },
     isTauEngineering: true,
     institutionDetails: D['tau_datascience'],
   },
