@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { withBet } from '@/lib/hebrew';
 import type { Metadata } from 'next';
 import { getStaticCatalogueInstitutions, getStaticCataloguePrograms } from '@/lib/catalogueStatic';
 import { listCatalogueInstitutions, listCataloguePrograms } from '@/server/catalogue/queries';
@@ -32,19 +33,42 @@ function assertLimits(metadata: Metadata, canonical: string) {
   expect(`${metadata.title} | MyWay`.length).toBeLessThanOrEqual(62);
   expect(metadata.description).toBeTruthy();
   expect(metadata.description!.length).toBeLessThanOrEqual(160);
+  const economicsComparison =
+    canonical === '/programs/economics' &&
+    metadata.title === 'לימודי כלכלה 2027: תנאי קבלה, סכם והשוואה בין מוסדות';
   for (const text of [metadata.title, metadata.description]) {
-    expect(text).not.toMatch(/סכם|מתואם|מצרף|composite/i);
+    if (canonical.startsWith('/institutions/')) {
+      expect(text).not.toMatch(/מצרף|composite/i);
+    } else {
+      expect(text).not.toMatch(/מתואם|מצרף|composite/i);
+      if (economicsComparison) {
+        expect(text).toMatch(/סכם/);
+      } else if (canonical === '/programs/industrial' && text === metadata.description) {
+        expect(text).toMatch(/^הנדסת תעשייה וניהול ב-8 מוסדות לימוד: סכם וסף קבלה,/);
+      } else {
+        expect(text).not.toMatch(/סכם/);
+      }
+    }
     expect(text).not.toMatch(/\.\.\.|…|\s[-–:,]$/);
   }
   expect(metadata.alternates).toEqual({ canonical });
   expect(metadata.openGraph).toMatchObject({
-    title: metadata.title,
+    title: economicsComparison ? `${metadata.title} | MyWay` : metadata.title,
     description: metadata.description,
     url: canonical,
   });
 }
 
 describe('admission search templates', () => {
+  it('keeps a share image on institution, subject and programme pages', async () => {
+    const institution = await buildInstitutionMetadata('bgu');
+    expect(institution.openGraph?.images).toMatchObject([{ url: '/institutions/opengraph-image' }]);
+    for (const programId of ['law', 'tau_cs']) {
+      const metadata = await generateMetadata({ params: Promise.resolve({ programId }) });
+      expect(metadata.openGraph?.images).toMatchObject([{ url: '/opengraph-image.png' }]);
+    }
+  });
+
   it('keeps the institution on every indexable programme and alias whenever a provider variant fits', async () => {
     const programs = getStaticCataloguePrograms();
     const aliases = Object.entries(PROGRAM_CANONICAL_ALIASES).flatMap(([alias, keeper]) => {
@@ -65,11 +89,25 @@ describe('admission search templates', () => {
         .filter(([, keeper]) => programIds.includes(keeper))
         .map(([alias]) => alias),
     ];
+    // The full names plus the admissions phrase exceed the branded title limit.
+    const shortNames: Partial<Record<string, string>> = {
+      hit_industrial_eng: 'המכון הטכנולוגי חולון',
+      shenkar_industrial_eng: 'שנקר',
+      sce_industrial_eng: 'סמי שמעון (SCE)',
+    };
     for (const id of ids) {
       const data = (await getPublicProgramPageData(canonicalProgramId(id)))!;
       if (data.isGeneral || data.institutions.length !== 1) continue;
       const institution = data.institutions[0];
       const name = institutionProgramName(data.program, institution);
+      const shortName = shortNames[id];
+      if (shortName) {
+        const metadata = await buildProgramMetadata(id);
+        expect(metadata.title).toBe(`${name} – ${shortName}: תנאי קבלה`);
+        expect(metadata.description).toContain(withBet(institution.name));
+        expect(`${metadata.title} | MyWay`.length, id).toBeLessThanOrEqual(62);
+        continue;
+      }
       const variants = ['תנאי קבלה וסיכויי קבלה', 'תנאי קבלה', 'סיכויי קבלה', ''].map(
         (phrase) => `${name} – ${institution.name}${phrase ? `: ${phrase}` : ''} | MyWay`,
       );
@@ -120,9 +158,9 @@ describe('admission search templates', () => {
     assertLimits(metadata, '/programs/tau_law');
   });
 
-  it('includes the institution and both search phrases', async () => {
+  it('includes the institution and the supported calculator', async () => {
     const metadata = await buildInstitutionMetadata('tau');
-    for (const phrase of ['אוניברסיטת תל אביב', 'תנאי קבלה', 'סיכויי קבלה']) {
+    for (const phrase of ['אוניברסיטת תל אביב', 'תנאי קבלה', 'מחשבון סכם 2027']) {
       expect(metadata.title).toContain(phrase);
     }
     assertLimits(metadata, '/institutions/tau');

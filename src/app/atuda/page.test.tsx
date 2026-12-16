@@ -27,7 +27,7 @@ it('renders the 2027–2028 booklet values and complete selected-major tables', 
     const row = Array.from(tables[1].querySelectorAll('tbody tr')).find((tr) =>
       tr.textContent?.includes(name),
     );
-    expect(row?.lastElementChild?.textContent).toBe('לא צוין בעמוד');
+    expect(row?.lastElementChild?.textContent).toBe('לא צוין');
   }
   expect(main.textContent).toContain('פתיחת הכיתות במסלול פסגה מותנית באישור חיל הרפואה');
   expect(
@@ -96,7 +96,7 @@ it('marks the 2027–2028 booklet for review after nine months', () => {
   try {
     vi.setSystemTime(new Date('2027-08-18T00:00:00Z'));
     render(<Page />);
-    expect(screen.getByText(/המידע לשנה זו בבדיקה מחדש/)).toBeTruthy();
+    expect(screen.getByText(/בדקו את המועדים באתר מתגייסים/)).toBeTruthy();
   } finally {
     vi.useRealTimers();
   }

@@ -1,4 +1,5 @@
 export const PROGRAM_CANONICAL_ALIASES: Readonly<Record<string, string>> = {
+  mon_12220696298_graphic_design: 'beit_berl_art_teaching',
   danon_cs: 'danon_culinary',
   mta_cs: 'tlvyaffo_cs',
   colman_law: 'colmgmt_law',
@@ -16,6 +17,7 @@ export const PROGRAM_CANONICAL_ALIASES: Readonly<Record<string, string>> = {
 
 /** Retired public URLs require HTTP redirects, including institution-only targets. */
 export const PROGRAM_RETIREMENT_REDIRECTS: Readonly<Record<string, string>> = {
+  mon_12220696298_graphic_design: '/programs/beit_berl_art_teaching',
   jerusalem_academy_graphic_design: '/programs/jerusalem_academy_dance',
   rubin_graphic_design: '/programs/rubin_classical',
   spieldocs_graphic_design: '/institutions/spieldocs',

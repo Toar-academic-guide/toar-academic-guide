@@ -9,26 +9,75 @@ import {
   type OfficialProgramme,
 } from '@/data/degrees/reviewedInstitutionProgrammes';
 import { isInstitutionCategory } from '@/data/degrees/institutionProgrammeIdentity';
+import { isSourcedCollegeProgrammeId } from '@/data/degrees/collegeProgrammes';
 import { catalogueSubjectName } from '@/data/institutionSubjects';
+import { applyCatalogueContentRepair } from '@/data/admissions/catalogueContentRepair';
 import { institutionProgramName } from '@/lib/institutionProgramName';
 import { BATCH_C_CATALOGUE_FALLBACK_PROGRAM_IDS } from '@/lib/admissionsEvaluationProgram';
 import { canonicalInstitutionId } from '@/data/institutionAliases';
-import { INSTITUTION_BY_NAME } from '@/data/institutions';
+import { INSTITUTION_BY_ID, INSTITUTION_BY_NAME } from '@/data/institutions';
 import { prepRow } from '@/lib/prepGuide';
 
 import { getStaticCatalogueInstitutions, getStaticCataloguePrograms } from '@/lib/catalogueStatic';
 import { catalogueAdmissionRequirements } from '@/lib/catalogueDisplayText';
 import { officialUrl } from '@/lib/studyJourney';
 import { canonicalProgramId } from '@/lib/seo/programAliases';
-import { getRequirementsChecked, type RequirementsChecked } from '@/lib/requirementsChecked';
+import {
+  formatRequirementsCheckedDate,
+  getRequirementsChecked,
+  type RequirementsChecked,
+} from '@/lib/requirementsChecked';
 import { getCodeReviewedTechnionWinterVerification } from '@/data/admissions/technionProgramVerification';
 import { listCatalogueInstitutions, listCataloguePrograms } from '@/server/catalogue/queries';
 import type { CatalogueInstitution, CatalogueProgram } from '@/types/catalogue';
 import { lawBarOutcomes } from '@/data/lawBarOutcomes';
+import { dataScienceCards } from '@/data/dataScienceAdmissions';
+import { bguEconomics } from '@/data/economicsComparison';
+import { eePublicPrograms, eeRequirements, eeRows } from '@/data/eeComparison';
 
-const PUBLIC_PROGRAMS = getStaticCataloguePrograms();
+const PUBLIC_PROGRAMS = [...getStaticCataloguePrograms(), ...eePublicPrograms];
 const PUBLIC_INSTITUTIONS = getStaticCatalogueInstitutions();
 const STATIC_PROGRAM_BY_ID = new Map(PUBLIC_PROGRAMS.map((program) => [program.id, program]));
+
+export const CLB_BUSINESS_ID = 'mon_12341126565_business';
+
+// These existing public URLs are absent from the static export. Keep this
+// presentation local to static mode, outside the evaluator and seed data.
+const staticDetailPages = (
+  [
+    ['hit_cs', 'cs', 'hit'],
+    [CLB_BUSINESS_ID, 'business', 'ramat_gan'],
+  ] as const
+).flatMap(([id, subjectId, institutionId]) => {
+  const subject = STATIC_PROGRAM_BY_ID.get(subjectId);
+  if (!subject) return [];
+  const { name, profileScore } = subject;
+  const page: CatalogueProgram = {
+    id,
+    name,
+    category: name,
+    type: 'academic',
+    profileScore,
+    institutionId,
+    institution: INSTITUTION_BY_ID[institutionId].name,
+    linkedInstitutionIds: [institutionId],
+    admissionType: 'requirements',
+    admissionRequirements: [],
+  };
+  // Only HIT has usable reviewed conditions. CLB's legacy notes are superseded.
+  return id === 'hit_cs' ? applyCatalogueContentRepair(page) : page;
+});
+
+// Explicit matches for titles that include the provider, award or track name.
+// Keep the full qualification on the detail page.
+export const HUB_SUBJECT_NAMES: Readonly<Record<string, string>> = {
+  hit_cs: 'מדעי המחשב',
+  ruppin_cs: 'מדעי המחשב',
+  technion_datascience: 'מדעי הנתונים',
+  peres_business: 'מנהל עסקים',
+  netanya_business: 'מנהל עסקים',
+  [CLB_BUSINESS_ID]: 'מנהל עסקים',
+};
 
 function matchesInstitutionName(name: string, institution: CatalogueInstitution): boolean {
   return (
@@ -60,6 +109,9 @@ export const loadPublicCatalogue = cache(async () => {
       program.id === 'ono_psychology' ? (STATIC_PROGRAM_BY_ID.get(program.id) ?? program) : program,
     ),
     ...PUBLIC_PROGRAMS.filter((legacy) => !currentProgramIds.has(legacy.id)),
+    ...(programs.meta?.catalogueSource === 'static'
+      ? staticDetailPages.filter((page) => !currentProgramIds.has(page.id))
+      : []),
   ];
   const allInstitutions = [
     ...institutions.data,
@@ -87,37 +139,69 @@ export const loadPublicCatalogue = cache(async () => {
       .map((program) => program.id),
   );
   const institutionProgramsByName = new Map<string, Map<string, CatalogueProgram>>();
+  const accounting = new Map<string, CatalogueProgram>();
   for (const program of allPrograms) {
     if (
       program.isListed === false ||
+      program.id === 'ramat_gan_business' ||
       canonicalProgramId(program.id) !== program.id ||
       !program.institutionId ||
       generalProgramIds.has(program.id)
     )
       continue;
+    // Combined degrees and specialisations have different official names.
+    if (
+      program.id.endsWith('_accounting') &&
+      !program.id.startsWith('mon_') &&
+      program.category === 'כלכלה ועסקים' &&
+      program.linkedInstitutionIds.includes(program.institutionId)
+    ) {
+      accounting.set(program.institutionId, program);
+    }
     // A qualification in a specific programme title should not hide that
     // provider from an existing subject page with the same subject name.
-    const names = [
-      program.name,
-      catalogueSubjectName(
-        program.id,
-        program.name.replace(/ \((?:B\.A\.|B\.Sc\.|B\.Ed\.|B\.Ed\.F\.A\.)\)$/, ''),
-      ),
-    ];
+    const subject = HUB_SUBJECT_NAMES[program.id];
+    const names = subject
+      ? [subject]
+      : [
+          program.name,
+          catalogueSubjectName(
+            program.id,
+            program.name.replace(/ \((?:B\.A\.|B\.Sc\.|B\.Ed\.|B\.Ed\.F\.A\.)\)$/, ''),
+          ),
+        ];
+    // The DB uses a Monday provider ID for CLB, the directory uses ramat_gan.
+    const provider = program.id === CLB_BUSINESS_ID ? 'ramat_gan' : program.institutionId;
+    // Keep full track names on the degree pages while joining the same subject hub.
+    if (dataScienceCards[program.id]) names.push('מדעי הנתונים');
     for (const name of new Set(names)) {
       const providers = institutionProgramsByName.get(name) ?? new Map();
-      // Preserve the first listed match, as the page links did before indexing.
-      if (!providers.has(program.institutionId)) providers.set(program.institutionId, program);
+      // A verified match takes precedence over an inferred title match.
+      if (!providers.has(provider) || subject) providers.set(provider, program);
       institutionProgramsByName.set(name, providers);
     }
   }
+  institutionProgramsByName.set('חשבונאות', accounting);
   const resolvedPrograms = allPrograms.map((program) => {
     if (!generalProgramIds.has(program.id)) return program;
+    if (program.id === 'accounting') {
+      return { ...program, institutionId: undefined, linkedInstitutionIds: [...accounting.keys()] };
+    }
 
     const thresholdIds = Object.entries(program.thresholds ?? {})
       .filter(([, threshold]) => threshold != null)
       .map(([id]) => id);
     const detailNames = program.institutionDetails?.map((detail) => detail.institutionName) ?? [];
+    if (program.id === 'datascience') {
+      const degrees = institutionProgramsByName.get(program.name);
+      return {
+        ...program,
+        institutionId: undefined,
+        linkedInstitutionIds: allInstitutions
+          .filter(({ id }) => degrees?.get(id)?.type === 'academic')
+          .map(({ id }) => id),
+      };
+    }
     const providerIds = new Set([
       ...thresholdIds,
       ...(institutionProgramsByName.get(program.name)?.keys() ?? []),
@@ -183,6 +267,20 @@ export interface PublicInstitutionPageData {
   categoryPages?: CatalogueProgram[];
 }
 
+// Kinneret still links its software degree through a legacy engineering URL.
+export function linkedEngineeringName(program: CatalogueProgram) {
+  const provider = program.institutionId;
+  if (
+    provider !== 'kinneret' ||
+    program.id !== provider + '_engineering' ||
+    !isInstitutionCategory(program)
+  )
+    return;
+  return officialInstitutionProgrammes(provider, new Set()).find(
+    (p) => p.id === provider + '_softwareeng',
+  )?.name;
+}
+
 export async function getPublicProgramPageData(
   programId: string,
 ): Promise<PublicProgramPageData | null> {
@@ -217,22 +315,29 @@ export async function getPublicProgramPageData(
       ? `/programs/${encodeURIComponent(specific.id)}`
       : `/institutions/${encodeURIComponent(institution.id)}`;
   }
+  const displayName = linkedEngineeringName(program);
   return {
-    program,
+    program: displayName ? { ...program, name: displayName } : dataScienceProgramTitle(program),
     institutions,
     isGeneral,
     institutionProgramPaths,
   };
 }
 
+export function dataScienceProgramTitle(program: CatalogueProgram) {
+  const card = dataScienceCards[program.id];
+  return card ? { ...program, name: card.name } : program;
+}
+
 /** Presentation-only summaries; metadata and JSON-LD need only the page's relations. */
-export async function getPublicProgramRequirementSources({
-  program,
-  institutions,
-  isGeneral,
-  institutionProgramPaths,
-}: PublicProgramPageData): Promise<Record<string, PublicProgramRequirementSource>> {
-  const catalogue = await loadPublicCatalogue();
+export async function getPublicProgramRequirementSources(data: PublicProgramPageData) {
+  return programRequirementSources(data, await loadPublicCatalogue());
+}
+
+export function programRequirementSources(
+  { program, institutions, isGeneral, institutionProgramPaths }: PublicProgramPageData,
+  catalogue: Awaited<ReturnType<typeof loadPublicCatalogue>>,
+) {
   const institutionRequirementSources: Record<string, PublicProgramRequirementSource> = {};
   const genericRequirement = catalogueAdmissionRequirements()[0];
   const hasRequirements = (items: string[]) =>
@@ -260,6 +365,8 @@ export async function getPublicProgramRequirementSources({
       program.isListed !== false &&
       !!specific &&
       (!hasRequirements(requirements) ||
+        program.id === 'accounting' ||
+        program.id === 'datascience' ||
         (program.id === 'psychology' && institution.id === 'huji'));
     const sourceProgram = useSpecific ? specific : requirementsProgram;
     const sourceDetail = useSpecific
@@ -280,23 +387,50 @@ export async function getPublicProgramRequirementSources({
     const winterCutoff = getCodeReviewedTechnionWinterVerification(
       `${sourceProgram.id}__${institution.id}`,
     )?.contract.calculation.cutoff?.acceptance;
-    const displayRequirements =
-      winterCutoff == null
-        ? sourceRequirements
-        : [`בחורף תשפ"ז: סכם ${winterCutoff}`, ...sourceRequirements];
+    const card = dataScienceCards[sourceProgram.id];
+    const exemption =
+      sourceProgram.id === 'technion_datascience' && !isGeneral
+        ? sourceRequirements.filter((line) => line.startsWith('פטור מבחינת הסיווג במתמטיקה:'))
+        : [];
+    const ee = eeRows.find(
+      (row) => row.id === sourceProgram.id && row.institutionId === institution.id,
+    );
+    // #529, winter תשפ"ז, https://admissions.technion.ac.il/sechem-for-admission/
+    const displayRequirements = card
+      ? [...card.notes, ...exemption]
+      : sourceProgram.id === 'technion_industrial' && institution.id === 'technion'
+        ? [
+            'סכם 89 (סולם הטכניון), תנאי הקבלה הראשוניים לחורף תשפ"ז; תנאי תשפ"ח יפורסמו בינואר 2027',
+            ...sourceRequirements,
+          ]
+        : winterCutoff == null
+          ? eeRequirements(sourceProgram.id, sourceRequirements)
+          : [`בחורף תשפ"ז: סכם ${winterCutoff}`, ...sourceRequirements];
     const prep = prepRow(sourceProgram.id);
+    // Display the reviewed routes until the guarded BGU note update is published.
+    // Leave newer catalogue copy, thresholds and calculator inputs alone.
+    const showBguEconomics =
+      institution.id === 'bgu' &&
+      (program.id === 'bgu_economics' || program.id === 'economics') &&
+      displayRequirements.length === 1 &&
+      displayRequirements[0] === '4 יח"ל מתמטיקה — מומלץ';
     institutionRequirementSources[institution.id] = {
-      program: sourceProgram,
+      program: dataScienceProgramTitle(sourceProgram),
       sourceProgramId: sourceProgram.id,
       requirements:
         isGeneral && program.isListed !== false && !hasRequirements(displayRequirements)
           ? []
           : displayRequirements,
-      officialUrl: prep
-        ? officialUrl(prep.officialUrl, institution.id, {
-            fallbackToWebsite: false,
-          })
-        : officialUrl(sourceDetail?.programUrl, institution.id),
+      officialUrl: card
+        ? card.url
+        : prep
+          ? officialUrl(prep.officialUrl, institution.id, {
+              fallbackToWebsite: false,
+            })
+          : (ee?.officialUrl ??
+            officialUrl(sourceDetail?.programUrl, institution.id, {
+              trackReferral: !isSourcedCollegeProgrammeId(sourceProgram.id),
+            })),
       ...([
         'tlvyaffo_cs',
         'mta_cs',
@@ -315,6 +449,14 @@ export async function getPublicProgramRequirementSources({
         institution,
         sourceDetail?.specificAdmissionNotes,
       ),
+      ...(showBguEconomics && {
+        requirements: bguEconomics.notes,
+        officialUrl: officialUrl(bguEconomics.sourceUrl, institution.id),
+        checked: {
+          date: formatRequirementsCheckedDate(bguEconomics.checkedAt)!,
+          sourceUrl: bguEconomics.sourceUrl,
+        },
+      }),
     };
   }
   return institutionRequirementSources;
@@ -404,7 +546,7 @@ export function publicInstitutionPrograms(
   );
   // The database and static CLB business records describe the same degree.
   // Keep the version with the programme-specific admissions page when both exist.
-  const hasReviewedClbBusiness = listedPrograms.some((p) => p.id === 'mon_12341126565_business');
+  const hasReviewedClbBusiness = listedPrograms.some((p) => p.id === CLB_BUSINESS_ID);
   // The verified DevOps record has a course-specific source. The older Cloud &
   // DevOps import points only at the same school's home page.
   const ownPrograms = listedPrograms.filter(

@@ -21,6 +21,7 @@ export function formatPsychometricDate(iso: string): string {
 
 export interface SittingStatus {
   sitting: PsychometricSitting;
+  hasEnded: boolean;
   registrationOpen: boolean;
   isNextOpen: boolean;
 }
@@ -32,14 +33,18 @@ export function getSittingStatuses(
   const today = getJerusalemDate(now);
   let foundNext = false;
   return sittings
-    .filter((sitting) => sitting.testDays[sitting.testDays.length - 1] >= today)
+    .filter(
+      (sitting) =>
+        sitting.testDays.at(-1)! >= today ||
+        (sitting.scoresForecast && sitting.scoresForecast >= today),
+    )
     .sort((a, b) => a.testDays[0].localeCompare(b.testDays[0]))
     .map((sitting) => {
       // ISO calendar dates keep registration open for the entire local deadline day.
       const registrationOpen = sitting.registrationDeadline >= today;
       const isNextOpen = registrationOpen && !foundNext;
       if (isNextOpen) foundNext = true;
-      return { sitting, registrationOpen, isNextOpen };
+      return { sitting, hasEnded: sitting.testDays.at(-1)! < today, registrationOpen, isNextOpen };
     });
 }
 

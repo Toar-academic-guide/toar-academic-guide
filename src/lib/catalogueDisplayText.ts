@@ -22,6 +22,19 @@ export function catalogueAdmissionRequirements(
 ): string[] {
   const display = (items: readonly string[]) =>
     items.flatMap((text) => {
+      if (programId === 'huji_accounting') {
+        // The programme publishes a different scale from the general direct-entry list.
+        text = text
+          .replace(
+            'ממוצע בגרות 110 לפחות, או 106.5 לראויים לקידום',
+            'ממוצע בגרות 11.00 לפחות בסולם האוניברסיטה, או 10.65 לראויים לקידום',
+          )
+          .replace(' פירוט התנאים והמסמכים בקישור למוסד.', '')
+          .replace(
+            'האתר הרשמי נמצא בעדכון לקראת תשפ״ח; ההרשמה לסמסטר א׳ תשפ״ז הסתיימה. יש לבדוק את ספי המחזור המבוקש לפני הרשמה.',
+            'ההרשמה לסמסטר א׳ תשפ״ז הסתיימה.',
+          );
+      }
       if (
         text.trim() ===
         'Admission depends on manual review such as interview, portfolio, exam, or committee.'

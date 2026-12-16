@@ -6,7 +6,10 @@ test.describe('durable URL model', () => {
   }) => {
     await page.goto('/app/profile');
     await page.getByLabel('ממוצע משוקלל כולל בונוסים', { exact: true }).fill('110.5');
-    await page.getByLabel('ממוצע בגרות רשמי של אוניברסיטת תל אביב (50–130)').fill('112.5');
+    const universityAverage = page.getByLabel('ממוצע בגרות רשמי של אוניברסיטת תל אביב (50–130)');
+    await expect(universityAverage).toBeHidden();
+    await page.getByText('ממוצעים רשמיים ונתוני קבלה (רשות)', { exact: true }).click();
+    await universityAverage.fill('112.5');
     await page.getByLabel('ממוצע בגרות או הנדסאי מוכר של בן־גוריון (50–130)').fill('110.25');
     await page.getByLabel('אישור תנאי הגשה לתל אביב').selectOption('false');
     await page.getByLabel('אישור דרישות שפה בבן־גוריון').selectOption('false');
@@ -64,6 +67,16 @@ test.describe('durable URL model', () => {
     await expect(page.getByLabel('כל נתוני ההנדסה הרלוונטיים הוזנו')).toBeChecked();
   });
 
+  test('a guest can go straight from the assessment introduction to the calculator', async ({
+    page,
+  }) => {
+    await page.goto('/app/assessment');
+    await expect(page.getByRole('button', { name: 'להתחיל בשאלון' })).toBeVisible();
+    await page.getByRole('link', { name: 'לבדוק איפה אוכל להתקבל' }).click();
+    await expect(page).toHaveURL(/\/app\/calculator$/);
+    await expect(page.getByRole('heading', { name: 'מה מעניין אתכם ללמוד?' })).toBeVisible();
+  });
+
   test('direct recommendations entry shows a prerequisite state', async ({ page }) => {
     await page.goto('/app/recommendations');
 
@@ -92,7 +105,9 @@ test.describe('durable URL model', () => {
     ).toHaveAttribute('href', '/app/calculator?program=cs');
 
     await page.goto('/institutions/tau');
-    await expect(page.getByRole('heading', { name: 'אוניברסיטת תל אביב' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'אוניברסיטת תל אביב: תנאי קבלה' }),
+    ).toBeVisible();
     await expect(page.getByRole('link', { name: 'שאלון התאמה' })).toHaveAttribute(
       'href',
       '/app/assessment',
