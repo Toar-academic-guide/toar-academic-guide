@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures';
 
 for (const width of [390, 1280]) {
-  test(`Technion programme pages show the official verification notice at ${width}px`, async ({
+  test(`Technion programme pages show their thresholds and institution links at ${width}px`, async ({
     page,
   }, testInfo) => {
     test.setTimeout(120_000);
@@ -11,7 +11,16 @@ for (const width of [390, 1280]) {
       await expect(page.getByRole('listitem').first()).toHaveText(
         `בחורף תשפ"ז: סכם ${id === 'ee' ? '91.5' : '87'}`,
       );
-      await expect(page.locator('a[href*="sechem-for-admission"]')).toHaveCount(0);
+      const admissionsTable = page.locator('a[href*="sechem-for-admission"]');
+      await expect(admissionsTable).toHaveCount(id === 'ee' ? 1 : 0);
+      if (id === 'ee') {
+        await expect(admissionsTable).toHaveAccessibleName('לאתר המוסד');
+        await expect(admissionsTable).toHaveAttribute(
+          'href',
+          'https://admissions.technion.ac.il/sechem-for-admission/מסלולי-הלימוד-לפי-אפיקי-הקבלה/',
+        );
+      }
+      await expect(page.getByText(/^מקור:/)).toHaveCount(0);
       await expect(page.getByText('עודכן לאחרונה', { exact: false })).toHaveCount(0);
       await expect(page.getByText('25.10.2026')).toHaveCount(0);
       if (id === 'ee') {
