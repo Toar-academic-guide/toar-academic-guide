@@ -29,6 +29,7 @@ const bagrutRecordSchema = z.strictObject({
 });
 
 const admissionsInputsSchema = z.strictObject({
+  psychometricFormat: z.literal('two_domain').optional(),
   activeBagrutPath: z.enum(['quick', 'exact', 'none']).optional(),
   ...haifaAdmissionsInputsShape,
   bguEngineering: bguEngineeringSchema.optional(),

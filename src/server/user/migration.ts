@@ -124,6 +124,12 @@ function mergeAcademicScores(
       Object.entries(existing?.admissions ?? {}).filter(([, value]) => value !== undefined),
     ),
   };
+  // Never join sections from different sittings or attach a classic total to a new exam.
+  if (existing?.admissions?.psychometricFormat || draft?.admissions?.psychometricFormat) {
+    const selected = existing?.psychometric ? existing : draft;
+    merged.psychometric = selected?.psychometric;
+    admissions.psychometricFormat = selected?.admissions?.psychometricFormat;
+  }
   if (Object.values(admissions).some((value) => value !== undefined)) {
     merged.admissions = admissions;
   }

@@ -11,8 +11,6 @@ function loadFont(file: string) {
   );
 }
 
-const hebrew = loadFont('Heebo-Hebrew-700.ttf');
-const latin = loadFont('Heebo-Latin-700.ttf');
 const bidi = bidiFactory();
 
 function line(text: string, color: string, size: number) {
@@ -39,6 +37,9 @@ function line(text: string, color: string, size: number) {
 }
 
 export function renderShareCard(card: ShareCard) {
+  // Page runtimes also import the metadata module, without the build-time fonts.
+  const hebrew = loadFont('Heebo-Hebrew-700.ttf');
+  const latin = loadFont('Heebo-Latin-700.ttf');
   return Promise.all([hebrew, latin]).then(
     ([hebrewFont, latinFont]) =>
       new ImageResponse(
