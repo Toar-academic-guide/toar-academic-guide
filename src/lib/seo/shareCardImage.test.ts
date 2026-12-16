@@ -1,9 +1,17 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { readFile } from 'node:fs/promises';
+import { describe, expect, it, vi } from 'vitest';
 import { renderShareCard } from './shareCardImage';
 import { shareCards } from './shareCards';
 
+vi.mock('node:fs/promises', { spy: true });
+const readsOnImport = vi.mocked(readFile).mock.calls.length;
+
 describe('share card images', () => {
+  it('can load page metadata without reading the image fonts', () => {
+    expect(readsOnImport).toBe(0);
+  });
+
   it('renders ימים פתוחים right to left while preserving MyWay, 700 and CS', async () => {
     const response = await renderShareCard({
       ...shareCards.openDays,
