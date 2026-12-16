@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
 
 const title = 'לימודים בלי פסיכומטרי: מסלולים לפי ממוצע בגרות | MyWay';
 const description =
-  'תוכניות לימוד עם מסלול קבלה לפי בגרות ללא פסיכומטרי. תנאים ומועד בדיקה לכל מסלול.';
+  'תוכניות לימוד עם מסלול קבלה לפי בגרות ללא פסיכומטרי. השוו את ממוצעי הבגרות ואת התנאים הנוספים לכל מסלול.';
 const canonical = absoluteUrl('/without-psychometric');
 
 export const metadata: Metadata = {
@@ -58,8 +58,8 @@ export default async function WithoutPsychometricPage() {
             <h1>לימודים בלי פסיכומטרי</h1>
             <p className={styles.lead}>
               אפשר להתחיל תואר בלי פסיכומטרי במסלולים שמסתמכים על ציוני הבגרות. בטבלה מופיעים ממוצעי
-              הבגרות שפרסמו המוסדות, מה עוד צריך להשלים וקישור לתנאים הרשמיים. בדקו גם את שנת
-              הלימודים ומצב ההרשמה של התוכנית שמעניינת אתכם.
+              הבגרות שדורש כל מוסד ומה עוד צריך להשלים. בדקו גם את שנת הלימודים ומצב ההרשמה של
+              התוכנית שמעניינת אתכם.
             </p>
           </header>
 
@@ -94,6 +94,9 @@ export default async function WithoutPsychometricPage() {
                         {route.status && <p className={styles.status}>{route.status}</p>}
                         <div className={styles.links}>
                           {programHref && <Link href={programHref}>עמוד התוכנית</Link>}
+                          {program?.id.endsWith('_accounting') && (
+                            <Link href="/programs/accounting">השוואת מוסדות לחשבונאות</Link>
+                          )}
                           {calculator && (
                             <Link
                               href={`/sekhem-calculator?program=${encodeURIComponent(program.id)}`}

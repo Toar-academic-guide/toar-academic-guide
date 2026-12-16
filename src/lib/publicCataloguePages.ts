@@ -87,6 +87,7 @@ export const loadPublicCatalogue = cache(async () => {
       .map((program) => program.id),
   );
   const institutionProgramsByName = new Map<string, Map<string, CatalogueProgram>>();
+  const accounting = new Map<string, CatalogueProgram>();
   for (const program of allPrograms) {
     if (
       program.isListed === false ||
@@ -95,6 +96,15 @@ export const loadPublicCatalogue = cache(async () => {
       generalProgramIds.has(program.id)
     )
       continue;
+    // Combined degrees and specialisations have different official names.
+    if (
+      program.id.endsWith('_accounting') &&
+      !program.id.startsWith('mon_') &&
+      program.category === 'כלכלה ועסקים' &&
+      program.linkedInstitutionIds.includes(program.institutionId)
+    ) {
+      accounting.set(program.institutionId, program);
+    }
     // A qualification in a specific programme title should not hide that
     // provider from an existing subject page with the same subject name.
     const names = [
@@ -111,8 +121,12 @@ export const loadPublicCatalogue = cache(async () => {
       institutionProgramsByName.set(name, providers);
     }
   }
+  institutionProgramsByName.set('חשבונאות', accounting);
   const resolvedPrograms = allPrograms.map((program) => {
     if (!generalProgramIds.has(program.id)) return program;
+    if (program.id === 'accounting') {
+      return { ...program, institutionId: undefined, linkedInstitutionIds: [...accounting.keys()] };
+    }
 
     const thresholdIds = Object.entries(program.thresholds ?? {})
       .filter(([, threshold]) => threshold != null)
@@ -260,6 +274,7 @@ export async function getPublicProgramRequirementSources({
       program.isListed !== false &&
       !!specific &&
       (!hasRequirements(requirements) ||
+        program.id === 'accounting' ||
         (program.id === 'psychology' && institution.id === 'huji'));
     const sourceProgram = useSpecific ? specific : requirementsProgram;
     const sourceDetail = useSpecific
