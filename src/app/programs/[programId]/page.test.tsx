@@ -297,6 +297,31 @@ describe('ProgramPage', () => {
     expect(table.textContent).not.toMatch(/\d|נבדק|עודכן/);
     expect(container.innerHTML).not.toMatch(/telhai_nursing|תל[- ]חי/);
 
+    const regions = screen.getByRole('region', { name: 'איפה לומדים סיעוד לפי אזור' });
+    expect(table.closest('section')?.nextElementSibling).toBe(regions);
+    expect(screen.getByRole('link', { name: 'לימודי סיעוד לפי אזור' }).getAttribute('href')).toBe(
+      '#by-region',
+    );
+    expect(regions.id).toBe('by-region');
+    const campuses = [...regions.querySelectorAll('tbody tr')];
+    expect(campuses).toHaveLength(15);
+    expect(campuses.flatMap((row, index) => (row.id ? [[index, row.id]] : []))).toEqual([
+      [0, 'north'],
+      [4, 'sharon'],
+      [6, 'center'],
+      [11, 'jerusalem'],
+      [13, 'south'],
+    ]);
+    expect(campuses[3].textContent).toContain('נצרת');
+    expect(campuses[3].querySelector('a')).toBeNull();
+    expect(campuses[4].textContent).toContain('עמק חפר');
+    expect(campuses[4].textContent).toContain('לניאדו, נתניה');
+    expect(
+      within(regions).getByRole('link', { name: 'המכללה האקדמית רמת גן' }).getAttribute('href'),
+    ).toBe('/institutions/israel_academic');
+    expect(regions.querySelectorAll('a[href^="/"]')).toHaveLength(14);
+    expect(regions.textContent).not.toMatch(/מקור|נבדק|עודכן|ללא בגרות/);
+
     const metadata = await generateMetadata({ params });
     expect(metadata.title).toBe('לימודי סיעוד: איפה לומדים ותנאי קבלה');
     expect(metadata.openGraph?.title).toBe(metadata.title);
@@ -309,7 +334,9 @@ describe('ProgramPage', () => {
     const faq = graph.filter((node: { '@type': string }) => node['@type'] === 'FAQPage');
     expect(faq).toHaveLength(1);
     expect(faq[0]['@id']).toBe('https://findmyway.co.il/programs/nursing#faq');
-    expect(faq[0].mainEntity).toHaveLength(4);
+    expect(faq[0].mainEntity).toHaveLength(6);
+    expect(faq[0].mainEntity[4].name).toBe('איפה לומדים סיעוד בצפון?');
+    expect(faq[0].mainEntity[5].acceptedAnswer.text).toContain('שישה בתי חולים להכשרה');
     const pathways = container.querySelector('#haifa-nursing-pathways')!;
     expect(pathways.querySelector('h2')?.textContent).toBe(haifaNursingPathways.heading);
     expect(pathways.querySelector('h2 + p')?.textContent).toBe(haifaNursingPathways.answer);
