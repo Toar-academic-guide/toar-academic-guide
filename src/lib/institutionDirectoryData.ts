@@ -27,6 +27,24 @@ const fieldSources: Readonly<Record<string, Readonly<Record<string, string>>>> =
 const collator = new Intl.Collator('he');
 const itcOperatorUrl =
   'https://www.jewishagency.org/israel-tech-challenge/?utm_source=myway&utm_medium=referral';
+// Issue 366: approved authority exception; eight unresolved providers stay unlinked.
+const NETANYA_SCHOOL_URL =
+  'https://www.netanya.muni.il/Residents/Education/SecondaryEducation/SSchools/Pages/tichontelaviv.aspx';
+const UNLINKED_PROVIDER_IDS = new Set([
+  'mon_12341148232',
+  'mon_12341162554',
+  'mon_12220696299',
+  'pardeshana',
+  'mon_12341091770',
+  'mon_12341203595',
+  'mon_12341167263',
+  'mon_12341138306',
+]);
+function directorySourceUrl(id: string, url: string | null | undefined): string | null {
+  if (id === 'mon_12341189852') return NETANYA_SCHOOL_URL;
+  if (UNLINKED_PROVIDER_IDS.has(id)) return null;
+  return url ?? null;
+}
 const QUALIFICATIONS = {
   academic: 'תואר אקדמי',
   certificate: 'תעודה',
@@ -42,6 +60,7 @@ export async function getPublicInstitutionDirectoryData() {
 
   for (const item of getInstitutionDirectoryItems()) {
     const id = canonicalInstitutionId(item.id);
+    if (id === 'broshim') continue;
 
     const {
       name,
@@ -68,7 +87,7 @@ export async function getPublicInstitutionDirectoryData() {
       funding,
       location,
       diplomaType,
-      sourceUrl: institutionLink(sourceUrl) ?? null,
+      sourceUrl: directorySourceUrl(id, institutionLink(sourceUrl)),
       domain,
       logoUrl,
       areas,
@@ -90,7 +109,7 @@ export async function getPublicInstitutionDirectoryData() {
       .map(directoryProviderRecord),
   ]) {
     const id = publicDirectoryInstitutionId(source.id);
-    if (!id || rendered.has(id)) continue;
+    if (!id || id === 'broshim' || rendered.has(id)) continue;
     rendered.add(id);
     const institution = providers.get(id) ?? source;
     const programmes = publicInstitutionPrograms(catalogue, institution);
@@ -109,7 +128,9 @@ export async function getPublicInstitutionDirectoryData() {
               ] ?? null),
         diplomaType: null,
         sourceUrl:
-          id === 'itc' ? itcOperatorUrl : (institutionLink(institution.programUrl, id) ?? null),
+          id === 'itc'
+            ? itcOperatorUrl
+            : directorySourceUrl(id, institutionLink(institution.programUrl, id)),
         domain: institution.domain ?? null,
         logoUrl: institution.logoUrl ?? null,
         areas: directoryCampusAreas(id, null, institution.region),
