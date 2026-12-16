@@ -337,11 +337,11 @@ function withVerifiedAdmissionInformation(
 
   return {
     ...result,
-    explanation: `${result.explanation} סף הקבלה השמור למסלול הוא ${contract.calculation.cutoff.acceptance} בציון המוסדי.`,
+    explanation: `${result.explanation} סף הקבלה האחרון שידוע לנו הוא ${contract.calculation.cutoff.acceptance} בציון המוסדי.`,
     nextAction:
       result.kind === 'degraded' && isBguPsychologyProgram(input.degreeId)
         ? result.nextAction
-        : 'המידע השמור זמין לעיון, אך אין כרגע החלטת קבלה עדכנית. בדקו באתר המוסד את הסף ואת יתר תנאי הקבלה.',
+        : 'בדקו באתר המוסד אם הסף השתנה ומהם תנאי הקבלה הנוספים.',
     officialUrls: [
       result.institution.calculatorUrl ??
         result.institution.programUrl ??
@@ -802,7 +802,6 @@ async function evaluateExactScores(args: {
       const result = normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'סכם ההנדסה ותנאי הקבלה הרשמיים של בן־גוריון',
       });
       if (result.capability !== 'exact') return result;
       return {
@@ -870,7 +869,6 @@ async function evaluateExactScores(args: {
       const result = normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'תנאי מדעי הבריאות בקמפוס באר שבע',
         positiveDecision: 'eligible_to_apply',
       });
       if (result.capability !== 'exact') return result;
@@ -917,7 +915,6 @@ async function evaluateExactScores(args: {
       const result = normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'תנאי פסיכולוגיה בקמפוס באר שבע',
         positiveDecision: 'eligible_to_apply',
       });
       if (result.capability !== 'exact') {
@@ -1034,7 +1031,6 @@ async function evaluateExactScores(args: {
       const normalized = normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'תנאי רפואה בעברית',
         positiveDecision: 'eligible_to_apply',
       });
       if (normalized.capability !== 'exact') return normalized;
@@ -1234,7 +1230,6 @@ async function evaluateExactScores(args: {
       const result = normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: `תנאי ${rule.name} בקמפוס באר שבע`,
         positiveDecision: 'eligible_to_apply',
       });
       if (result.capability !== 'exact') return result;
@@ -1282,7 +1277,6 @@ async function evaluateExactScores(args: {
       const result = normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של בן־גוריון',
         positiveDecision: 'eligible_to_apply',
       });
       if (result.capability !== 'exact') return result;
@@ -1349,7 +1343,6 @@ async function evaluateExactScores(args: {
         const result = normalizeExactProofResult({
           institution,
           proof: proof.normalizedPayload,
-          explanationPrefix: 'הנוסחה והסף הרשמיים של הטכניון',
         });
         if (result.scoreAssessment === 'meets_threshold') {
           return {
@@ -1371,7 +1364,6 @@ async function evaluateExactScores(args: {
         baseResult: normalizeExactProofResult({
           institution,
           proof: proof.normalizedPayload,
-          explanationPrefix: 'אתר המוסד של הטכניון',
         }),
       });
     }
@@ -1425,7 +1417,6 @@ async function evaluateExactScores(args: {
         baseResult: normalizeExactProofResult({
           institution,
           proof: proof.normalizedPayload,
-          explanationPrefix: 'אתר המוסד של אוניברסיטת בן-גוריון',
         }),
       });
     }
@@ -1443,7 +1434,6 @@ async function evaluateExactScores(args: {
       const result = normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של האוניברסיטה העברית',
       });
       return HUJI_PSYCHOLOGY_DIRECT_ROUTE_PROGRAM_IDS.includes(program.id)
         ? applyHujiPsychologyDirectRoute(result, input.psychometric, proof.normalizedPayload)
@@ -1492,7 +1482,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
         positiveDecision: 'eligible_to_apply',
       });
     }
@@ -1522,7 +1511,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
         positiveDecision: 'eligible_to_apply',
       });
     }
@@ -1555,7 +1543,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1575,7 +1562,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1604,7 +1590,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1637,7 +1622,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1669,7 +1653,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1698,7 +1681,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1727,7 +1709,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1757,7 +1738,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1790,7 +1770,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1821,7 +1800,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1860,7 +1838,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1899,7 +1876,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1932,7 +1908,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -1971,7 +1946,6 @@ async function evaluateExactScores(args: {
       return normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       });
     }
 
@@ -2005,7 +1979,6 @@ async function evaluateExactScores(args: {
       baseResult: normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
-        explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
       }),
     });
   } catch (error) {
@@ -2032,10 +2005,9 @@ async function evaluateExactScores(args: {
 function normalizeExactProofResult(args: {
   institution: CatalogueInstitution;
   proof: Record<string, unknown>;
-  explanationPrefix: string;
   positiveDecision?: 'accepted' | 'eligible_to_apply';
 }): AdmissionsEvaluationResult {
-  const { institution, proof, explanationPrefix } = args;
+  const { institution, proof } = args;
   const decisionProvenance = proof.decisionProvenance;
   if (
     proof.proofStatus !== 'succeeded' ||
@@ -2050,7 +2022,7 @@ function normalizeExactProofResult(args: {
       decision: 'unknown',
       confidence: 'low',
       sourceLabel: 'אימות רשמי חלקי',
-      explanation: `${explanationPrefix} לא החזיר הוכחת החלטה מלאה ומאומתת.`,
+      explanation: 'אין כרגע מספיק מידע כדי לקבוע אם אתם עומדים בתנאי הקבלה.',
       nextAction: 'בדקו ישירות באתר המוסד או נסו שוב מאוחר יותר.',
       degradationReason: 'official_source_partial',
     };
@@ -2072,7 +2044,7 @@ function normalizeExactProofResult(args: {
       decision: 'unknown',
       confidence: 'low',
       sourceLabel: 'אימות רשמי חלקי',
-      explanation: `${explanationPrefix} החזיר נתונים חלקיים ללא סף קבלה מאומת.`,
+      explanation: 'כרגע אי אפשר להשוות את הציון שלכם לסף הקבלה.',
       nextAction: 'בדקו ישירות באתר המוסד או נסו שוב מאוחר יותר.',
       degradationReason: 'official_source_partial',
     };
@@ -2122,11 +2094,11 @@ function normalizeExactProofResult(args: {
             : 'אימות רשמי',
     explanation:
       decision === 'eligible_to_apply'
-        ? `${explanationPrefix} אישר עמידה בסף המספרי. עדיין נדרשים מבדק התאמה, ולעיתים גם ראיון אישי; זו אינה קבלה סופית.`
+        ? 'הציון שלכם מאפשר להמשיך למיון. עמידה בסף אינה קבלה סופית ללימודים.'
         : bguScoreMatch
-          ? `${explanationPrefix} אישר שהציון עומד בסף המספרי למסלול זה.`
+          ? 'הציון שלכם עומד בסף המסלול.'
           : derivedVerdict === 'pending'
-            ? `${explanationPrefix} הציב את הציון בין סף הדחייה לסף הקבלה, ולכן עדיין אין החלטה סופית.`
+            ? 'הציון שלכם בין סף הדחייה לסף הקבלה. עדיין אין החלטה סופית.'
             : '',
     nextAction:
       decision === 'accepted' || bguScoreMatch
