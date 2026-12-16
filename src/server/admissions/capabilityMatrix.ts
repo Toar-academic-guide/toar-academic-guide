@@ -1072,6 +1072,11 @@ export function buildAdmissionsCapabilityMatrix(args: {
       };
     }
 
+    // Do not inherit institution-wide score support (e.g. HIT) for these specific routes.
+    if (isSourcedCollegeProgrammeId(program.id) && program.id.endsWith('_industrial_eng')) {
+      return { institutionId, capability: 'manual_gate' };
+    }
+
     if (sourceTarget?.category === 'open_admission') {
       return {
         institutionId,

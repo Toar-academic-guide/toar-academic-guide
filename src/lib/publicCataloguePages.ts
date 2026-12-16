@@ -280,10 +280,16 @@ export async function getPublicProgramRequirementSources({
     const winterCutoff = getCodeReviewedTechnionWinterVerification(
       `${sourceProgram.id}__${institution.id}`,
     )?.contract.calculation.cutoff?.acceptance;
+    // #529, winter תשפ"ז, https://admissions.technion.ac.il/sechem-for-admission/
     const displayRequirements =
-      winterCutoff == null
-        ? sourceRequirements
-        : [`בחורף תשפ"ז: סכם ${winterCutoff}`, ...sourceRequirements];
+      sourceProgram.id === 'technion_industrial' && institution.id === 'technion'
+        ? [
+            'סכם 89 (סולם הטכניון), תנאי הקבלה הראשוניים לחורף תשפ"ז; תנאי תשפ"ח יפורסמו בינואר 2027',
+            ...sourceRequirements,
+          ]
+        : winterCutoff == null
+          ? sourceRequirements
+          : [`בחורף תשפ"ז: סכם ${winterCutoff}`, ...sourceRequirements];
     const prep = prepRow(sourceProgram.id);
     institutionRequirementSources[institution.id] = {
       program: sourceProgram,

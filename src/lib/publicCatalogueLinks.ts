@@ -77,11 +77,15 @@ export function buildSubjectHubs(catalogue: PublicCatalogue) {
         ([alias, canonical]) => canonical === program.id && !PROGRAM_RETIREMENT_REDIRECTS[alias],
       )?.[0] ?? program.id;
     const prefix = `${program.institutionId}_`;
-    const subjectId = complementaryMedicineIds.has(program.id)
-      ? 'complementary_medicine'
-      : descriptiveId.startsWith(prefix)
-        ? descriptiveId.slice(prefix.length)
-        : descriptiveId.slice(descriptiveId.indexOf('_') + 1);
+    // Keep /industrial stable when a college or Ariel precedes TAU in a DB read.
+    const subjectId =
+      name === 'הנדסת תעשייה וניהול'
+        ? 'industrial'
+        : complementaryMedicineIds.has(program.id)
+          ? 'complementary_medicine'
+          : descriptiveId.startsWith(prefix)
+            ? descriptiveId.slice(prefix.length)
+            : descriptiveId.slice(descriptiveId.indexOf('_') + 1);
     if (unpublishedNames.has(name)) continue;
     let hub =
       hubByName.get(name) ??
