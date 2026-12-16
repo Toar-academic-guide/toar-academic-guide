@@ -12,6 +12,7 @@ import {
 import { isBiuPublishedRoutePair } from '@/data/admissions/biuPublishedRoutes';
 import { ISSUE_370_UNREVIEWED_CALCULATOR_PAIRS } from '@/data/admissions/issue370Corrections';
 import { isBatchBManualProgram } from '@/server/admissions/batchBManualPathEvaluation';
+import { isReichmanPublishedRoutePair } from '@/server/admissions/reichmanPublishedRoutesEvaluation';
 import { loadPublicCatalogue } from './publicCataloguePages';
 import { listCataloguePrograms } from '@/server/catalogue/queries';
 import { findAdmissionsEvaluationProgram } from './admissionsEvaluationProgram';
@@ -108,7 +109,7 @@ export function sekhemPairSupport(
   if (formulaBackedPairScope(pairId) === 'in_scope')
     return verification?.state === 'exact' ? 'score' : 'unverified';
   if (isBiuPublishedRoutePair(program.id, institutionId)) return 'floors';
-  if (institutionId === 'reichman' && program.thresholds?.[institutionId] != null) return 'score';
+  if (isReichmanPublishedRoutePair(program.id, institutionId)) return 'score';
   if (institutionId === 'afeka' && program.admissionRequirements.length) return 'floors';
   return undefined;
 }

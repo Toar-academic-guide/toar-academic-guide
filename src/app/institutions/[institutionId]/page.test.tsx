@@ -31,6 +31,13 @@ import * as publicCataloguePages from '@/lib/publicCataloguePages';
 import InstitutionPage from './page';
 
 describe('InstitutionPage', () => {
+  it('links the Shenkar degree once and keeps the B.Sc. punctuation left-to-right', async () => {
+    render(await InstitutionPage({ params: Promise.resolve({ institutionId: 'shenkar' }) }));
+    const link = screen.getByRole('link', { name: /הנדסת תוכנה/ });
+    expect(link.getAttribute('href')).toBe('/programs/shenkar_softwareeng');
+    expect(link.querySelector('bdi[dir="ltr"]')?.textContent).toBe('(B.Sc.)');
+  });
+
   it('renders public institution content and links into app routes', async () => {
     const institution = getStaticCatalogueInstitutions().find((entry) => entry.id === 'haifa')!;
 

@@ -37,6 +37,25 @@ function showRegions(initialRegions: StudyRegionId[]) {
   return onRegionsChange;
 }
 
+it.each(['tau_economics', 'huji_economics'])(
+  'shows saved %s without a legacy verdict or missing-score prompt',
+  (id) => {
+    render(
+      <BucketList
+        programs={getStaticCataloguePrograms()}
+        calculatorInstitutions={UNIVERSITIES}
+        catalogueInstitutions={institutions}
+        savedProgramIds={[id]}
+        academicScores={{ psychometric: { overall: 650 }, bagrut: { weightedAverage: 100 } }}
+        onRemove={vi.fn()}
+        onBack={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('כלכלה', { selector: 'p' })).toBeTruthy();
+    expect(screen.queryAllByText(/ממתין לציונים|≥|עדיין לא הגעתי לרף הקבלה/)).toHaveLength(0);
+  },
+);
+
 it('shows the original waiting-for-scores badge when no scores have been entered', () => {
   const program = getStaticCataloguePrograms().find((entry) => entry.id === 'bgu_ee');
   if (!program) throw new Error('Missing bgu_ee fixture');
