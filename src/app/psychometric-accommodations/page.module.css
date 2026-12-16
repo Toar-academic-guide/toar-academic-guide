@@ -46,9 +46,29 @@
   font-size: 1.1rem;
 }
 
-.main .source {
-  font-size: 14px;
-  color: #56627b;
+.section ul {
+  margin-top: 8px;
+  padding-inline-start: 1.3em;
+  list-style: disc;
+}
+
+.section table {
+  width: 100%;
+  margin-top: 16px;
+  border-collapse: collapse;
+}
+
+.section th,
+.section td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+}
+
+.section th {
+  color: #12234a;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .main a {
@@ -59,15 +79,6 @@
 
 .main a:hover {
   color: #382772;
-}
-
-.main .source a {
-  display: inline-block;
-  min-height: 44px;
-  min-width: 44px;
-  max-width: 100%;
-  padding-block: 9px;
-  vertical-align: middle;
 }
 
 .main a:focus-visible {

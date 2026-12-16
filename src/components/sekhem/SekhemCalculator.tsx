@@ -9,6 +9,7 @@ import BagrutSubjectRows, {
 } from '@/components/BagrutSubjectRows';
 import { defaultUnitsFor } from '@/components/bagrutUnitOptions';
 import EnquiryForm from '@/components/EnquiryForm';
+import PsychometricScoreHelp from '@/components/PsychometricScoreHelp';
 import { buildBagrutSubjectRecord, subjectIdForWizardLabel } from '@/utils/bagrutSubjectRecord';
 import { institutionShortName, type ResultInputTarget } from '@/lib/sekhemResultPresentation';
 import { readSekhemSession, writeSekhemSession } from '@/lib/sekhemCalculatorSession';
@@ -626,6 +627,7 @@ export default function SekhemCalculator({
         </label>
         <input
           id="psychometric-total"
+          aria-describedby="psychometric-score-help"
           name="psychometric"
           className="sekhem-input mt-2"
           type="number"
@@ -639,6 +641,7 @@ export default function SekhemCalculator({
             setPsychometric(event.target.value);
           }}
         />
+        <PsychometricScoreHelp />
         <div className="mt-4 grid grid-cols-3 gap-3">
           {[
             { label: 'מילולי', value: verbal, set: setVerbal, name: 'verbal' },
