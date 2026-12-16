@@ -16,10 +16,14 @@ import TechnionThresholdNotice from '@/components/TechnionThresholdNotice';
 import RequirementTiles from '@/components/RequirementTiles';
 
 import {
-  CLB_BUSINESS_ID,
   getPublicProgramPageData,
   getPublicProgramRequirementSources,
 } from '@/lib/publicCataloguePages';
+import {
+  BusinessAdmissions,
+  BusinessAnswer,
+  businessConditions,
+} from '@/components/seo/BusinessAdmissions';
 import { catalogueAdmissionRequirements } from '@/lib/catalogueDisplayText';
 import { ROUTES } from '@/lib/routes';
 import { buildProgramMetadata } from '@/lib/seo/metadata';
@@ -53,13 +57,6 @@ import { prepRow } from '@/lib/prepGuide';
 import ThresholdAlertCta from '@/components/ThresholdAlertCta';
 
 const nursingRelatedSubjects = new Set(['medicine', 'physiotherapy', 'occupational_therapy']);
-// Link these programmes in the institution list only. The reviewed business
-// cards belong to #527; the legacy CLB requirements must not be promoted here.
-const businessLinksOnly = new Set([
-  '/programs/peres_business',
-  '/programs/netanya_business',
-  `/programs/${CLB_BUSINESS_ID}`,
-]);
 
 export const dynamic = 'force-dynamic';
 
@@ -297,6 +294,8 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
       ISSUE_370_UNREVIEWED_CALCULATOR_PAIRS.has(`${program.id}__${institution.id}`),
     );
   const isCsHub = isGeneral && program.id === 'cs';
+  const isBusinessHub = isGeneral && program.id === 'business';
+  const businessDetail = businessConditions[`/programs/${program.id}`];
   const isPsychologyHub = isGeneral && program.id === 'psychology';
 
   return (
@@ -315,7 +314,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
         dir="rtl"
         // Lets crawl tests tell subject pages from institution programme pages.
         data-page-kind={isGeneral ? 'subject' : 'programme'}
-        className="px-4 py-10 text-right text-slate-900 sm:px-6"
+        className={`px-4 py-10 text-right text-slate-900 sm:px-6 ${isBusinessHub || businessDetail ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center' : ''}`}
       >
         <section
           className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub ? 'max-w-6xl' : 'max-w-4xl'}`}
@@ -331,6 +330,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             <h1 className="mt-2 text-3xl font-black sm:text-4xl">
               <ProgramName name={program.name} />
             </h1>{' '}
+            {isBusinessHub && <BusinessAnswer />}
             {programId === 'tlvyaffo_cs' && (
               <p className="mt-3 text-sm leading-6 text-slate-700">
                 מחפשים מדעי המחשב באוניברסיטת תל אביב? זה עמוד אחר.{' '}
@@ -567,11 +567,22 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                   />
                 )}
                 {institutions.map((institution) => {
-                  if (
-                    program.id === 'business' &&
-                    businessLinksOnly.has(institutionProgramPaths[institution.id])
-                  )
-                    return null;
+                  const businessPath = isBusinessHub
+                    ? institutionProgramPaths[institution.id]
+                    : undefined;
+                  const conditions = businessPath
+                    ? businessConditions[businessPath]
+                    : businessDetail;
+                  if (conditions) {
+                    return (
+                      <BusinessAdmissions
+                        key={institution.id}
+                        conditions={conditions}
+                        institution={institution.name}
+                        href={businessPath}
+                      />
+                    );
+                  }
                   if (
                     program.id === 'law' &&
                     lawBarOutcomes.additionalHubProgramIds.some(
@@ -604,7 +615,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                     ['tau', 'huji', 'technion'].includes(institution.id)
                       ? `${currentSourceUrl}${currentSourceUrl.includes('?') ? '&' : '?'}utm_source=myway&utm_medium=referral`
                       : currentSourceUrl;
-                  const officialLink = officialLinkHref && (
+                  const officialLink = !isBusinessHub && officialLinkHref && (
                     <ProgramTrackedLink
                       event="institution_site_clicked"
                       programId={program.id}

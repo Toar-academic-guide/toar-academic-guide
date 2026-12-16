@@ -66,6 +66,7 @@ export const HUB_SUBJECT_NAMES: Readonly<Record<string, string>> = {
   hit_cs: 'מדעי המחשב',
   ruppin_cs: 'מדעי המחשב',
   technion_datascience: 'מדעי הנתונים',
+  ono_business: 'מנהל עסקים',
   peres_business: 'מנהל עסקים',
   netanya_business: 'מנהל עסקים',
   [CLB_BUSINESS_ID]: 'מנהל עסקים',
