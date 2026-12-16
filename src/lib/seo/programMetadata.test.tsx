@@ -19,6 +19,14 @@ vi.mock('@/server/catalogue/queries', () => ({
 // Metadata identities and JSON-LD hashes are preserved from main (a4d84ae).
 // Provider catalogues include the three sourced art routes added in #485.
 // Unsupported calculator descriptions now state the available admissions information.
+const expectedShareImage = {
+  url: '/opengraph-image.png',
+  type: 'image/png',
+  width: 1200,
+  height: 630,
+  alt: 'MyWay — הדרך ללימודים שלכם מתחילה כאן.',
+};
+
 const unchangedPrograms = [
   {
     id: 'bgu_psychology',
@@ -52,7 +60,7 @@ const unchangedPrograms = [
   },
   {
     id: 'nursing',
-    structuredDataSha256: '81fa3c99257fbad167a596070874252ab854fc5cd866bd4c3c10558bf1e10992',
+    structuredDataSha256: '193595ca1370b74fd4f8284a9fa735e097e7f66222ebe8786f40db34c0a01110',
     name: 'סיעוד',
     title: 'לימודי סיעוד: תנאי קבלה וסיכויי קבלה',
     description:
@@ -150,7 +158,9 @@ describe('program institution attribution', () => {
         type: 'website',
         locale: 'he_IL',
         siteName: 'MyWay',
+        images: [expectedShareImage],
       },
+      twitter: { card: 'summary_large_image', images: [expectedShareImage] },
     });
     const ld = await programLd(page);
     // Freeze the complete JSON-LD, including nested provider catalogues.

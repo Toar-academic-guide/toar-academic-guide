@@ -1,4 +1,5 @@
 import medicineOfficial from '../../../docs/admissions-verification/2026-09-28-huji-medicine-official.json';
+import economics from '../../../docs/admissions-verification/evidence/2026-10-28-bgu-attestation/economics.json';
 import { describe, expect, it, vi } from 'vitest';
 
 import { runAdmissionsLiveProof } from './admissionsLiveProofRunner';
@@ -49,6 +50,33 @@ describe('runAdmissionsLiveProof', () => {
         acceptanceThreshold: 25.708,
       });
   });
+  it.each([466, 486])(
+    'checks both BGU economics aliases against the December calculator response (%i)',
+    async (belowScore) => {
+      const report = await runAdmissionsLiveProof({
+        targetIds: ['bgu-bgu_economics-live', 'bgu-economics-live'],
+        fetcher: async (_, init) => {
+          if (init?.method !== 'POST') return Response.json(economics);
+          const fields = new URLSearchParams(String(init.body));
+          const score = fields.get('on_grade_other_quantity') === '150' ? 879 : belowScore;
+          return new Response(
+            `parent.main.document.getElementById("on_c_val").innerHTML = ${score};`,
+          );
+        },
+      });
+      expect(report.summary.total).toBe(2);
+      expect(report.summary.exactReproduced).toBe(belowScore === 466 ? 2 : 0);
+      for (const { proof } of report.results) {
+        expect(proof.normalizedPayload).toMatchObject({
+          selectedScore: belowScore,
+          acceptanceThreshold: 620,
+          derivedVerdict: 'below',
+        });
+        expect(proof.capability).toBe(belowScore === 466 ? 'decision_capable' : 'score_only');
+      }
+    },
+  );
+
   it('withholds a live response until independent eligible and below captures are supplied', async () => {
     const fetcher = vi
       .fn<typeof fetch>()

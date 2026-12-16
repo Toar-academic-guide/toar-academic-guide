@@ -659,7 +659,7 @@ it.each([
         : {
             capability: 'blocked',
             kind: 'tracked_missing_rule',
-            sourceLabel: 'מיפוי המסלול טרם אומת',
+            sourceLabel: 'בדיקה מול החוג',
             officialUrls: [
               'https://admissions.haifa.ac.il/computer-information-science/program/3218/',
             ],

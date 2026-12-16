@@ -9,6 +9,7 @@ import {
   type OfficialProgramme,
 } from '@/data/degrees/reviewedInstitutionProgrammes';
 import { isInstitutionCategory } from '@/data/degrees/institutionProgrammeIdentity';
+import { isSourcedCollegeProgrammeId } from '@/data/degrees/collegeProgrammes';
 import { catalogueSubjectName } from '@/data/institutionSubjects';
 import { applyCatalogueContentRepair } from '@/data/admissions/catalogueContentRepair';
 import { institutionProgramName } from '@/lib/institutionProgramName';
@@ -21,13 +22,19 @@ import { getStaticCatalogueInstitutions, getStaticCataloguePrograms } from '@/li
 import { catalogueAdmissionRequirements } from '@/lib/catalogueDisplayText';
 import { officialUrl } from '@/lib/studyJourney';
 import { canonicalProgramId } from '@/lib/seo/programAliases';
-import { getRequirementsChecked, type RequirementsChecked } from '@/lib/requirementsChecked';
+import {
+  formatRequirementsCheckedDate,
+  getRequirementsChecked,
+  type RequirementsChecked,
+} from '@/lib/requirementsChecked';
 import { getCodeReviewedTechnionWinterVerification } from '@/data/admissions/technionProgramVerification';
 import { listCatalogueInstitutions, listCataloguePrograms } from '@/server/catalogue/queries';
 import type { CatalogueInstitution, CatalogueProgram } from '@/types/catalogue';
 import { lawBarOutcomes } from '@/data/lawBarOutcomes';
+import { bguEconomics } from '@/data/economicsComparison';
+import { eePublicPrograms, eeRequirements, eeRows } from '@/data/eeComparison';
 
-const PUBLIC_PROGRAMS = getStaticCataloguePrograms();
+const PUBLIC_PROGRAMS = [...getStaticCataloguePrograms(), ...eePublicPrograms];
 const PUBLIC_INSTITUTIONS = getStaticCatalogueInstitutions();
 const STATIC_PROGRAM_BY_ID = new Map(PUBLIC_PROGRAMS.map((program) => [program.id, program]));
 
@@ -131,6 +138,7 @@ export const loadPublicCatalogue = cache(async () => {
       .map((program) => program.id),
   );
   const institutionProgramsByName = new Map<string, Map<string, CatalogueProgram>>();
+  const accounting = new Map<string, CatalogueProgram>();
   for (const program of allPrograms) {
     if (
       program.isListed === false ||
@@ -140,6 +148,15 @@ export const loadPublicCatalogue = cache(async () => {
       generalProgramIds.has(program.id)
     )
       continue;
+    // Combined degrees and specialisations have different official names.
+    if (
+      program.id.endsWith('_accounting') &&
+      !program.id.startsWith('mon_') &&
+      program.category === 'כלכלה ועסקים' &&
+      program.linkedInstitutionIds.includes(program.institutionId)
+    ) {
+      accounting.set(program.institutionId, program);
+    }
     // A qualification in a specific programme title should not hide that
     // provider from an existing subject page with the same subject name.
     const subject = HUB_SUBJECT_NAMES[program.id];
@@ -161,8 +178,12 @@ export const loadPublicCatalogue = cache(async () => {
       institutionProgramsByName.set(name, providers);
     }
   }
+  institutionProgramsByName.set('חשבונאות', accounting);
   const resolvedPrograms = allPrograms.map((program) => {
     if (!generalProgramIds.has(program.id)) return program;
+    if (program.id === 'accounting') {
+      return { ...program, institutionId: undefined, linkedInstitutionIds: [...accounting.keys()] };
+    }
 
     const thresholdIds = Object.entries(program.thresholds ?? {})
       .filter(([, threshold]) => threshold != null)
@@ -310,6 +331,7 @@ export async function getPublicProgramRequirementSources({
       program.isListed !== false &&
       !!specific &&
       (!hasRequirements(requirements) ||
+        program.id === 'accounting' ||
         (program.id === 'psychology' && institution.id === 'huji'));
     const sourceProgram = useSpecific ? specific : requirementsProgram;
     const sourceDetail = useSpecific
@@ -330,11 +352,27 @@ export async function getPublicProgramRequirementSources({
     const winterCutoff = getCodeReviewedTechnionWinterVerification(
       `${sourceProgram.id}__${institution.id}`,
     )?.contract.calculation.cutoff?.acceptance;
+    const ee = eeRows.find(
+      (row) => row.id === sourceProgram.id && row.institutionId === institution.id,
+    );
+    // #529, winter תשפ"ז, https://admissions.technion.ac.il/sechem-for-admission/
     const displayRequirements =
-      winterCutoff == null
-        ? sourceRequirements
-        : [`בחורף תשפ"ז: סכם ${winterCutoff}`, ...sourceRequirements];
+      sourceProgram.id === 'technion_industrial' && institution.id === 'technion'
+        ? [
+            'סכם 89 (סולם הטכניון), תנאי הקבלה הראשוניים לחורף תשפ"ז; תנאי תשפ"ח יפורסמו בינואר 2027',
+            ...sourceRequirements,
+          ]
+        : winterCutoff == null
+          ? eeRequirements(sourceProgram.id, sourceRequirements)
+          : [`בחורף תשפ"ז: סכם ${winterCutoff}`, ...sourceRequirements];
     const prep = prepRow(sourceProgram.id);
+    // Display the reviewed routes until the guarded BGU note update is published.
+    // Leave newer catalogue copy, thresholds and calculator inputs alone.
+    const showBguEconomics =
+      institution.id === 'bgu' &&
+      (program.id === 'bgu_economics' || program.id === 'economics') &&
+      displayRequirements.length === 1 &&
+      displayRequirements[0] === '4 יח"ל מתמטיקה — מומלץ';
     institutionRequirementSources[institution.id] = {
       program: sourceProgram,
       sourceProgramId: sourceProgram.id,
@@ -346,7 +384,10 @@ export async function getPublicProgramRequirementSources({
         ? officialUrl(prep.officialUrl, institution.id, {
             fallbackToWebsite: false,
           })
-        : officialUrl(sourceDetail?.programUrl, institution.id),
+        : (ee?.officialUrl ??
+          officialUrl(sourceDetail?.programUrl, institution.id, {
+            trackReferral: !isSourcedCollegeProgrammeId(sourceProgram.id),
+          })),
       ...([
         'tlvyaffo_cs',
         'mta_cs',
@@ -365,6 +406,14 @@ export async function getPublicProgramRequirementSources({
         institution,
         sourceDetail?.specificAdmissionNotes,
       ),
+      ...(showBguEconomics && {
+        requirements: bguEconomics.notes,
+        officialUrl: officialUrl(bguEconomics.sourceUrl, institution.id),
+        checked: {
+          date: formatRequirementsCheckedDate(bguEconomics.checkedAt)!,
+          sourceUrl: bguEconomics.sourceUrl,
+        },
+      }),
     };
   }
   return institutionRequirementSources;

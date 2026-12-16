@@ -46,6 +46,7 @@ import { csAnswer, csComparisonRows, csFaq, csOfficialUrls } from '@/data/csComp
 import * as publicCataloguePages from '@/lib/publicCataloguePages';
 import * as institutionLinks from '@/lib/institutionLinks';
 import { datascienceReferences } from '@/data/datascienceReferences';
+import { economicsComparison, economicsFaq } from '@/data/economicsComparison';
 import { psychologyComparisonRows, psychologyFaq } from '@/data/psychologyComparison';
 import { haifaPsychologyOfekUrl } from '@/components/seo/HaifaPsychologyOfek';
 import { prepFundingUrl } from '@/components/seo/PrepGuide';
@@ -87,7 +88,8 @@ describe('ProgramPage', () => {
     expect(label?.textContent).toMatch(/עילית ומועדי\u00A02027–2028/);
     expect(link.textContent).toMatch(/ומועדי\u00A02027–2028/);
     expect(link.textContent).not.toMatch(/ומועדי2027/);
-    const calculator = screen.getByRole('link', { name: 'איך מחשבון סיכויי הקבלה עובד' });
+    const calculator = screen.getByRole('link', { name: 'בדקו מסלולים נתמכים' });
+    expect(calculator.getAttribute('href')).toBe('/calculator');
     expect(calculator.parentElement).toBe(link.parentElement);
     expect(link.parentElement?.className).toContain('gap-x-6');
   });
@@ -405,6 +407,62 @@ describe('ProgramPage', () => {
     },
   );
 
+  it('compares the current economics programmes and mirrors the visible FAQ in structured data', async () => {
+    const params = Promise.resolve({ programId: 'economics' });
+    const { container } = render(await ProgramPage({ params }));
+    const main = screen.getByRole('main');
+    const rows = [...main.querySelectorAll('tbody tr')];
+    expect(rows).toHaveLength(8);
+    for (const row of rows) {
+      const path = row.querySelector('th a')!.getAttribute('href')!;
+      const entry = economicsComparison[path];
+      expect(entry.sourceUrl).toMatch(/^https:\/\//);
+      expect(entry.checkedAt).toMatch(/^2026-\d\d-\d\d$/);
+      expect([...row.querySelectorAll('td')].map((cell) => cell.textContent)).toEqual(entry.cells);
+    }
+    expect(main.querySelector('table bdi[dir=ltr]')?.textContent).toBe('640–659');
+    expect(main.textContent).not.toMatch(/מקור|לא פורסם|מובטח|לאתר המוסד|נבדק/);
+    expect(main.querySelectorAll('a[href="/sekhem-calculator"]')).toHaveLength(2);
+    const metadata = await generateMetadata({ params });
+    expect(metadata.description).toContain(`ב-${rows.length} מוסדות`);
+    const graph = JSON.parse(
+      container.querySelector('script[type="application/ld+json"]')!.textContent!,
+    )['@graph'];
+    expect(graph).toContainEqual(
+      expect.objectContaining({
+        '@type': 'WebPage',
+        name: `${metadata.title} | MyWay`,
+        dateModified: '2026-12-10',
+      }),
+    );
+    const faq = graph.filter((node: { '@type': string }) => node['@type'] === 'FAQPage');
+    expect(faq).toHaveLength(1);
+    expect(faq[0].mainEntity).toEqual(
+      economicsFaq.map(({ question, answer }) => ({
+        '@type': 'Question',
+        name: question,
+        acceptedAnswer: { '@type': 'Answer', text: answer },
+      })),
+    );
+    expect([...main.querySelectorAll('dt, dd')].map((node) => node.textContent)).toEqual(
+      economicsFaq.flatMap(({ question, answer }) => [question, answer]),
+    );
+  });
+
+  it('keeps the BGU economics alternative and conditional math exemption on both pages', async () => {
+    for (const programId of ['economics', 'bgu_economics']) {
+      const page = render(await ProgramPage({ params: Promise.resolve({ programId }) }));
+      const text = page.container.querySelector('main')!.textContent;
+      expect(text).toContain('סכם כמותי 640 ופסיכומטרי 570');
+      expect(text).toContain('ממוצע בגרות 107 ומתמטיקה 5 יחידות בציון 75 או 4 יחידות בציון 85');
+      expect(text).toContain(
+        '130 בפרק הכמותי מחליף את דרישת המתמטיקה בתנאי שיש ציון עובר ב-4 או 5 יחידות',
+      );
+      expect(text).not.toContain('מתמטיקה — מומלץ');
+      page.unmount();
+    }
+  });
+
   it('renders the sourced nine-row psychology comparison and matching visible FAQ schema', async () => {
     const { container } = render(
       await ProgramPage({ params: Promise.resolve({ programId: 'psychology' }) }),
@@ -680,16 +738,67 @@ describe('ProgramPage', () => {
     });
   });
 
-  it('does not promise the old TAU calculator route from the electrical engineering hub', async () => {
-    render(await ProgramPage({ params: Promise.resolve({ programId: 'ee' }) }));
+  it('matches the EE table to its ordered schema without ranking, FAQ or the old TAU calculator route', async () => {
+    const params = Promise.resolve({ programId: 'ee' });
+    const { container } = render(await ProgramPage({ params }));
     expect(screen.queryByRole('link', { name: 'בדקו אם אתם מתקבלים' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'חשבו סכם לתוכנית הזו' })).toBeNull();
-    expect(
-      screen
-        .getAllByRole('listitem')
-        .map((item) => item.textContent)
-        .join(' '),
-    ).toContain('5 יחידות בציון 90 לפחות או 4 יחידות בציון 95');
+    const table = screen.getByRole('table', { name: /איפה לומדים הנדסת חשמל/ });
+    const rows = Array.from(table.querySelectorAll('tbody tr'));
+    const ids = [
+      'technion',
+      'tau',
+      'bgu',
+      'biu',
+      'ariel',
+      'afeka',
+      'huji',
+      'hit',
+      'braude',
+      'sce',
+      'jct',
+    ];
+    expect(rows.map((row) => row.querySelector('a')?.getAttribute('href'))).toEqual(
+      ids.map((id) => `/programs/${id}_ee`),
+    );
+    expect(rows[1].textContent).toContain('5 יח״ל בציון 90 לפחות, או 4 יח״ל בציון 95');
+    expect(rows[3].textContent).toContain('5 יח"ל מתמטיקה ופיזיקה — חובה');
+    expect(rows[6].textContent).toContain('114 (ראויים לקידום 110.5)');
+    expect(rows[6].textContent).toContain('23.750');
+    expect(rows[9].textContent).toContain('מעל 75');
+    expect(container.querySelector('main')?.textContent).not.toMatch(
+      /שאלות נפוצות|מקור:|נבדק ב|הכי קל/,
+    );
+    const graph = JSON.parse(
+      container.querySelector('script[type="application/ld+json"]')!.textContent!,
+    )['@graph'];
+    expect(graph.map((item: { '@type': string }) => item['@type'])).toEqual([
+      'EducationalOccupationalProgram',
+      'BreadcrumbList',
+      'ItemList',
+    ]);
+    expect(graph[2].itemListElement).toEqual(
+      ids.map((id, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: rows[i].querySelector('a')!.textContent,
+        url: `https://findmyway.co.il/programs/${id}_ee`,
+      })),
+    );
+    expect((await generateMetadata({ params })).description).toContain('ב-11 מוסדות');
+  });
+
+  it.each([
+    ['huji_ee', '23.750'],
+    ['hit_ee', '102'],
+    ['braude_ee', 'ממוצע בגרות 95'],
+    ['sce_ee', 'מעל 80'],
+    ['jct_ee', '80 לקבלה תקינה'],
+  ])('publishes %s with its own requirements and all EE siblings', async (programId, threshold) => {
+    const { container } = render(await ProgramPage({ params: Promise.resolve({ programId }) }));
+    expect(container.querySelector('main')?.textContent).toContain(threshold);
+    expect(container.querySelectorAll('[aria-labelledby="related-title"] li a')).toHaveLength(10);
+    expect(container.querySelector('main a[href^="/enquiry"]')).toBeNull();
   });
 
   it('renders the reciprocal comparison only on the CS hub', async () => {
@@ -707,6 +816,9 @@ describe('ProgramPage', () => {
         .getByRole('link', { name: 'להשוואה עם מדעי הנתונים' })
         .getAttribute('href'),
     ).toBe('/programs/datascience');
+    expect(within(comparison).getByRole('link', { name: 'הנדסת חשמל' }).getAttribute('href')).toBe(
+      '/programs/ee',
+    );
     expect(await generateMetadata({ params: Promise.resolve({ programId: 'cs' }) })).toMatchObject({
       title: 'לימודי מדעי המחשב: תנאי קבלה וסיכויי קבלה',
       description: expect.stringContaining('ספי הקבלה למדעי המחשב'),
@@ -1267,4 +1379,77 @@ it('tracks program page CTAs and official outbound links with only canonical IDs
     });
   }
   expect(hoisted.capture.mock.calls).toHaveLength(3);
+});
+
+describe('Industrial engineering', () => {
+  it('matches the visible comparison, linked cards and ItemList in catalogue-independent order', async () => {
+    vi.mocked(listCataloguePrograms).mockResolvedValue({
+      data: getStaticCataloguePrograms().reverse(),
+      meta: {},
+    });
+    vi.mocked(listCatalogueInstitutions).mockResolvedValue({
+      data: getStaticCatalogueInstitutions(),
+      meta: {},
+    });
+    const params = Promise.resolve({ programId: 'industrial' });
+    const { container } = render(await ProgramPage({ params }));
+    const main = screen.getByRole('main');
+    const answer = main.querySelector('h1 + p')?.textContent ?? '';
+    expect(answer.split(/\s+/)).toHaveLength(60);
+    expect(answer).toContain('ב־8 מוסדות, כולל רופין, HIT, שנקר ו־SCE.');
+    const rows = [...main.querySelectorAll('tbody tr')];
+    const ids = [
+      'technion_industrial',
+      'tau_industrial',
+      'bgu_industrial',
+      'ariel_industrial_eng',
+      'ruppin_industrial_eng',
+      'hit_industrial_eng',
+      'shenkar_industrial_eng',
+      'sce_industrial_eng',
+    ];
+    expect(rows.map((row) => row.querySelector('a')?.getAttribute('href'))).toEqual(
+      ids.map((id) => '/programs/' + id),
+    );
+    expect(rows.map((row) => row.lastElementChild?.textContent)).toEqual([
+      'חורף תשפ"ז',
+      'סמסטר א׳ תשפ"ז',
+      '',
+      '',
+      'תשפ״ז',
+      '',
+      '',
+      '',
+    ]);
+    expect(rows[0].textContent).toMatch(/סכם 89.+מתמטיקה: 5 יחידות/);
+    expect(rows[1].textContent).toMatch(/667.+פיזיקה והפסיכומטרי/);
+    expect(rows[7].textContent).toMatch(/מעל 560.+מעל 70.+מעל 80/);
+    expect((await generateMetadata({ params })).description).toContain('ב-8 מוסדות לימוד');
+    const graph = [...container.querySelectorAll('script[type="application/ld+json"]')].flatMap(
+      (s) => JSON.parse(s.textContent!)['@graph'],
+    );
+    expect(graph.map((node) => node['@type'])).not.toContain('FAQPage');
+    expect(graph.find((node) => node['@type'] === 'ItemList').itemListElement).toEqual(
+      rows.map((row, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: row.querySelector('a')!.textContent,
+        url: 'https://findmyway.co.il/programs/' + ids[i],
+      })),
+    );
+    for (const [i, programId] of ids.entries()) {
+      const cardParams = Promise.resolve({ programId });
+      const card = render(await ProgramPage({ params: cardParams }));
+      const cardMain = card.container.querySelector('main')!;
+      expect(cardMain.querySelector('a[href^="http"]')).toBeNull();
+      for (const line of rows[i].querySelectorAll('td:first-of-type p'))
+        expect(cardMain.textContent).toContain(line.textContent);
+      expect(cardMain.querySelector('a[href="/programs/industrial"]')).toBeTruthy();
+      if (i >= 4)
+        expect((await generateMetadata({ params: cardParams })).description).not.toContain(
+          'התנאים המחייבים',
+        );
+      card.unmount();
+    }
+  });
 });

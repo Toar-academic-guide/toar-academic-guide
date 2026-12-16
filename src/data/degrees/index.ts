@@ -6,7 +6,7 @@ export { vocationalPrograms } from './vocationalPrograms';
 
 import { ACADEMIC_PROGRAMS } from './academic';
 import { academicPrograms } from './academicPrograms';
-import { collegeProgrammes } from './collegeProgrammes';
+import { collegeProgrammes, applyCollegeProgrammeDispositions } from './collegeProgrammes';
 import { vocationalPrograms } from './vocationalPrograms';
 import {
   DANON_BEGINNER_REQUIREMENT,
@@ -1165,7 +1165,9 @@ export const programsWithLegacyAdmissionFacts = [
 // Verified display copy is deliberately separate from inferred legacy calculation facts.
 export const allPrograms = [
   ...programsWithLegacyAdmissionFacts.map((program) => {
-    const repaired = applyFineArtsCopy(applyJamdCurriculum(applyCatalogueContentRepair(program)));
+    const repaired = applyFineArtsCopy(
+      applyCollegeProgrammeDispositions(applyJamdCurriculum(applyCatalogueContentRepair(program))),
+    );
     return repaired.institutionId === 'spieldocs' ? repairSamSpiegelUrls(repaired) : repaired;
   }),
   ...collegeProgrammes,

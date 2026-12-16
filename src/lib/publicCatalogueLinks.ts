@@ -36,6 +36,8 @@ const complementaryMedicineIds = new Set([
 const SUBJECT_HUB_NAMES: Readonly<Record<string, string>> = {
   ...HUB_SUBJECT_NAMES,
   colmgmt_infosystems: 'מערכות מידע',
+  technion_civil: 'הנדסה אזרחית',
+  ariel_civil_eng: 'הנדסה אזרחית',
   tlvyaffo_business: 'כלכלה',
   seminar_dance: 'מחול',
 };
@@ -91,11 +93,18 @@ export function buildSubjectHubs(catalogue: PublicCatalogue) {
         ([alias, canonical]) => canonical === program.id && !PROGRAM_RETIREMENT_REDIRECTS[alias],
       )?.[0] ?? program.id;
     const prefix = `${program.institutionId}_`;
-    const subjectId = complementaryMedicineIds.has(program.id)
+    const derivedId = complementaryMedicineIds.has(program.id)
       ? 'complementary_medicine'
       : descriptiveId.startsWith(prefix)
         ? descriptiveId.slice(prefix.length)
         : descriptiveId.slice(descriptiveId.indexOf('_') + 1);
+    // Canonical hub IDs cannot depend on which provider appears first.
+    const subjectId =
+      name === 'הנדסת תעשייה וניהול'
+        ? 'industrial'
+        : derivedId === 'civil_eng'
+          ? 'civil'
+          : derivedId;
     if (unpublishedNames.has(name)) continue;
     let hub =
       hubByName.get(name) ??
@@ -188,7 +197,7 @@ export async function getPublicRelatedPrograms(programId: string) {
             seen.add(candidate.institutionId);
             return true;
           })
-          .slice(0, 8)
+          .slice(0, hub.id === 'ee' ? undefined : 8)
       : [];
   return { hub, programs, institutions: catalogue.institutions };
 }

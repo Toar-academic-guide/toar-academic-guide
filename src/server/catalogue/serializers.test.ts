@@ -30,6 +30,70 @@ import type {
 } from '@/db/types';
 
 describe('catalogue serializers', () => {
+  it.each([
+    'beit_berl_ai_education',
+    'beit_berl_art_teaching',
+    'david_yellin_non_formal_education',
+    'david_yellin_secondary_education',
+    'oranim_education',
+  ])('replaces stale borrowed conditions for %s in database mode', (id) => {
+    const seed = buildCatalogueSeed();
+    const result = serializeProgramRow({
+      program: seed.programs.find((p) => p.id === id)! as ProgramRow,
+      relations: seed.programInstitutions.filter(
+        (p) => p.programId === id,
+      ) as ProgramInstitutionRow[],
+      requirements: seed.admissionRequirements
+        .filter((p) => p.programId === id)
+        .map((p) => ({
+          ...p,
+          admissionRequirements: ['ממוצע 95'],
+          specificAdmissionNotes: ['פסיכומטרי 540'],
+          programDescription: 'stale borrowed rules',
+        })) as AdmissionRequirementRow[],
+      thresholds: [
+        {
+          programId: id,
+          universityId: 'david_yellin',
+          thresholdKind: 'sekhem',
+          thresholdValue: 540,
+        },
+      ] as AdmissionThresholdRow[],
+      sourceUrls: [],
+      institutionsById: new Map(seed.institutions.map((p) => [p.id, p as InstitutionRow])),
+    });
+    expect(result.thresholds).toBeUndefined();
+    expect(result.admissionRequirements).toEqual([]);
+    const detail = result.institutionDetails![0];
+    const expected = allPrograms.find((p) => p.id === id)!.institutionDetails![0];
+    expect(detail.specificAdmissionNotes).toEqual(expected.specificAdmissionNotes);
+    expect(detail.programDescription).toBeUndefined();
+    expect(detail.admissionsSourceCandidates).toEqual(expected.admissionsSourceCandidates);
+    expect(detail.admissionFacts).toBeUndefined();
+    expect(detail.officialCalculatorUrl).toBe('');
+  });
+
+  it('keeps the legacy art row and saved ID while removing it from active discovery', () => {
+    const seed = buildCatalogueSeed();
+    const id = 'mon_12220696298_graphic_design';
+    const result = serializeProgramRow({
+      program: {
+        ...seed.programs[0],
+        id,
+        institutionId: 'mon_12220696298',
+        isListed: true,
+      } as ProgramRow,
+      relations: [{ programId: id, institutionId: 'mon_12220696298' }] as ProgramInstitutionRow[],
+      requirements: [],
+      thresholds: [],
+      sourceUrls: [],
+      institutionsById: new Map(),
+    });
+    expect(result.id).toBe(id);
+    expect(result.isListed).toBe(false);
+    expect(result.linkedInstitutionIds).toEqual(['mon_12220696298']);
+  });
+
   it('keeps stored Broshim rows addressable but removes them from active discovery', () => {
     const seed = buildCatalogueSeed();
     for (const id of ['broshim_homeopathy', 'broshim_psychotherapy', 'broshim_naturopathy']) {
@@ -1027,12 +1091,18 @@ it('D already serves the canonical name for the shortened legacy Braude institut
 it('keeps all sourced college routes unknown after database row serialization', async () => {
   const seed = buildCatalogueSeed();
   const institutionsById = new Map(seed.institutions.map((row) => [row.id, row as InstitutionRow]));
-  const institutions = ['achva', 'beit_berl', 'david_yellin', 'shenkar'].map((id) =>
-    serializeInstitutionRow(institutionsById.get(id)!),
-  );
+  const institutions = [
+    'achva',
+    'beit_berl',
+    'david_yellin',
+    'ruppin',
+    'hit',
+    'shenkar',
+    'sce',
+  ].map((id) => serializeInstitutionRow(institutionsById.get(id)!));
   const fetcher = vi.fn<typeof fetch>().mockRejectedValue(new Error('Unexpected fetch'));
 
-  expect(collegeProgrammes).toHaveLength(26);
+  expect(collegeProgrammes).toHaveLength(30);
   for (const source of collegeProgrammes) {
     const id = source.id;
     const program = serializeProgramRow({

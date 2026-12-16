@@ -207,6 +207,12 @@ describe('public catalogue page data', () => {
       meta: {},
     });
   });
+  it('keeps HUJI on the economics hub without a legacy cutoff', async () => {
+    const page = await getPublicProgramPageData('economics');
+    expect(page?.program.thresholds?.huji).toBeNull();
+    expect(page?.institutions.map(({ id }) => id)).toContain('huji');
+  });
+
   it('resolves a known program without account-owned state', async () => {
     const knownProgram = getStaticCataloguePrograms()[0];
 
@@ -651,6 +657,11 @@ describe('public catalogue page data', () => {
         if (hidden.length) extraHides[institution.id] = hidden.map((p) => p.id);
       }
       expect(extraHides).toEqual({
+        huji: ['ee'],
+        hit: ['ee'],
+        braude: ['ee'],
+        sce: ['ee'],
+        lev: ['ee'],
         haifa: ['communication'],
         ariel: ['communication'],
         biu: ['medicine'],
