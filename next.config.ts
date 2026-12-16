@@ -1,12 +1,25 @@
 import type { NextConfig } from 'next';
 import { PROGRAM_RETIREMENT_REDIRECTS } from './src/lib/seo/programAliases';
 
+const PROGRAM_HUB_REDIRECTS = {
+  'industrial-engineering': '/programs/industrial',
+  'data-science': '/programs/datascience',
+  'computer-science': '/programs/cs',
+  'political-science': '/programs/political_science',
+  'life-sciences': '/programs/life_sciences',
+  'social-humanities': '/programs/social_humanities',
+  'business-administration': '/programs/business',
+  'special-education': '/programs/special_education',
+  'early-childhood': '/programs/early_childhood',
+};
+
 const nextConfig: NextConfig = {
   devIndicators: {
     position: 'bottom-left',
   },
   async redirects() {
-    return Object.entries(PROGRAM_RETIREMENT_REDIRECTS).map(([id, destination]) => ({
+    const redirects = { ...PROGRAM_RETIREMENT_REDIRECTS, ...PROGRAM_HUB_REDIRECTS };
+    return Object.entries(redirects).map(([id, destination]) => ({
       source: `/programs/${id}`,
       destination,
       permanent: true,
