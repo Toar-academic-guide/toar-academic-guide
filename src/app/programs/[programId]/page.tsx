@@ -1,3 +1,4 @@
+import HaifaNursingPathways from '@/components/seo/HaifaNursingPathways';
 import ProgramTrackedLink from '@/components/ProgramTrackedLink';
 import ProgramName from '@/components/ProgramName';
 import { RelatedPrograms } from '@/components/seo/CatalogueLinks';
@@ -42,6 +43,7 @@ import {
   nursingFaqLd,
   NursingHubLink,
   NursingInstitutionsTable,
+  NursingRegionsTable,
   NursingRelatedLink,
 } from '@/components/seo/NursingGuide';
 import { nursingInstitutionCount, nursingInstitutions } from '@/data/nursingInstitutions';
@@ -357,6 +359,14 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                   {isCsHub ? 'בדקו מסלולים נתמכים' : 'בדקו אם אתם מתקבלים'}{' '}
                 </ProgramTrackedLink>
               )}
+              {isNursingHub && (
+                <a
+                  href="#by-region"
+                  className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-[#6554b8] underline underline-offset-2"
+                >
+                  לימודי סיעוד לפי אזור
+                </a>
+              )}
               {isGeneral && program.id !== 'medicine' && (
                 <Link
                   href="/calculator"
@@ -488,9 +498,12 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           )}
           {isPsychologyHub && <PsychologyComparison />}
           {isNursingHub && (
-            <NursingInstitutionsTable
-              programmePaths={new Set(institutions.map(({ id }) => institutionProgramPaths[id]))}
-            />
+            <>
+              <NursingInstitutionsTable
+                programmePaths={new Set(institutions.map(({ id }) => institutionProgramPaths[id]))}
+              />
+              <NursingRegionsTable />
+            </>
           )}
           {!isPsychologyHub && (
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
@@ -635,6 +648,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                             showCalculatorLink
                             institutionId={institution.id}
                             requirements={displayRequirements}
+                            haifaNursingPathways={isNursingHub && institution.id === 'haifa'}
                           />
                           {(source.fullDetailsPath ||
                             officialLink ||
@@ -734,6 +748,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                 : related.programs
             }
           />
+          {isNursingHub && program.isListed !== false && <HaifaNursingPathways />}
           {isNursingHub && <NursingFaq />}
           {isNursingRelatedSubject && <NursingRelatedLink />}
         </section>

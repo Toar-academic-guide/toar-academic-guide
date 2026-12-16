@@ -1,0 +1,145 @@
+export const nursingRegionSource = {
+  checkedDate: '2026-12-16',
+  urls: [
+    'https://www1.health.gov.il/nursing/study/programs-institutions/bachelors-degree-institutions/',
+    'https://www.laniado.org.il/',
+    'https://www.ruppin.ac.il/faculties/ba/nursing/contacts/',
+    'https://naznursing.org/ba-%D7%91%D7%A1%D7%99%D7%A2%D7%95%D7%93/',
+    'https://iac.ac.il/תואר-ראשון-בסיעוד-bsn/',
+  ],
+};
+
+export const nursingRegionLabels = {
+  north: 'צפון',
+  sharon: 'שרון',
+  center: 'מרכז ושומרון',
+  jerusalem: 'ירושלים',
+  south: 'דרום',
+};
+
+export const nursingRegionIntro =
+  'רוצים ללמוד סיעוד קרוב לבית? 15 המסגרות לתואר ראשון בסיעוד ברשימת משרד הבריאות פרוסות מצפת ונצרת בצפון ועד באר שבע ואשקלון בדרום. בטבלה תמצאו לכל מוסד את עיר הקמפוס, את בתי החולים להכשרה שמשרד הבריאות מפרט, וקישור ישיר לתנאי הקבלה.';
+
+export const nursingCampuses = [
+  {
+    region: 'north',
+    institution: 'אוניברסיטת חיפה',
+    campus: 'חיפה',
+    hospitals: 'בני ציון, חיפה',
+    href: '/programs/haifa_nursing',
+    anchor: 'תנאי הקבלה לסיעוד בחיפה',
+  },
+  {
+    region: 'north',
+    institution: 'המכללה האקדמית צפת',
+    campus: 'צפת',
+    hospitals: null,
+    href: '/institutions/zefat',
+    anchor: 'המכללה האקדמית צפת',
+  },
+  {
+    region: 'north',
+    institution: 'המכללה האקדמית עמק יזרעאל',
+    campus: 'עמק יזרעאל',
+    hospitals: null,
+    href: '/institutions/emek_yezreel',
+    anchor: 'המכללה האקדמית עמק יזרעאל',
+  },
+  {
+    region: 'north',
+    institution: 'בית הספר האקדמי לסיעוד נצרת (עם הקריה האקדמית אונו)',
+    campus: 'נצרת',
+    hospitals: null,
+    href: null,
+    anchor: null,
+  },
+  {
+    region: 'sharon',
+    institution: 'המרכז האקדמי רופין',
+    campus: 'עמק חפר',
+    hospitals: 'לניאדו, נתניה',
+    href: '/institutions/ruppin',
+    anchor: 'המרכז האקדמי רופין',
+  },
+  {
+    region: 'sharon',
+    institution: 'המרכז האקדמי שערי מדע ומשפט',
+    campus: 'הוד השרון',
+    hospitals: null,
+    href: '/institutions/shaare_mishpat',
+    anchor: 'שערי מדע ומשפט',
+  },
+  {
+    region: 'center',
+    institution: 'אוניברסיטת תל אביב',
+    campus: 'תל אביב',
+    hospitals:
+      'שיבא (רמת גן), איכילוב (תל אביב), וולפסון (חולון), בלינסון (פתח תקווה), מאיר (כפר סבא), הלל יפה (חדרה)',
+    href: '/institutions/tau',
+    anchor: 'אוניברסיטת תל אביב',
+  },
+  {
+    region: 'center',
+    institution: 'המכללה האקדמית תל-אביב-יפו',
+    campus: 'תל אביב-יפו; "מבחר" בני ברק לגברים',
+    hospitals: null,
+    href: '/programs/tlvyaffo_nursing',
+    anchor: 'תנאי הקבלה לסיעוד בתל-אביב-יפו',
+  },
+  {
+    region: 'center',
+    institution: 'הקריה האקדמית אונו',
+    campus: 'קריית אונו',
+    hospitals: null,
+    href: '/programs/ono_nursing',
+    anchor: 'תנאי הקבלה לסיעוד באונו',
+  },
+  {
+    region: 'center',
+    institution: 'המכללה האקדמית רמת גן',
+    campus: 'רמת גן',
+    hospitals: null,
+    href: '/institutions/israel_academic',
+    anchor: 'המכללה האקדמית רמת גן',
+  },
+  {
+    region: 'center',
+    institution: 'אוניברסיטת אריאל',
+    campus: 'אריאל',
+    hospitals: null,
+    href: '/programs/ariel_nursing',
+    anchor: 'תנאי הקבלה לסיעוד באריאל',
+  },
+  {
+    region: 'jerusalem',
+    institution: 'האוניברסיטה העברית בירושלים',
+    campus: 'ירושלים (עין כרם)',
+    hospitals: 'הדסה (ירושלים), אסף הרופא (צריפין), קפלן (רחובות)',
+    href: '/institutions/huji',
+    anchor: 'האוניברסיטה העברית',
+  },
+  {
+    region: 'jerusalem',
+    institution: 'המרכז האקדמי לב',
+    campus: 'ירושלים (מכון טל לנשים, מכון לב לגברים)',
+    hospitals: 'שערי צדק, ירושלים',
+    href: '/institutions/lev',
+    anchor: 'המרכז האקדמי לב',
+  },
+  {
+    region: 'south',
+    institution: 'אוניברסיטת בן-גוריון בנגב',
+    campus: 'באר שבע',
+    hospitals: 'סורוקה (באר שבע), ברזילי (אשקלון)',
+    href: '/programs/bgu_nursing',
+    anchor: 'תנאי הקבלה לסיעוד בבן-גוריון',
+  },
+  {
+    region: 'south',
+    institution: 'המכללה האקדמית אשקלון',
+    campus: 'אשקלון',
+    hospitals: null,
+    href: '/institutions/ashkelon',
+    anchor: 'המכללה האקדמית אשקלון',
+  },
+] as const;
