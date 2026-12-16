@@ -50,6 +50,11 @@ import { nursingInstitutionCount, nursingInstitutions } from '@/data/nursingInst
 import PrepGuide, { prepFaqLd } from '@/components/seo/PrepGuide';
 import { prepRow } from '@/lib/prepGuide';
 import ThresholdAlertCta from '@/components/ThresholdAlertCta';
+import { politicalScienceAnswer, politicalScienceCards } from '@/data/politicalScience';
+import {
+  PoliticalScienceComparison,
+  politicalScienceList,
+} from '@/components/seo/PoliticalScienceComparison';
 
 const nursingRelatedSubjects = new Set(['medicine', 'physiotherapy', 'occupational_therapy']);
 
@@ -95,6 +100,16 @@ export async function generateMetadata({ params }: ProgramPageProps) {
     };
   }
   const metadata = await buildProgramMetadata(programId);
+  if (programId === 'political_science') {
+    const title = 'לימודי מדע המדינה וממשל: תנאי קבלה וסיכויי קבלה';
+    const description = `מדע המדינה וממשל ב-${politicalScienceCards().length} מוסדות לימוד: תנאי קבלה, ממוצע בגרות בלי פסיכומטרי ובדיקת סיכויי קבלה בחינם ב-MyWay.`;
+    return {
+      ...metadata,
+      title,
+      description,
+      openGraph: { ...metadata.openGraph, title: `${title} | MyWay`, description },
+    };
+  }
   if (programId === 'nursing') {
     const title = 'לימודי סיעוד: איפה לומדים ותנאי קבלה';
     const description = `איפה לומדים סיעוד? כל ${nursingInstitutionCount} המסגרות לתואר ראשון ברשימת משרד הבריאות, מסלולי הסבה ועתודה, ותנאי קבלה לפי מוסד עם קישור לאתר הרשמי.`;
@@ -290,13 +305,14 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
     );
   const isCsHub = isGeneral && program.id === 'cs';
   const isPsychologyHub = isGeneral && program.id === 'psychology';
+  const isPoliticalScience = program.id === 'political_science';
 
   return (
     <WayPageShell>
       <JsonLd
         data={[
           await programLd(data),
-          programBreadcrumbLd(data),
+          isPoliticalScience ? politicalScienceList(data) : programBreadcrumbLd(data),
           ...(isCsHub ? [csFaqLd()] : []),
           ...(isPsychologyHub ? [psychologyFaqLd()] : []),
           ...(isNursingHub ? [nursingFaqLd()] : []),
@@ -310,7 +326,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
         className="px-4 py-10 text-right text-slate-900 sm:px-6"
       >
         <section
-          className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub ? 'max-w-6xl' : 'max-w-4xl'}`}
+          className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub || isPoliticalScience ? 'max-w-6xl' : 'max-w-4xl'} ${isPoliticalScience ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center' : ''}`}
         >
           <Link
             href={ROUTES.home}
@@ -347,6 +363,9 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             )}{' '}
             {isCsHub && <p className="mt-4 max-w-3xl leading-7 text-slate-700">{csAnswer}</p>}
             {isNursingHub && <NursingAnswer />}
+            {isPoliticalScience && (
+              <p className="mt-4 max-w-3xl leading-7 text-slate-700">{politicalScienceAnswer}</p>
+            )}
             <div className="mt-6 flex flex-wrap gap-3">
               {hasCalculator && !hasUnreviewedHubRoute && (
                 <ProgramTrackedLink
@@ -497,6 +516,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             </section>
           )}
           {isPsychologyHub && <PsychologyComparison />}
+          {isPoliticalScience && <PoliticalScienceComparison {...data} />}
           {isNursingHub && (
             <>
               <NursingInstitutionsTable
@@ -591,7 +611,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                     ['tau', 'huji', 'technion'].includes(institution.id)
                       ? `${currentSourceUrl}${currentSourceUrl.includes('?') ? '&' : '?'}utm_source=myway&utm_medium=referral`
                       : currentSourceUrl;
-                  const officialLink = officialLinkHref && (
+                  const officialLink = !isPoliticalScience && officialLinkHref && (
                     <ProgramTrackedLink
                       event="institution_site_clicked"
                       programId={program.id}

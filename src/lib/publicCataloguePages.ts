@@ -25,6 +25,7 @@ import { getCodeReviewedTechnionWinterVerification } from '@/data/admissions/tec
 import { listCatalogueInstitutions, listCataloguePrograms } from '@/server/catalogue/queries';
 import type { CatalogueInstitution, CatalogueProgram } from '@/types/catalogue';
 import { lawBarOutcomes } from '@/data/lawBarOutcomes';
+import { politicalSciencePage } from '@/data/politicalScience';
 
 const PUBLIC_PROGRAMS = getStaticCataloguePrograms();
 const PUBLIC_INSTITUTIONS = getStaticCatalogueInstitutions();
@@ -192,6 +193,8 @@ export async function getPublicProgramPageData(
   if (!program) {
     return null;
   }
+  if (programId === 'political_science')
+    return politicalSciencePage(program, catalogue.institutions);
 
   const institutions = catalogue.institutions.filter((institution) =>
     program.linkedInstitutionIds.includes(institution.id),
