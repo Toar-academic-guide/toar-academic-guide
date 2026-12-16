@@ -94,6 +94,10 @@ export default async function WithoutPsychometricPage() {
                         {route.status && <p className={styles.status}>{route.status}</p>}
                         <div className={styles.links}>
                           {programHref && <Link href={programHref}>עמוד התוכנית</Link>}
+                          {(route.programId === 'huji_economics' ||
+                            route.programId === 'bgu_business') && (
+                            <Link href="/programs/economics">השוואת מוסדות לכלכלה</Link>
+                          )}
                           {calculator && (
                             <Link
                               href={`/sekhem-calculator?program=${encodeURIComponent(program.id)}`}
