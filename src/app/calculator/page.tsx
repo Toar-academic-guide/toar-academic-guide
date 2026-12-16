@@ -3,7 +3,8 @@ import Link from 'next/link';
 import WayPageShell from '@/components/WayPageShell';
 import JsonLd from '@/components/seo/JsonLd';
 import { breadcrumbLd } from '@/lib/seo/jsonLd';
-import { absoluteUrl, SITE_NAME } from '@/lib/site';
+import { shareCards, socialMetadata } from '@/lib/seo/shareCards';
+import { absoluteUrl } from '@/lib/site';
 
 const title = 'לאן אני מתקבל/ת? מחשבון סיכויי קבלה לתואר | MyWay';
 const description =
@@ -86,15 +87,12 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: { canonical },
-  openGraph: {
+  ...socialMetadata(
+    { ...shareCards.admission, imagePath: '/calculator/opengraph-image' },
     title,
     description,
-    url: canonical,
-    type: 'website',
-    locale: 'he_IL',
-    siteName: SITE_NAME,
-  },
-  twitter: { card: 'summary', title, description },
+    canonical,
+  ),
 };
 
 export default function CalculatorLandingPage() {
