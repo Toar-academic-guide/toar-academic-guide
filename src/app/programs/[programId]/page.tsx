@@ -252,7 +252,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                 key={program.id}
                 className={
                   programId === 'softwareeng'
-                    ? 'self-start rounded-2xl border border-slate-200 bg-white p-5 [&>a]:font-semibold [&>a]:underline'
+                    ? 'self-start rounded-2xl border border-slate-200 bg-white p-5 [&>a]:font-semibold [&>a]:underline [&_summary]:min-h-11'
                     : undefined
                 }
               >
