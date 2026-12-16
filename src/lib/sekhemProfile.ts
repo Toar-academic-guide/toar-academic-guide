@@ -20,6 +20,9 @@ export function calculatorProfile(scores?: AcademicScores): CalculatorProfile {
       })) ?? [],
     sector: record ? sectorLabelForRecord(record.sector) : 'יהודי',
     certificate: record?.schemaVersion === 2 ? record.certificateType : 'other',
+    ...(scores?.admissions?.psychometricFormat && {
+      psychometricFormat: scores.admissions.psychometricFormat,
+    }),
     psychometric: String(psy?.overall ?? ''),
     verbal: String(psy?.verbal ?? ''),
     quantitative: String(psy?.quantitative ?? ''),
@@ -48,7 +51,11 @@ function bagrutChanged(form: CalculatorProfile, saved: CalculatorProfile) {
 const psychometricFields = ['psychometric', 'verbal', 'quantitative', 'english'] as const;
 
 export function profileInputsChanged(form: CalculatorProfile, saved: CalculatorProfile) {
-  return psychometricFields.some((key) => form[key] !== saved[key]) || bagrutChanged(form, saved);
+  return (
+    form.psychometricFormat !== saved.psychometricFormat ||
+    psychometricFields.some((key) => form[key] !== saved[key]) ||
+    bagrutChanged(form, saved)
+  );
 }
 
 export function editedAcademicScores(
@@ -57,6 +64,10 @@ export function editedAcademicScores(
 ): AcademicScores {
   const saved = calculatorProfile(scores);
   const next = { ...scores };
+  if (form.psychometricFormat && (!form.english || !form.quantitative || !form.verbal))
+    throw new Error('הזינו את שלושת הציונים לפני השמירה.');
+  if (form.psychometricFormat !== saved.psychometricFormat)
+    next.admissions = { ...next.admissions, psychometricFormat: form.psychometricFormat };
   for (const field of psychometricFields) {
     if (form[field] === saved[field]) continue;
     const overall = field === 'psychometric';
@@ -88,7 +99,7 @@ export function editedAcademicScores(
     }
     next.bagrut = { ...scores.bagrut, subjectRecord: record };
     next.admissions = {
-      ...scores.admissions,
+      ...next.admissions,
       activeBagrutPath: record
         ? 'exact'
         : scores.bagrut?.weightedAverage !== undefined

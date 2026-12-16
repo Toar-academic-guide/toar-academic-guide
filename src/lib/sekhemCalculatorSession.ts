@@ -24,6 +24,7 @@ export interface SekhemCalculatorSnapshot extends CalculatorProfile {
 
 // Store only the report fields used by result presentation and enquiry attribution.
 const resultSchema = z.object({
+  psychometricRequirement: z.enum(['english_minimum', 'reported_score']).optional(),
   stage: z.literal('academic').optional(),
   admissionCycle: z.string().optional(),
   registrationStatus: z.enum(['closed', 'open', 'unknown']).optional(),
@@ -90,6 +91,7 @@ const snapshotSchema = z.object({
     .max(MAX_BAGRUT_SUBJECTS),
   sector: z.string().refine((value) => Object.hasOwn(SECTORS, value)),
   certificate: z.enum(['other', 'internal', 'external_1977_or_later']),
+  psychometricFormat: z.literal('two_domain').optional(),
   psychometric: z.string(),
   verbal: z.string(),
   quantitative: z.string(),
