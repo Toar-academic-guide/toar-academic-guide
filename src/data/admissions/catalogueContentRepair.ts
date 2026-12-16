@@ -55,8 +55,25 @@ export function applyCatalogueContentRepair<T extends Program>(program: T): T {
     return excludedIds.has(program.id) ? { ...program, isListed: false } : program;
   }
 
+  if (program.id === 'bezalel_graphic_design') {
+    const institutionName = INSTITUTION_BY_ID.bezalel.name;
+    program = {
+      ...program,
+      institution: institutionName,
+      institutionDetails: program.institutionDetails?.map((detail) => ({
+        ...detail,
+        institutionName:
+          detail.institutionName === program.institution ? institutionName : detail.institutionName,
+      })),
+    };
+  }
+
   const identity = rows.find((row) => row.identity)?.identity;
-  const verifiedArts = ['jerusalem_academy_dance', 'rubin_classical'].includes(program.id);
+  const verifiedArts = [
+    'jerusalem_academy_dance',
+    'rubin_classical',
+    'bezalel_graphic_design',
+  ].includes(program.id);
   const artsSource = verifiedArts
     ? vocationalPrograms.find((source) => source.id === program.id)
     : undefined;
@@ -142,6 +159,9 @@ export function applyCatalogueContentRepair<T extends Program>(program: T): T {
             : {}),
         ...(row.durationYears !== undefined ? { durationYears: row.durationYears } : {}),
         ...(verifiedArts ? { programDescription: undefined } : {}),
+        ...(program.id === 'bezalel_graphic_design'
+          ? { officialCalculatorUrl: '', calculatorUrl: undefined, admissionsSourceCandidates: [] }
+          : {}),
         ...((afekaRoutes && row.institutionId === 'afeka') || verifiedArts
           ? {
               quantitativeMinRequirement: null,

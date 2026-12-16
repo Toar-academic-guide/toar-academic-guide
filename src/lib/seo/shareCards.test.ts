@@ -2,10 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 import { metadata as admission } from '@/app/app/calculator/page';
+import { metadata as calculator } from '@/app/calculator/page';
 import { metadata as institutions } from '@/app/institutions/page';
 import { metadata as openDays } from '@/app/open-days/page';
 import { metadata as twoDomain } from '@/app/psychometric-two-domain/page';
 import { metadata as sekhem } from '@/app/sekhem-calculator/page';
+import { metadata as transfer } from '@/app/transfer/page';
 import { SHARE_IMAGE_SIZE, shareCards, socialImage } from './shareCards';
 
 const pages = [
@@ -22,6 +24,15 @@ const pages = [
 ] as const;
 
 describe('high-traffic share cards', () => {
+  it.each([
+    ['calculator', calculator, '/calculator/opengraph-image'],
+    ['transfer', transfer, '/opengraph-image.png'],
+  ] as const)('%s uses a public preview outside /app/', (_, metadata, url) => {
+    const images = [{ url, ...SHARE_IMAGE_SIZE }];
+    expect(metadata.openGraph).toMatchObject({ images });
+    expect(metadata.twitter).toMatchObject({ images });
+  });
+
   it.each(pages)('%s publishes a Hebrew 1200×630 preview', (_name, metadata, card, url) => {
     const image = socialImage(card);
     expect(metadata.openGraph).toMatchObject({

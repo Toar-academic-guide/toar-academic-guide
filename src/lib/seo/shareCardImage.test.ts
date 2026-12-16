@@ -1,8 +1,18 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { renderShareCard } from './shareCardImage';
 import { shareCards } from './shareCards';
 
 describe('share card images', () => {
+  it('renders ימים פתוחים right to left while preserving MyWay, 700 and CS', async () => {
+    const response = await renderShareCard({
+      ...shareCards.openDays,
+      subline: 'דוגמה ב-MyWay: ציון 700, מסלול CS.',
+    });
+    const expected = readFileSync(new URL('./__snapshots__/shareCard-rtl.png', import.meta.url));
+    expect(Buffer.from(await response.arrayBuffer()).equals(expected)).toBe(true);
+  });
+
   it.each(Object.values(shareCards))('renders $id as a 1200×630 PNG', async (card) => {
     const response = await renderShareCard(card);
     const bytes = Buffer.from(await response.arrayBuffer());

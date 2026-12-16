@@ -55,6 +55,9 @@
 }
 
 .main a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   color: #55449a;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -89,13 +92,6 @@
   list-style: none;
   margin: 0;
   padding: 0;
-}
-
-.contents a,
-.nextLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
 }
 
 .contents a {
@@ -188,12 +184,6 @@
 
 .admissionsTable th:first-child {
   width: 19%;
-}
-
-.admissionsTable a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
 }
 
 .mobileDateLabel {

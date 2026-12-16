@@ -57,6 +57,7 @@ interface Props {
   initialScores?: AcademicScores;
   initialDocuments?: UserProfile['uploadedDocuments'];
   isAuthenticated?: boolean;
+  beforeAssessment?: boolean;
   alertContinuation?: {
     title: string;
     submitLabel: string;
@@ -71,6 +72,7 @@ export default function AcademicProfileForm({
   initialScores,
   initialDocuments = [],
   isAuthenticated = false,
+  beforeAssessment = false,
   alertContinuation,
 }: Props) {
   const [medicineValues, setMedicineValues] = useState<MedicineFormValues>(() =>
@@ -606,6 +608,8 @@ export default function AcademicProfileForm({
     'text-slate-800 placeholder-slate-300 outline-none transition ' +
     'focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100';
 
+  const showAdmissionFields = !beforeAssessment || !!error || !!initialScores?.admissions;
+
   return (
     <div className="px-4 py-8">
       <div className="mx-auto flex max-w-2xl flex-col items-center gap-8">
@@ -615,12 +619,23 @@ export default function AcademicProfileForm({
         >
           <div className="mb-8">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              הזינו את הנתונים האקדמיים שלכם
+              {beforeAssessment ? 'ציונים לבדיקת קבלה' : 'הזינו את הנתונים האקדמיים שלכם'}
             </h1>
-            <p className="mt-1.5 text-sm text-slate-400">
-              המידע יאפשר חישוב מדויק של סיכויי הקבלה שלכם. כל השדות אופציונליים — מלאו את מה שיש
-              לכם.
+            <p className="mt-1.5 text-sm leading-6 text-slate-600">
+              {beforeAssessment
+                ? 'לשאלון עצמו לא צריך ציונים. אפשר להוסיף אותם בהמשך כדי לבדוק את תנאי הקבלה.'
+                : 'מלאו את הציונים שיש לכם כדי לבדוק את תנאי הקבלה.'}
             </p>
+            {beforeAssessment && (
+              <button
+                type="button"
+                disabled={isSaving}
+                onClick={onSkip}
+                className="mt-3 inline-flex min-h-12 items-center justify-center rounded-full border border-indigo-200 px-5 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50"
+              >
+                מעבר ישיר לשאלון
+              </button>
+            )}
             {alertContinuation ? (
               <p className="mt-3 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold leading-5 text-sky-900">
                 {alertContinuation.title}
@@ -635,7 +650,9 @@ export default function AcademicProfileForm({
               </div>
               <div>
                 <h2 className="text-sm font-semibold text-slate-800">ציוני פסיכומטרי</h2>
-                <p className="text-xs text-slate-400">ציון סופי 200–800, ציוני דגש 50–150</p>
+                <p className="text-xs text-slate-600">
+                  ציון כללי <bdi dir="ltr">200–800</bdi>, ציוני פרקים <bdi dir="ltr">50–150</bdi>
+                </p>
               </div>
             </div>
 
@@ -894,14 +911,16 @@ export default function AcademicProfileForm({
             </div>
           </section>
 
-          <section className="mb-8 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4">
+          <details
+            open={showAdmissionFields}
+            className="mb-5 rounded-2xl border border-indigo-100 bg-indigo-50/50 px-4 py-2 open:pb-4"
+          >
+            <summary className="min-h-12 cursor-pointer py-3.5 text-sm font-semibold text-slate-800">
+              ממוצעים רשמיים ונתוני קבלה (רשות)
+            </summary>
             <div className="mb-4">
-              <h2 className="text-sm font-semibold text-slate-800">
-                ממוצעים רשמיים ונתוני קבלה (רשות)
-              </h2>
               <p className="mt-1 text-xs leading-5 text-slate-500">
-                ממוצעים מוסדיים עשויים להיות שונים מהממוצע הכללי. הזינו רק ממוצע רשמי שכבר חישבתם;
-                אל תעתיקו לכאן אוטומטית אומדן מהאשף.
+                הזינו את הממוצע שחישב המוסד. הוא עשוי להיות שונה מהאומדן במחשבון הבגרות.
               </p>
             </div>
 
@@ -943,7 +962,7 @@ export default function AcademicProfileForm({
                   htmlFor="colman-bagrut-average"
                   className="text-xs font-medium text-slate-600"
                 >
-                  ממוצע בגרות משוקלל של המכללה למינהל (50–130)
+                  ממוצע בגרות משוקלל של המכללה למינהל (<bdi dir="ltr">50–130</bdi>)
                 </label>
                 <input
                   id="colman-bagrut-average"
@@ -965,7 +984,7 @@ export default function AcademicProfileForm({
               </div>
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="tau-bagrut-average" className="text-xs font-medium text-slate-600">
-                  ממוצע בגרות רשמי של אוניברסיטת תל אביב (50–130)
+                  ממוצע בגרות רשמי של אוניברסיטת תל אביב (<bdi dir="ltr">50–130</bdi>)
                 </label>
                 <input
                   id="tau-bagrut-average"
@@ -982,7 +1001,7 @@ export default function AcademicProfileForm({
               </div>
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="bgu-bagrut-average" className="text-xs font-medium text-slate-600">
-                  ממוצע בגרות או הנדסאי מוכר של בן־גוריון (50–130)
+                  ממוצע בגרות או הנדסאי מוכר של בן־גוריון (<bdi dir="ltr">50–130</bdi>)
                 </label>
                 <input
                   id="bgu-bagrut-average"
@@ -1100,7 +1119,7 @@ export default function AcademicProfileForm({
               />
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="tau-math-placement" className="text-xs font-medium text-slate-600">
-                  ציון סיווג במתמטיקה של אוניברסיטת תל אביב (0–100)
+                  ציון סיווג במתמטיקה של אוניברסיטת תל אביב (<bdi dir="ltr">0–100</bdi>)
                 </label>
                 <input
                   id="tau-math-placement"
@@ -1116,12 +1135,15 @@ export default function AcademicProfileForm({
                 />
               </div>
             </div>
-          </section>
+          </details>
 
-          <section className="mb-8 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4">
-            <h2 className="text-sm font-semibold text-slate-800">
+          <details
+            open={showAdmissionFields}
+            className="mb-5 rounded-2xl border border-indigo-100 bg-indigo-50/50 px-4 py-2 open:pb-4"
+          >
+            <summary className="min-h-12 cursor-pointer py-3.5 text-sm font-semibold text-slate-800">
               ניהול באוניברסיטת תל אביב (רשות)
-            </h2>
+            </summary>
             <p className="mt-1 text-xs leading-5 text-slate-500">
               השתמשו בממוצע תל אביב הרשמי שבשדה למעלה ובמקצועות המתמטיקה והאנגלית שהזנתם. אפיק PMA
               יכול להתאים גם מתחת לפסיכומטרי 620.
@@ -1218,16 +1240,19 @@ export default function AcademicProfileForm({
                 </p>
               </div>
             </div>
-          </section>
+          </details>
 
-          <section className="mb-8 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4">
-            <h2 className="text-sm font-semibold text-slate-800">
+          <details
+            open={showAdmissionFields}
+            className="mb-5 rounded-2xl border border-indigo-100 bg-indigo-50/50 px-4 py-2 open:pb-4"
+          >
+            <summary className="min-h-12 cursor-pointer py-3.5 text-sm font-semibold text-slate-800">
               נתונים לקבלה לארכיטקטורה בטכניון (רשות)
-            </h2>
+            </summary>
             <p className="mt-1 text-xs leading-5 text-slate-500">
-              למסלול הבגרות הישראלי הרגיל בלבד, לשנת תשפ״ז (2026–2027). הזינו את הממוצע הרשמי
-              לארכיטקטורה, שבו אין כפל משקל במתמטיקה, ואת תוצאת בחינת הכניסה לארכיטקטורה. גם עמידה
-              בסף אינה מבטיחה קבלה: הקבלה תלויה במקום פנוי.
+              למסלול הבגרות הישראלי הרגיל בלבד, לשנת תשפ״ז (<bdi dir="ltr">2026–2027</bdi>). הזינו
+              את הממוצע הרשמי לארכיטקטורה, שבו אין כפל משקל במתמטיקה, ואת תוצאת בחינת הכניסה
+              לארכיטקטורה. גם עמידה בסף אינה מבטיחה קבלה: הקבלה תלויה במקום פנוי.
             </p>
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
@@ -1255,7 +1280,7 @@ export default function AcademicProfileForm({
                   htmlFor="technion-architecture-exam"
                   className="text-xs font-medium text-slate-600"
                 >
-                  ציון בחינת כניסה לארכיטקטורה בטכניון (0–140)
+                  ציון בחינת כניסה לארכיטקטורה בטכניון (<bdi dir="ltr">0–140</bdi>)
                 </label>
                 <input
                   id="technion-architecture-exam"
@@ -1302,7 +1327,7 @@ export default function AcademicProfileForm({
                 </select>
               </label>
             </div>
-          </section>
+          </details>
 
           <section className="mb-8 rounded-2xl border border-slate-200 bg-slate-50 p-4">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
@@ -1325,7 +1350,7 @@ export default function AcademicProfileForm({
                     resetLocalDraftFields();
                   }
                 }}
-                className="rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition hover:border-slate-400 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-11 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition hover:border-slate-400 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 נקו נתונים מהמכשיר הזה
               </button>
@@ -1358,7 +1383,7 @@ export default function AcademicProfileForm({
               type="button"
               disabled={isSaving}
               onClick={onSkip}
-              className="text-sm text-slate-400 transition hover:text-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-11 px-3 text-sm text-slate-600 transition hover:text-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               דלגו — אפשר למלא מאוחר יותר
             </button>

@@ -5,8 +5,10 @@ export default function PsychometricFormat({
   format,
   onChange,
   disabled,
+  showClassicHint = true,
 }: {
   disabled?: boolean;
+  showClassicHint?: boolean;
   format: AdmissionsProfileInputs['psychometricFormat'];
   onChange: (format: AdmissionsProfileInputs['psychometricFormat']) => void;
 }) {
@@ -31,11 +33,13 @@ export default function PsychometricFormat({
           </label>
         ))}
       </div>
-      <p className="mt-2 text-sm leading-6 text-[#435072]">
-        {format === 'two_domain'
-          ? 'הזינו מילולי וכמותי מאותו מועד שבו קיבלתם את הציון הדו־תחומי הגבוה ביותר. באנגלית בחרו בציון הגבוה ביותר מהפסיכומטרי, מאמי״ר או מאמירנט בעשר השנים האחרונות.'
-          : 'נבחנתם מדצמבר 2026 ואילך? בחרו בדו־תחומי.'}
-      </p>
+      {(format === 'two_domain' || showClassicHint) && (
+        <p className="mt-2 text-sm leading-6 text-[#435072]">
+          {format === 'two_domain'
+            ? 'הזינו מילולי וכמותי מאותו מועד שבו קיבלתם את הציון הדו־תחומי הגבוה ביותר. באנגלית בחרו בציון הגבוה ביותר מהפסיכומטרי, מאמי״ר או מאמירנט בעשר השנים האחרונות.'
+            : 'נבחנתם מדצמבר 2026 ואילך? בחרו בדו־תחומי.'}
+        </p>
+      )}
     </fieldset>
   );
 }

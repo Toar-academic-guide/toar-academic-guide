@@ -53,7 +53,9 @@ describe('student-facing evaluator explanations', () => {
           expect(result.explanation, program.id).not.toMatch(/[a-z_]/i);
           expect(result.explanation, program.id).not.toContain('מקור העבודה');
           if (program.id === 'ariel_engineering') {
-            expect(result.explanation).toBe('עדיין חסר כלל רשמי כדי לתת החלטת קבלה.');
+            expect(result.explanation).toBe(
+              'אין כרגע מספיק מידע כדי לקבוע אם אתם עומדים בתנאי הקבלה.',
+            );
           }
         }
       }
@@ -76,12 +78,12 @@ describe('student-facing evaluator explanations', () => {
       expect(result.kind).toBe('tracked_missing_rule');
       expect(result.explanation).not.toMatch(/[a-z_]/i);
       expect(result.explanation).not.toContain('מקור העבודה');
-      expect(result.explanation).toBe('עדיין חסר כלל רשמי כדי לתת החלטת קבלה.');
+      expect(result.explanation).toBe('אין כרגע מספיק מידע כדי לקבוע אם אתם עומדים בתנאי הקבלה.');
       expect(result).toMatchObject({
         decision: 'unknown',
         confidence: trackedEvidence?.confidence ?? 'medium',
-        sourceLabel: 'חסר כלל רשמי ממופה',
-        nextAction: 'צריך להשלים אימות רשמי לפני שנציג קבלה או דחייה.',
+        sourceLabel: 'בדיקה מול המוסד',
+        nextAction: 'בררו במוסד מהם תנאי הקבלה למסלול.',
         evidenceItemId: trackedEvidence?.itemId,
         evidenceItemName: trackedEvidence?.itemName,
         missingData: trackedEvidence?.missingData ?? ['official_rule'],
@@ -158,7 +160,7 @@ describe('student-facing evaluator explanations', () => {
         capability: 'blocked',
         kind: 'unsupported',
         decision: 'unknown',
-        explanation: 'צריך לבדוק את התנאים ידנית באתר המוסד.',
+        explanation: 'תנאי הקבלה העדכניים למסלול אינם זמינים כאן.',
         nextAction: 'בדקו ישירות באתר המוסד.',
       });
     },
@@ -192,7 +194,7 @@ describe('student-facing evaluator explanations', () => {
     });
     const result = (await evaluate()).results[0];
     expect(result.linkedInstitutionId).toBe('open_university');
-    expect(result.nextAction).toBe('צריך להשלים אימות רשמי לפני שנציג קבלה או דחייה.');
+    expect(result.nextAction).toBe('בררו במוסד מהם תנאי הקבלה למסלול.');
     expect(result.nextAction).not.toContain('אריאל');
   });
 
