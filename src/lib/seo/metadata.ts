@@ -236,6 +236,14 @@ export async function buildProgramMetadata(id: string): Promise<Metadata> {
   if (!data) {
     const subject = await getPublicSubjectHub(id);
     if (!subject) return {};
+    if (id === 'engineering') {
+      return pageMetadata(
+        'לימודי הנדסה: תנאי קבלה לפי תחום ומוסד 2027',
+        'בוחרים תואר בהנדסה? השוו תנאי קבלה בהנדסת חשמל, תעשייה וניהול, אזרחית, ביורפואית, תוכנה וכימית, ובדקו את הסיכויים שלכם במחשבון MyWay.',
+        '/programs/engineering',
+        true,
+      );
+    }
     const title =
       (await buildUniqueTitles()).get(`program:${id}`) ??
       titleCandidates(`לימודי ${subject.hub.name}`)[0];

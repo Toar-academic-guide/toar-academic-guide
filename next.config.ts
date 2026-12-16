@@ -6,11 +6,14 @@ const nextConfig: NextConfig = {
     position: 'bottom-left',
   },
   async redirects() {
-    return Object.entries(PROGRAM_RETIREMENT_REDIRECTS).map(([id, destination]) => ({
-      source: `/programs/${id}`,
-      destination,
-      permanent: true,
-    }));
+    return [
+      { source: '/programs/civil_eng', destination: '/programs/civil', statusCode: 301 },
+      ...Object.entries(PROGRAM_RETIREMENT_REDIRECTS).map(([id, destination]) => ({
+        source: `/programs/${id}`,
+        destination,
+        permanent: true as const,
+      })),
+    ];
   },
   async rewrites() {
     return [

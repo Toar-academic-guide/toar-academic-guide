@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { unstable_getResponseFromNextConfig } from 'next/experimental/testing/server';
+import nextConfig from '../../next.config';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { prerender } from 'react-dom/static';
 import { describe, expect, it, vi } from 'vitest';
@@ -329,15 +331,66 @@ describe('server-rendered crawl paths', () => {
     }
   });
 
-  it('renders missing engineering hubs from real catalogue programs with a self-canonical', async () => {
+  it('renders the engineering answer, six degree fields and matching structured links', async () => {
     const params = Promise.resolve({ programId: 'engineering' });
     const html = renderToStaticMarkup(await ProgramPage({ params }));
     expect(html).toContain('הנדסה וטכנולוגיה');
-    expect(paths(html)).toContain('/programs/huji_engineering');
-    expect(paths(html)).toContain('/programs/tau_engineering');
+    expect(html).toMatch(/<\/h1><p[^>]*>לימודי הנדסה מתחילים בבחירת תחום/);
+    expect(html).not.toMatch(/מקור|התנאים המחייבים|אין הבטחת קבלה|יש לבדוק באתר המוסד|FAQPage/);
+    expect(paths(html).filter((path) => path.endsWith('_engineering'))).toEqual([]);
+    const table = html.split('<tbody')[1].split('</tbody>')[0];
+    const fields = ['ee', 'industrial', 'civil', 'biomedical', 'softwareeng', 'chemical_eng'];
+    const rows = table.split('<tr').slice(1);
+    expect(rows).toHaveLength(fields.length);
+    for (const [i, field] of fields.entries()) {
+      const hub = await getPublicSubjectHub(field);
+      const [url, ...programmes] = paths(rows[i]);
+      expect(url).toBe(`/programs/${field}`);
+      expect(programmes.sort()).toEqual(hub!.hub.programs.map((p) => `/programs/${p.id}`).sort());
+    }
+    expect(paths(html.split('</table>')[1])).toEqual([
+      '/programs/cyber',
+      '/programs/softwareeng',
+      '/programs/cs',
+      '/calculator',
+    ]);
+    const graph = JSON.parse(
+      html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1],
+    );
+    expect(graph['@graph']).toEqual([
+      {
+        '@type': 'ItemList',
+        name: 'תחומי הנדסה ב-MyWay',
+        itemListElement: fields.map((id, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          url: `https://findmyway.co.il/programs/${id}`,
+          name: rows[i].match(/<a [^>]*>([^<]+)<\/a>/)![1],
+        })),
+      },
+    ]);
     expect(await generateMetadata({ params })).toMatchObject({
+      title: 'לימודי הנדסה: תנאי קבלה לפי תחום ומוסד 2027',
+      description:
+        'בוחרים תואר בהנדסה? השוו תנאי קבלה בהנדסת חשמל, תעשייה וניהול, אזרחית, ביורפואית, תוכנה וכימית, ובדקו את הסיכויים שלכם במחשבון MyWay.',
       alternates: { canonical: '/programs/engineering' },
     });
+  });
+  it('groups both civil programmes under civil and points both back to it', async () => {
+    const response = await unstable_getResponseFromNextConfig({
+      url: 'https://findmyway.co.il/programs/civil_eng',
+      nextConfig,
+    });
+    expect(response.status).toBe(301);
+    expect(response.headers.get('location')).toBe('https://findmyway.co.il/programs/civil');
+    expect(await getPublicSubjectHub('civil_eng')).toBeNull();
+    const html = renderToStaticMarkup(
+      await ProgramPage({ params: Promise.resolve({ programId: 'civil' }) }),
+    );
+    for (const id of ['technion_civil', 'ariel_civil_eng']) {
+      expect(paths(html)).toContain(`/programs/${id}`);
+      expect((await getPublicRelatedPrograms(id)).hub?.id).toBe('civil');
+    }
   });
   it.each([
     ['biu_medicine', 'medicine'],

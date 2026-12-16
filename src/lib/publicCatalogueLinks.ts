@@ -30,6 +30,8 @@ const complementaryMedicineIds = new Set([
 
 const SUBJECT_HUB_NAMES: Readonly<Record<string, string>> = {
   colmgmt_infosystems: 'מערכות מידע',
+  technion_civil: 'הנדסה אזרחית',
+  ariel_civil_eng: 'הנדסה אזרחית',
 };
 
 /**
@@ -77,11 +79,13 @@ export function buildSubjectHubs(catalogue: PublicCatalogue) {
         ([alias, canonical]) => canonical === program.id && !PROGRAM_RETIREMENT_REDIRECTS[alias],
       )?.[0] ?? program.id;
     const prefix = `${program.institutionId}_`;
-    const subjectId = complementaryMedicineIds.has(program.id)
+    const derivedId = complementaryMedicineIds.has(program.id)
       ? 'complementary_medicine'
       : descriptiveId.startsWith(prefix)
         ? descriptiveId.slice(prefix.length)
         : descriptiveId.slice(descriptiveId.indexOf('_') + 1);
+    // Keep the same hub URL even when Ariel precedes Technion in the catalogue.
+    const subjectId = derivedId === 'civil_eng' ? 'civil' : derivedId;
     if (unpublishedNames.has(name)) continue;
     let hub =
       hubByName.get(name) ??
