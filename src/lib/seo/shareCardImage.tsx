@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import bidiFactory from 'bidi-js';
 import { ImageResponse } from 'next/og';
 import { SHARE_IMAGE_SIZE, type ShareCard } from './shareCards';
 
@@ -12,36 +13,27 @@ function loadFont(file: string) {
 
 const hebrew = loadFont('Heebo-Hebrew-700.ttf');
 const latin = loadFont('Heebo-Latin-700.ttf');
+const bidi = bidiFactory();
 
 function line(text: string, color: string, size: number) {
-  const tokens = text.match(/[\u0590-\u05FF]+|\d+|[^\s\d\u0590-\u05FF]+/g) ?? [];
+  // Satori paints glyphs left to right. Resolve the whole line before spacing words
+  // so punctuation, numbers and Latin phrases keep their Unicode reading order.
+  const visual = bidi.getReorderedString(text, bidi.getEmbeddingLevels(text, 'rtl'));
   return (
     <div
       style={{
         display: 'flex',
-        flexDirection: 'row',
-        direction: 'rtl',
+        direction: 'ltr',
+        fontFamily: 'Heebo, Heebo Latin',
+        gap: 14,
         color,
         fontSize: size,
         lineHeight: 1.25,
       }}
     >
-      {tokens.map((token, index) => {
-        const hebrew = /[\u0590-\u05FF]/.test(token);
-        return (
-          <div
-            key={index}
-            style={{
-              display: 'flex',
-              fontFamily: hebrew ? 'Heebo' : 'Heebo Latin',
-              direction: hebrew ? 'rtl' : 'ltr',
-              marginRight: index === 0 || /^[.,]$/.test(token) ? 0 : 14,
-            }}
-          >
-            {token}
-          </div>
-        );
-      })}
+      {visual.split(/\s+/).map((word, index) => (
+        <div key={index}>{word}</div>
+      ))}
     </div>
   );
 }
