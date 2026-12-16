@@ -18,6 +18,7 @@ const institutions = {
   braude: 'מכללת בראודה',
   sce: 'מכללת סמי שמעון',
   lev: 'המרכז האקדמי לב',
+  ruppin: 'המרכז האקדמי רופין',
 };
 const fields = [
   {
@@ -37,7 +38,11 @@ const fields = [
       'lev',
     ],
   },
-  { id: 'industrial', name: 'הנדסת תעשייה וניהול', providers: ['technion', 'tau', 'bgu', 'ariel'] },
+  {
+    id: 'industrial',
+    name: 'הנדסת תעשייה וניהול',
+    providers: ['technion', 'tau', 'bgu', 'ariel', 'ruppin', 'hit', 'shenkar', 'sce'],
+  },
   { id: 'civil', name: 'הנדסה אזרחית', providers: ['technion', 'ariel'] },
   { id: 'biomedical', name: 'הנדסה ביורפואית', providers: ['technion', 'afeka'] },
   { id: 'softwareeng', name: 'הנדסת תוכנה', providers: ['afeka', 'shenkar'] },

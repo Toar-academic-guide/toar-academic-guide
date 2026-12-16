@@ -56,6 +56,8 @@ import { nursingInstitutionCount, nursingInstitutions } from '@/data/nursingInst
 import PrepGuide, { prepFaqLd } from '@/components/seo/PrepGuide';
 import { prepRow } from '@/lib/prepGuide';
 import ThresholdAlertCta from '@/components/ThresholdAlertCta';
+import { industrialGuide } from '@/components/seo/IndustrialGuide';
+import { industrialPrograms } from '@/data/industrialEngineering';
 import { EeComparison, eeItemList } from '@/components/seo/EeComparison';
 import { eeAnswer, eeRows, eeTitle, eeDescription } from '@/data/eeComparison';
 
@@ -239,6 +241,9 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
   if (!pageData) {
     const subject = await getPublicSubjectHub(programId);
     if (!subject) notFound();
+    if (programId === 'industrial') {
+      return <WayPageShell>{await industrialGuide(subject.hub)}</WayPageShell>;
+    }
     if (programId === 'engineering') {
       const { hubs } = await getPublicBrowseLinks();
       return (
@@ -339,6 +344,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
   const { program, institutions, isGeneral, institutionProgramPaths } = data;
   const isNursingProgramme = nursingInstitutions.some((row) => row.programId === programId);
   const prep = prepRow(program.id);
+  const industrial = industrialPrograms.find((row) => row.id === program.id);
   const institutionRequirementSources = await getPublicProgramRequirementSources(data);
   const related = await getPublicRelatedPrograms(program.id);
   const possibleCalculatorInstitutions = institutions.filter((institution) =>
@@ -377,7 +383,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
         dir="rtl"
         // Lets crawl tests tell subject pages from institution programme pages.
         data-page-kind={isGeneral ? 'subject' : 'programme'}
-        className={`px-4 py-10 text-right text-slate-900 sm:px-6 ${isEeHub || eeRow ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center' : ''}`}
+        className={`px-4 py-10 text-right text-slate-900 sm:px-6 ${industrial || isEeHub || eeRow ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:max-w-full' : ''}`}
       >
         <section
           className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub || isEeHub ? 'max-w-6xl' : 'max-w-4xl'}`}
@@ -592,7 +598,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                 {institutions.map((institution) => (
                   <div
                     key={institution.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3"
+                    className={`flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3 ${industrial ? 'max-sm:flex-col max-sm:items-start' : ''}`}
                   >
                     <Link
                       className={isGeneral ? 'inline-flex min-h-11 items-center' : undefined}
@@ -626,7 +632,9 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           {isGeneral && program.id === 'law' && <LawBarOutcomesTable />}
           {!isPsychologyHub && !isEeHub && program.isListed !== false && (
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-              <h2 className="text-xl font-bold">תנאי קבלה</h2>{' '}
+              <h2 className="text-xl font-bold">
+                תנאי קבלה{industrial?.id === 'ruppin_industrial_eng' && ` ל${industrial.cycle}`}
+              </h2>{' '}
               {!hasUnreviewedHubRoute && (
                 <SekhemCalculatorLink
                   data={data}
@@ -685,7 +693,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                     ['tau', 'huji', 'technion'].includes(institution.id)
                       ? `${currentSourceUrl}${currentSourceUrl.includes('?') ? '&' : '?'}utm_source=myway&utm_medium=referral`
                       : currentSourceUrl;
-                  const officialLink = officialLinkHref && (
+                  const officialLink = !industrial && officialLinkHref && (
                     <ProgramTrackedLink
                       event="institution_site_clicked"
                       programId={program.id}

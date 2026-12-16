@@ -98,8 +98,13 @@ export function buildSubjectHubs(catalogue: PublicCatalogue) {
       : descriptiveId.startsWith(prefix)
         ? descriptiveId.slice(prefix.length)
         : descriptiveId.slice(descriptiveId.indexOf('_') + 1);
-    // Keep the same hub URL even when Ariel precedes Technion in the catalogue.
-    const subjectId = derivedId === 'civil_eng' ? 'civil' : derivedId;
+    // Canonical hub IDs cannot depend on which provider appears first.
+    const subjectId =
+      name === 'הנדסת תעשייה וניהול'
+        ? 'industrial'
+        : derivedId === 'civil_eng'
+          ? 'civil'
+          : derivedId;
     if (unpublishedNames.has(name)) continue;
     let hub =
       hubByName.get(name) ??

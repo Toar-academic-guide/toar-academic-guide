@@ -9,6 +9,7 @@ import {
 import { buildSubjectHubs, getPublicSubjectHub } from '@/lib/publicCatalogueLinks';
 import { isIndexableInstitution, isIndexableProgram } from './indexability';
 import { SITE_NAME } from '@/lib/site';
+import { industrialPrograms, industrialRows } from '@/data/industrialEngineering';
 import { withBet } from '@/lib/hebrew';
 import { canonicalProgramId, canonicalProgramPath } from './programAliases';
 import { shareCards, siteShareImage, socialImage } from './shareCards';
@@ -258,7 +259,9 @@ export async function buildProgramMetadata(id: string): Promise<Metadata> {
         : `ב-${subject.hub.programLinks} מסלולי לימוד`;
     return pageMetadata(
       titleForCalculatorSupport(title, false),
-      descriptionFor(`לימודי ${subject.hub.name} ${scope}`, false),
+      id === 'industrial'
+        ? `הנדסת תעשייה וניהול ב-${industrialRows(subject.hub.programs).length} מוסדות לימוד: סכם וסף קבלה, דרישות מתמטיקה ובדיקת סיכויי קבלה בחינם ב-MyWay.`
+        : descriptionFor(`לימודי ${subject.hub.name} ${scope}`, false),
       `/programs/${encodeURIComponent(subject.hub.id)}`,
       subject.hub.programLinks > 0,
     );
@@ -275,6 +278,17 @@ export async function buildProgramMetadata(id: string): Promise<Metadata> {
     data.institutions.length === 1
       ? `${name} ${withBet(data.institutions[0].name)}`
       : `${name} ב-${data.institutions.length} מוסדות לימוד`;
+  const industrial = industrialPrograms.find((row) => row.id === id);
+  if (industrial) {
+    return pageMetadata(
+      industrial.titleName
+        ? `${name} – ${industrial.titleName}: תנאי קבלה`
+        : titleForCalculatorSupport(title, false),
+      `${offering}: תנאי קבלה ודרישות מתמטיקה ב-MyWay.`,
+      canonicalProgramPath(id),
+      await isIndexableProgram(id),
+    );
+  }
   const catalogue = await loadPublicCatalogue();
   const hasCollision = catalogue.programs.some(
     (program) =>

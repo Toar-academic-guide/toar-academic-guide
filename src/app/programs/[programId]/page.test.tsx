@@ -1308,3 +1308,76 @@ it('tracks program page CTAs and official outbound links with only canonical IDs
   }
   expect(hoisted.capture.mock.calls).toHaveLength(3);
 });
+
+describe('Industrial engineering', () => {
+  it('matches the visible comparison, linked cards and ItemList in catalogue-independent order', async () => {
+    vi.mocked(listCataloguePrograms).mockResolvedValue({
+      data: getStaticCataloguePrograms().reverse(),
+      meta: {},
+    });
+    vi.mocked(listCatalogueInstitutions).mockResolvedValue({
+      data: getStaticCatalogueInstitutions(),
+      meta: {},
+    });
+    const params = Promise.resolve({ programId: 'industrial' });
+    const { container } = render(await ProgramPage({ params }));
+    const main = screen.getByRole('main');
+    const answer = main.querySelector('h1 + p')?.textContent ?? '';
+    expect(answer.split(/\s+/)).toHaveLength(60);
+    expect(answer).toContain('ב־8 מוסדות, כולל רופין, HIT, שנקר ו־SCE.');
+    const rows = [...main.querySelectorAll('tbody tr')];
+    const ids = [
+      'technion_industrial',
+      'tau_industrial',
+      'bgu_industrial',
+      'ariel_industrial_eng',
+      'ruppin_industrial_eng',
+      'hit_industrial_eng',
+      'shenkar_industrial_eng',
+      'sce_industrial_eng',
+    ];
+    expect(rows.map((row) => row.querySelector('a')?.getAttribute('href'))).toEqual(
+      ids.map((id) => '/programs/' + id),
+    );
+    expect(rows.map((row) => row.lastElementChild?.textContent)).toEqual([
+      'חורף תשפ"ז',
+      'סמסטר א׳ תשפ"ז',
+      '',
+      '',
+      'תשפ״ז',
+      '',
+      '',
+      '',
+    ]);
+    expect(rows[0].textContent).toMatch(/סכם 89.+מתמטיקה: 5 יחידות/);
+    expect(rows[1].textContent).toMatch(/667.+פיזיקה והפסיכומטרי/);
+    expect(rows[7].textContent).toMatch(/מעל 560.+מעל 70.+מעל 80/);
+    expect((await generateMetadata({ params })).description).toContain('ב-8 מוסדות לימוד');
+    const graph = [...container.querySelectorAll('script[type="application/ld+json"]')].flatMap(
+      (s) => JSON.parse(s.textContent!)['@graph'],
+    );
+    expect(graph.map((node) => node['@type'])).not.toContain('FAQPage');
+    expect(graph.find((node) => node['@type'] === 'ItemList').itemListElement).toEqual(
+      rows.map((row, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: row.querySelector('a')!.textContent,
+        url: 'https://findmyway.co.il/programs/' + ids[i],
+      })),
+    );
+    for (const [i, programId] of ids.entries()) {
+      const cardParams = Promise.resolve({ programId });
+      const card = render(await ProgramPage({ params: cardParams }));
+      const cardMain = card.container.querySelector('main')!;
+      expect(cardMain.querySelector('a[href^="http"]')).toBeNull();
+      for (const line of rows[i].querySelectorAll('td:first-of-type p'))
+        expect(cardMain.textContent).toContain(line.textContent);
+      expect(cardMain.querySelector('a[href="/programs/industrial"]')).toBeTruthy();
+      if (i >= 4)
+        expect((await generateMetadata({ params: cardParams })).description).not.toContain(
+          'התנאים המחייבים',
+        );
+      card.unmount();
+    }
+  });
+});

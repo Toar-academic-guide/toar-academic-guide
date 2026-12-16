@@ -300,13 +300,16 @@ describe('crawl policy', () => {
     expect(urls).not.toContain(`${SITE_URL}/programs/ono_medicine`);
     expect(urls).toContain(`${SITE_URL}/programs/ono_nursing`);
     expect(urls).toContain(`${SITE_URL}/atuda`);
+    for (const institution of ['ruppin', 'hit', 'shenkar', 'sce']) {
+      expect(urls).toContain(`${SITE_URL}/programs/${institution}_industrial_eng`);
+    }
     expect(urls).toContain(`${SITE_URL}/institutions/lev`);
     for (const id of ['huji_ee', 'hit_ee', 'braude_ee', 'sce_ee', 'jct_ee']) {
       expect(urls).toContain(`${SITE_URL}/programs/${id}`);
     }
     expect(urls.filter((url) => url.endsWith('_engineering'))).toEqual([]);
     expect(urls).toContain(`${SITE_URL}/programs/shenkar_softwareeng`);
-    expect(urls).toHaveLength(428);
+    expect(urls).toHaveLength(432);
     for (const retired of [
       'institutions/broshim',
       'programs/broshim_homeopathy',

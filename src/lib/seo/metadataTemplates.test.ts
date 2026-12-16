@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { withBet } from '@/lib/hebrew';
 import type { Metadata } from 'next';
 import { getStaticCatalogueInstitutions, getStaticCataloguePrograms } from '@/lib/catalogueStatic';
 import { listCatalogueInstitutions, listCataloguePrograms } from '@/server/catalogue/queries';
@@ -33,7 +34,12 @@ function assertLimits(metadata: Metadata, canonical: string) {
   expect(metadata.description).toBeTruthy();
   expect(metadata.description!.length).toBeLessThanOrEqual(160);
   for (const text of [metadata.title, metadata.description]) {
-    expect(text).not.toMatch(/סכם|מתואם|מצרף|composite/i);
+    expect(text).not.toMatch(/מתואם|מצרף|composite/i);
+    if (canonical === '/programs/industrial' && text === metadata.description) {
+      expect(text).toMatch(/^הנדסת תעשייה וניהול ב-8 מוסדות לימוד: סכם וסף קבלה,/);
+    } else {
+      expect(text).not.toMatch(/סכם/);
+    }
     expect(text).not.toMatch(/\.\.\.|…|\s[-–:,]$/);
   }
   expect(metadata.alternates).toEqual({ canonical });
@@ -74,11 +80,25 @@ describe('admission search templates', () => {
         .filter(([, keeper]) => programIds.includes(keeper))
         .map(([alias]) => alias),
     ];
+    // The full names plus the admissions phrase exceed the branded title limit.
+    const shortNames: Partial<Record<string, string>> = {
+      hit_industrial_eng: 'המכון הטכנולוגי חולון',
+      shenkar_industrial_eng: 'שנקר',
+      sce_industrial_eng: 'סמי שמעון (SCE)',
+    };
     for (const id of ids) {
       const data = (await getPublicProgramPageData(canonicalProgramId(id)))!;
       if (data.isGeneral || data.institutions.length !== 1) continue;
       const institution = data.institutions[0];
       const name = institutionProgramName(data.program, institution);
+      const shortName = shortNames[id];
+      if (shortName) {
+        const metadata = await buildProgramMetadata(id);
+        expect(metadata.title).toBe(`${name} – ${shortName}: תנאי קבלה`);
+        expect(metadata.description).toContain(withBet(institution.name));
+        expect(`${metadata.title} | MyWay`.length, id).toBeLessThanOrEqual(62);
+        continue;
+      }
       const variants = ['תנאי קבלה וסיכויי קבלה', 'תנאי קבלה', 'סיכויי קבלה', ''].map(
         (phrase) => `${name} – ${institution.name}${phrase ? `: ${phrase}` : ''} | MyWay`,
       );
