@@ -37,7 +37,7 @@ const queries = vi.hoisted(() => ({
 vi.mock('@/server/catalogue/queries', () => queries);
 queries.listCataloguePrograms.mockImplementation(async () => ({
   data: getStaticCataloguePrograms(),
-  meta: {},
+  meta: { catalogueSource: 'static' },
 }));
 queries.listCatalogueInstitutions.mockImplementation(async () => ({
   data: getStaticCatalogueInstitutions(),
@@ -212,6 +212,8 @@ describe('server-rendered crawl paths', () => {
     const related = await getPublicRelatedPrograms('tau_cs');
     const hrefs = paths(renderToStaticMarkup(<RelatedPrograms {...related} />));
     expect(hrefs).toContain('/programs/cs');
+    expect(hrefs).toContain('/programs/hit_cs');
+    expect(hrefs).toContain('/programs/ruppin_cs');
     expect(related.programs).toHaveLength(8);
     expect(hrefs).not.toContain('/programs/tau_cs');
     expect(hrefs).not.toContain('/programs/mta_cs');
@@ -239,14 +241,142 @@ describe('server-rendered crawl paths', () => {
   // built from one institution's programme id (`<programme>_subject`), so they
   // have no public hub and their programmes show no related block (as on prod).
   const UNPUBLISHED_SUBJECT_PROGRAMS = [
-    'bezalel_graphic_design',
     'beit_berl_graphic_design',
     'tiltan_graphic_design',
     'danon_culinary',
     'hackeru_cs',
-    'jerusalem_academy_dance',
+    'minshar_dance',
+    'ramat_gan_business',
     'reichman_infosystems',
   ];
+
+  it('links the specific Bezalel B.Des. through visual communication and keeps the old URL', async () => {
+    const related = await getPublicRelatedPrograms('bezalel_graphic_design');
+    expect(related.hub?.id).toBe('visual_comm');
+    const html = renderToStaticMarkup(
+      await ProgramPage({ params: Promise.resolve({ programId: 'visual_comm' }) }),
+    );
+    expect(paths(html)).toContain('/programs/bezalel_graphic_design');
+    const degree = renderToStaticMarkup(
+      await ProgramPage({ params: Promise.resolve({ programId: 'bezalel_graphic_design' }) }),
+    );
+    expect(degree).toContain('B.Des.');
+    expect(degree).toContain('תיק של');
+    expect(degree).not.toContain('Evidence points');
+    expect(degree).not.toContain('למחשבון המכללה');
+    expect(degree).not.toContain('/sekhem-calculator?');
+  });
+
+  it('keeps the approved broad and vocational records out of mismatched degree hubs', async () => {
+    for (const [hub, excluded] of [
+      [
+        'graphic_design',
+        ['bezalel_graphic_design', 'beit_berl_graphic_design', 'tiltan_graphic_design'],
+      ],
+      ['visual_comm', ['beit_berl_graphic_design', 'tiltan_graphic_design']],
+      ['culinary_arts', ['danon_culinary']],
+      ['infosystems', ['reichman_infosystems']],
+      ['cs', ['hackeru_cs', 'bishulim_cs', 'beit_zvi_cs', 'wingate_cs', 'johnbryce_cs']],
+      ['business', ['tlvyaffo_business', 'ramat_gan_business']],
+      ['dance', ['minshar_dance']],
+      ['medicine', ['reidman_medicine']],
+    ] as const) {
+      const html = renderToStaticMarkup(
+        await ProgramPage({ params: Promise.resolve({ programId: hub }) }),
+      );
+      for (const id of excluded) expect(paths(html), hub).not.toContain('/programs/' + id);
+    }
+    const culinary = renderToStaticMarkup(
+      await ProgramPage({ params: Promise.resolve({ programId: 'culinary_arts' }) }),
+    );
+    expect(paths(culinary)).toContain('/programs/danon_culinary_arts');
+  });
+
+  it.each([
+    ['cs', ['hit_cs', 'ruppin_cs']],
+    ['datascience', ['technion_datascience']],
+    ['business', ['peres_business', 'netanya_business', 'mon_12341126565_business']],
+    ['dance', ['jerusalem_academy_dance', 'seminar_dance']],
+  ] as const)('links the approved %s programmes in server HTML', async (programId, ids) => {
+    const html = await ssr(await ProgramPage({ params: Promise.resolve({ programId }) }));
+    for (const id of ids) {
+      expect(paths(html)).toContain('/programs/' + id);
+      if (programId === 'business') {
+        expect(paths(html).filter((path) => path === '/programs/' + id)).toHaveLength(1);
+      }
+      expect((await getPublicProgramPageData(id))?.program.id).toBe(id);
+      expect((await getPublicRelatedPrograms(id)).hub?.id).toBe(programId);
+    }
+  });
+
+  it('matches provider-suffixed database titles and the legacy CLB provider without duplicating cards', async () => {
+    const programs = getStaticCataloguePrograms();
+    const ruppin = programs.find((p) => p.id === 'ruppin_cs')!;
+    const clb = programs.find((p) => p.id === 'ramat_gan_business')!;
+    const data = [
+      ...programs.filter((p) => p !== ruppin),
+      { ...ruppin, name: 'מדעי המחשב - המרכז האקדמי רופין' },
+      {
+        ...ruppin,
+        name: 'מדעי המחשב - HIT',
+        id: 'hit_cs',
+        institutionId: 'hit',
+        linkedInstitutionIds: ['hit'],
+      },
+      {
+        ...clb,
+        id: 'mon_12341126565_business',
+        institutionId: 'mon_12341126565',
+        linkedInstitutionIds: ['mon_12341126565'],
+        admissionRequirements: ['obsolete CLB requirement'],
+      },
+    ];
+    queries.listCataloguePrograms.mockResolvedValue({
+      data,
+      meta: { catalogueSource: 'database' },
+    });
+    try {
+      const cs = await getPublicProgramPageData('cs');
+      expect(cs?.institutionProgramPaths).toMatchObject({
+        hit: '/programs/hit_cs',
+        ruppin: '/programs/ruppin_cs',
+      });
+      const business = await ssr(
+        await ProgramPage({ params: Promise.resolve({ programId: 'business' }) }),
+      );
+      expect(paths(business).filter((href) => href.endsWith('12341126565_business'))).toHaveLength(
+        1,
+      );
+      expect(paths(business)).not.toContain('/programs/ramat_gan_business');
+      expect(business).not.toContain('obsolete CLB requirement');
+    } finally {
+      queries.listCataloguePrograms.mockResolvedValue({
+        data: programs,
+        meta: { catalogueSource: 'static' },
+      });
+    }
+  });
+
+  it('keeps the same single CLB destination on the institution and business pages', async () => {
+    const institution = await getPublicInstitutionPageData('ramat_gan');
+    const business = await getPublicProgramPageData('business');
+    const ids = institution!.programs.map((p) => p.id);
+    expect(ids).toContain('mon_12341126565_business');
+    expect(ids).not.toContain('ramat_gan_business');
+    expect(business!.institutionProgramPaths.ramat_gan).toBe('/programs/mon_12341126565_business');
+    expect((await getPublicProgramPageData('ramat_gan_business'))?.program.id).toBe(
+      'ramat_gan_business',
+    );
+    const metadata = await generateMetadata({ params: Promise.resolve({ programId: 'business' }) });
+    expect(metadata.description).toContain(`ב-${business!.institutions.length} מוסדות לימוד`);
+  });
+
+  it('uses singular and plural programme counts in subject descriptions', async () => {
+    const description = async (programId: string) =>
+      (await generateMetadata({ params: Promise.resolve({ programId }) })).description;
+    expect(await description('chemistry')).toContain('במסלול לימוד אחד');
+    expect(await description('infosystems')).toContain('ב-2 מסלולי לימוד');
+  });
 
   it('links Reidman to the complementary-medicine hub and its new school siblings', async () => {
     const related = await getPublicRelatedPrograms('reidman_medicine');
@@ -342,7 +472,7 @@ describe('server-rendered crawl paths', () => {
   it.each([
     ['biu_medicine', 'medicine'],
     ['technion_datascience', 'datascience'],
-    ['tlvyaffo_business', 'business'],
+    ['tlvyaffo_business', 'economics'],
     ['haifa_communication', 'communication'],
     ['ariel_nutrition', 'nutrition'],
   ])(

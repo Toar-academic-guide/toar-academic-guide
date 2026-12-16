@@ -16,6 +16,7 @@ import TechnionThresholdNotice from '@/components/TechnionThresholdNotice';
 import RequirementTiles from '@/components/RequirementTiles';
 
 import {
+  CLB_BUSINESS_ID,
   getPublicProgramPageData,
   getPublicProgramRequirementSources,
 } from '@/lib/publicCataloguePages';
@@ -52,6 +53,13 @@ import { prepRow } from '@/lib/prepGuide';
 import ThresholdAlertCta from '@/components/ThresholdAlertCta';
 
 const nursingRelatedSubjects = new Set(['medicine', 'physiotherapy', 'occupational_therapy']);
+// Link these programmes in the institution list only. The reviewed business
+// cards belong to #527; the legacy CLB requirements must not be promoted here.
+const businessLinksOnly = new Set([
+  '/programs/peres_business',
+  '/programs/netanya_business',
+  `/programs/${CLB_BUSINESS_ID}`,
+]);
 
 export const dynamic = 'force-dynamic';
 
@@ -559,6 +567,11 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                   />
                 )}
                 {institutions.map((institution) => {
+                  if (
+                    program.id === 'business' &&
+                    businessLinksOnly.has(institutionProgramPaths[institution.id])
+                  )
+                    return null;
                   if (
                     program.id === 'law' &&
                     lawBarOutcomes.additionalHubProgramIds.some(
