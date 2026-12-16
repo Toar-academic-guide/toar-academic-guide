@@ -98,7 +98,7 @@ export default async function Page() {
           <p className={styles.answer}>
             {answer && <>{withDates(answer)} </>}
             <Link
-              className="inline-flex min-h-11 items-center"
+              className="flex min-h-11 w-fit items-center"
               href="/psychometric-two-domain#admissions"
               prefetch={false}
             >
