@@ -1,3 +1,10 @@
+import {
+  ArtHubLinks,
+  FineArtsIntroduction,
+  FineArtsFaq,
+  FineArtsHubLink,
+} from '@/components/seo/FineArtsGuide';
+import fineArtsGuide from '@/data/fineArtsGuide.json';
 import HaifaNursingPathways from '@/components/seo/HaifaNursingPathways';
 import ProgramTrackedLink from '@/components/ProgramTrackedLink';
 import ProgramName from '@/components/ProgramName';
@@ -300,8 +307,12 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           className="mx-auto max-w-4xl px-4 py-10 text-right sm:px-6"
         >
           <h1 className="mb-8 text-3xl font-bold">
-            <ProgramName name={subject.hub.name} />
+            <ProgramName
+              name={programId === 'fine_arts' ? fineArtsGuide.heading : subject.hub.name}
+            />
           </h1>
+          {programId === 'fine_arts' && <FineArtsIntroduction />}
+          {programId !== 'fine_arts' && <ArtHubLinks current={programId} />}
           <ThresholdAlertCta surface="program_page" programId={programId} />
           {(atudaLinksBySubject[programId] || programId !== 'medicine') && (
             <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -353,6 +364,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
               </li>
             ))}
           </ul>
+          {programId === 'fine_arts' && <FineArtsFaq />}
           {isNursingRelatedSubject && (
             <div className="mt-8">
               <NursingRelatedLink />
@@ -394,6 +406,13 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
   const isEeHub = isGeneral && program.id === 'ee';
   const eeRow = eeRows.find((row) => row.id === program.id);
   const isPsychologyHub = isGeneral && program.id === 'psychology';
+  const isFineArtsProgramme = [
+    'bezalel_fine_arts',
+    'minshar_fine_arts',
+    'haifa_fine_arts',
+    'shenkar_fine_arts',
+    'tau_multidisciplinary_arts',
+  ].includes(program.id);
   const isAccountingHub = isGeneral && program.id === 'accounting';
 
   return (
@@ -415,7 +434,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
         dir="rtl"
         // Lets crawl tests tell subject pages from institution programme pages.
         data-page-kind={isGeneral ? 'subject' : 'programme'}
-        className={`px-4 py-10 text-right text-slate-900 sm:px-6 ${isSourcedCollegeProgrammeId(program.id) || industrial || economicsPage || isEeHub || eeRow ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:max-w-full' : ''} ${isSourcedCollegeProgrammeId(program.id) ? '[&_a]:gap-1 [&_summary]:min-h-11' : ''}`}
+        className={`px-4 py-10 text-right text-slate-900 sm:px-6 ${isSourcedCollegeProgrammeId(program.id) || isFineArtsProgramme || industrial || economicsPage || isEeHub || eeRow ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:max-w-full' : ''} ${isSourcedCollegeProgrammeId(program.id) ? '[&_a]:gap-1 [&_summary]:min-h-11' : ''}`}
       >
         <section
           className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub || isEconomicsHub || isEeHub || isAccountingHub ? 'max-w-6xl' : 'max-w-4xl'} ${isAccountingHub || programId === 'huji_accounting' ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center' : ''}`}
@@ -435,7 +454,9 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                     ? 'לימודי חשבונאות (B.A.)'
                     : isEconomicsHub
                       ? 'לימודי כלכלה (B.A.)'
-                      : program.name
+                      : programId === 'fine_arts'
+                        ? fineArtsGuide.heading
+                        : program.name
                 }
               />
             </h1>{' '}
@@ -446,6 +467,8 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             )}
             {isEconomicsHub && <EconomicsAnswer />}
             {isEeHub && <p className="mt-4 max-w-3xl leading-7 text-slate-700">{eeAnswer}</p>}
+            {isGeneral && programId === 'fine_arts' && <FineArtsIntroduction />}
+            {isGeneral && programId !== 'fine_arts' && <ArtHubLinks current={programId} />}
             {programId === 'tlvyaffo_cs' && (
               <p className="mt-3 text-sm leading-6 text-slate-700">
                 מחפשים מדעי המחשב באוניברסיטת תל אביב? זה עמוד אחר.{' '}
@@ -743,7 +766,8 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                     ['tau', 'huji', 'technion'].includes(institution.id)
                       ? `${currentSourceUrl}${currentSourceUrl.includes('?') ? '&' : '?'}utm_source=myway&utm_medium=referral`
                       : currentSourceUrl;
-                  const officialLink = !industrial &&
+                  const officialLink = !isFineArtsProgramme &&
+                    !industrial &&
                     !isEconomicsHub &&
                     !isAccountingHub &&
                     officialLinkHref && (
@@ -863,6 +887,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                   );
                 })}
               </div>
+              {isFineArtsProgramme && <FineArtsHubLink />}
               {isNursingProgramme && (
                 <div className="mt-4 text-sm">
                   <NursingHubLink>כל המוסדות ללימודי סיעוד</NursingHubLink>
@@ -907,6 +932,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                 : related.programs
             }
           />
+          {isGeneral && programId === 'fine_arts' && <FineArtsFaq />}
           {isNursingHub && program.isListed !== false && <HaifaNursingPathways />}
           {isNursingHub && <NursingFaq />}
           {isAccountingHub && <AccountingFaq />}

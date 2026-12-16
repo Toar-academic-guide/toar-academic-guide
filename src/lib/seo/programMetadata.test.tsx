@@ -17,6 +17,7 @@ vi.mock('@/server/catalogue/queries', () => ({
 }));
 
 // Metadata identities and JSON-LD hashes are preserved from main (a4d84ae).
+// Provider catalogues include the three sourced art routes added in #485.
 // Unsupported calculator descriptions now state the available admissions information.
 const expectedShareImage = {
   url: '/opengraph-image.png',
@@ -44,7 +45,7 @@ const unchangedPrograms = [
   },
   {
     id: 'tau_cs',
-    structuredDataSha256: 'e40fc11a2728422de1c86b3e6b737e05990cd6c113ed0757bc740ff07f74e4d1',
+    structuredDataSha256: 'ea1359ab48700e089aa71b8cd241c2a128f045f4dcb7178db501acf3491f864f',
     name: 'מדעי המחשב',
     title: 'מדעי המחשב – אוניברסיטת תל אביב: תנאי קבלה',
     description:
@@ -59,7 +60,7 @@ const unchangedPrograms = [
   },
   {
     id: 'nursing',
-    structuredDataSha256: '093ff8274c2a8c055176c180fce08e97ac871c99809d8bde0a8e9b454a815507',
+    structuredDataSha256: '193595ca1370b74fd4f8284a9fa735e097e7f66222ebe8786f40db34c0a01110',
     name: 'סיעוד',
     title: 'לימודי סיעוד: תנאי קבלה וסיכויי קבלה',
     description:
