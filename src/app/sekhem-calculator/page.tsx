@@ -18,7 +18,11 @@ const description =
   'חשבו סכם וממוצע בגרות לפי המוסד בתוכניות הנתמכות, מציוני המקצועות והפסיכומטרי שלכם. השוו לסף הקבלה.';
 const canonical = absoluteUrl('/sekhem-calculator');
 
-const faq = [
+const faq: {
+  question: string;
+  answer: string;
+  link?: { label: string; href: string; suffix?: string };
+}[] = [
   {
     question: 'איך שיפור בפסיכומטרי משפיע על הסכם?',
     answer:
@@ -28,6 +32,12 @@ const faq = [
     question: 'איך ארבע יחידות במתמטיקה נכנסות לחישוב?',
     answer:
       'כל מוסד מחשב בונוסים לפי הכללים שלו. מזינים את מספר היחידות ואת הציון כפי שהם בתעודה, ואנחנו מחשבים לפי הכללים שהמוסד פרסם לתוכנית שנבחרה.',
+  },
+  {
+    question: 'נבחנתי בפסיכומטרי במתכונת החדשה. איזה ציון להזין?',
+    answer:
+      'במתכונת החדשה מאל״ו מדווח שלושה ציונים כלליים: דו־תחומי, בדגש כמותי ובדגש מילולי. כל מוסד, ולפעמים כל חוג, קובע באיזה מהם משתמשים. בטכניון מחשבים ציון רב־תחומי שכולל גם את ציון האנגלית מאמירנט או מפסיכומטרי קודם. את הכלל של כל אוניברסיטה תמצאו בטבלה',
+    link: { label: 'איזה ציון נחשב', href: '/psychometric-two-domain#admissions', suffix: '.' },
   },
   {
     question: 'מהו ציון סכם?',
@@ -46,8 +56,9 @@ const faq = [
   },
   {
     question: 'באילו תוכניות אפשר לבדוק את הסכם?',
+    link: { label: 'למחשבון סיכויי הקבלה', href: '/calculator' },
     answer:
-      'פתחו את ״בחירת תחום לימודים״ בטופס כדי לראות את התוכניות שאפשר לבדוק. רוצים לראות לאן מתקבלים בתוכניות שבחרתם? למחשבון סיכויי הקבלה',
+      'פתחו את ״בחירת תחום לימודים״ בטופס כדי לראות את התוכניות שאפשר לבדוק. רוצים לראות לאן מתקבלים בתוכניות שבחרתם?',
   },
 ];
 
@@ -95,10 +106,13 @@ export default async function Page({
             {
               '@type': 'FAQPage',
               '@id': `${canonical}#faq`,
-              mainEntity: faq.map(({ question, answer }) => ({
+              mainEntity: faq.map(({ question, answer, link }) => ({
                 '@type': 'Question',
                 name: question,
-                acceptedAnswer: { '@type': 'Answer', text: answer },
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: link ? `${answer} ${link.label}${link.suffix ?? ''}` : answer,
+                },
               })),
             },
           ]}
@@ -190,19 +204,22 @@ export default async function Page({
           <h2 id="sekhem-faq-title" className="sr-only">
             שאלות על מחשבון הסכם
           </h2>
-          {faq.map(({ question, answer }) => (
+          {faq.map(({ question, answer, link }) => (
             <div key={question}>
               <h2 className="text-xl font-semibold">{question}</h2>
               <p className="mt-2 text-(--text-body)">
-                {question === 'באילו תוכניות אפשר לבדוק את הסכם?' ? (
+                {answer}
+                {link && (
                   <>
-                    {answer.slice(0, -'למחשבון סיכויי הקבלה'.length)}
-                    <Link href="/calculator" className="underline underline-offset-4">
-                      למחשבון סיכויי הקבלה
+                    {' '}
+                    <Link
+                      href={link.href}
+                      className="inline-flex min-h-11 items-center underline underline-offset-4"
+                    >
+                      {link.label}
                     </Link>
+                    {link.suffix}
                   </>
-                ) : (
-                  answer
                 )}
               </p>
             </div>
@@ -218,7 +235,7 @@ export default async function Page({
           </Link>
           {' · '}
           <Link
-            className="underline underline-offset-4"
+            className="inline-flex min-h-11 items-center underline underline-offset-4"
             href="/psychometric-dates"
             prefetch={false}
           >
@@ -227,7 +244,10 @@ export default async function Page({
         </p>
         <p className="mt-4 leading-7">
           כבר לומדים במוסד אחר?{' '}
-          <Link className="underline underline-offset-4" href="/transfer">
+          <Link
+            className="inline-flex min-h-11 items-center underline underline-offset-4"
+            href="/transfer"
+          >
             כך מתכננים מעבר בין מוסדות לימוד
           </Link>
         </p>

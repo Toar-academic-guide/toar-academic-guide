@@ -137,6 +137,9 @@ it('renders the approved dates, derived answer, closed badge, next label and sin
   ).toBeNull();
   for (const date of main.querySelectorAll('bdi')) expect(date.getAttribute('dir')).toBe('ltr');
   expect(main.textContent).toContain('תחזית הציונים למועד דצמבר 2026: 20.1.2027');
+  const scores = within(main).getByRole('link', { name: 'איזה ציון נחשב בכל אוניברסיטה' });
+  expect(scores.getAttribute('href')).toBe('/psychometric-two-domain#admissions');
+  expect(scores.closest('p')?.textContent).toContain('20.1.2027. איזה ציון נחשב');
   expect(main.textContent).toContain('מחיר הרשמה רגילה המוצג באתר מאל״ו: 495 ₪.');
 });
 

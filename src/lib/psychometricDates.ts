@@ -1,4 +1,4 @@
-import type { PsychometricSitting } from '@/data/psychometricDates';
+import { psychometricDates, type PsychometricSitting } from '@/data/psychometricDates';
 
 const jerusalemCalendar = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Jerusalem',
@@ -17,6 +17,11 @@ export function getJerusalemDate(now: Date): string {
 export function formatPsychometricDate(iso: string): string {
   const [year, month, day] = iso.split('-');
   return `${Number(day)}.${Number(month)}.${year}`;
+}
+
+export function decemberScoreForecast(now: Date) {
+  const forecast = psychometricDates.find(({ id }) => id === 'december-2026')?.scoresForecast;
+  return forecast && getJerusalemDate(now) <= forecast ? formatPsychometricDate(forecast) : null;
 }
 
 export interface SittingStatus {

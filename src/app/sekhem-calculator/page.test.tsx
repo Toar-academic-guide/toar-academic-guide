@@ -135,7 +135,7 @@ it('has one sitemap entry with the authored date and one llms entry', async () =
     (row) => row.url === 'https://findmyway.co.il/sekhem-calculator',
   );
   expect(entries).toHaveLength(1);
-  expect(entries[0].lastModified).toBe('2026-11-19');
+  expect(entries[0].lastModified).toBe('2026-12-16');
   expect(
     readFileSync('public/llms.txt', 'utf8')
       .split('\n')
@@ -264,6 +264,7 @@ it('sends only active supported programmes in a full nine-subject run without a 
 const answerHeadings = [
   'איך שיפור בפסיכומטרי משפיע על הסכם?',
   'איך ארבע יחידות במתמטיקה נכנסות לחישוב?',
+  'נבחנתי בפסיכומטרי במתכונת החדשה. איזה ציון להזין?',
   'מהו ציון סכם?',
   'למה אותם ציונים נותנים סכם שונה במוסדות שונים?',
   'עברתם את סף הקבלה. מה עוד כדאי לבדוק?',
@@ -383,13 +384,32 @@ it('renders the FAQ below the unavailable block for an unknown programme', async
 });
 
 // Approved test update, Jorje 2026-10-29 (answer-block list + guarantee Q removal)
-it('renders the six visible answer headings in order', async () => {
+it('keeps the score helper below the general score and links the factual FAQ to the same table', async () => {
+  render(await Page({ searchParams: Promise.resolve({}) }));
+  const helper = document.querySelector('#psychometric-total + #psychometric-score-help');
+  expect(helper?.textContent).toContain('נבחנתם בדצמבר 2026 ואילך?');
+  expect(helper?.querySelector('a')?.getAttribute('href')).toBe(
+    '/psychometric-two-domain#admissions',
+  );
+  const answer = screen.getByRole('heading', {
+    name: 'נבחנתי בפסיכומטרי במתכונת החדשה. איזה ציון להזין?',
+  }).nextElementSibling!;
+  expect(answer.textContent).toContain('בטכניון מחשבים ציון רב־תחומי');
+  expect(answer.textContent).not.toMatch(/מחשבון|הזינו|תזינו/);
+  expect(
+    within(answer as HTMLElement)
+      .getByRole('link', { name: 'איזה ציון נחשב' })
+      .getAttribute('href'),
+  ).toBe('/psychometric-two-domain#admissions');
+});
+
+it('renders the visible answer headings in order', async () => {
   render(await Page({ searchParams: Promise.resolve({}) }));
   const section = screen.getByRole('region', { name: 'שאלות על מחשבון הסכם' });
   const headings = within(section)
     .getAllByRole('heading', { level: 2 })
     .filter((heading) => !heading.classList.contains('sr-only'));
-  expect(headings).toHaveLength(6);
+  expect(headings).toHaveLength(7);
   expect(headings.map((heading) => heading.textContent)).toEqual(answerHeadings);
   expect(section.textContent).not.toContain('האם התוצאה מבטיחה קבלה?');
 });

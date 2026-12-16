@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import WayPageShell from '@/components/WayPageShell';
+import PsychometricScoreHelp from '@/components/PsychometricScoreHelp';
+import { decemberScoreForecast } from '@/lib/psychometricDates';
 import JsonLd from '@/components/seo/JsonLd';
 import { breadcrumbLd } from '@/lib/seo/jsonLd';
 import { absoluteUrl, SITE_NAME } from '@/lib/site';
@@ -20,6 +22,7 @@ const steps = [
   },
   {
     title: 'הציונים שלי',
+    showScoreHelp: true,
     text: 'מזינים ממוצע בגרות או ציונים לפי מקצוע, ופסיכומטרי אם יש לכם. את השקלול לפי המוסד אנחנו עושים בשבילכם.',
   },
   {
@@ -27,7 +30,7 @@ const steps = [
     text: 'רואים איפה אתם עומדים בכל תוכנית, מסננים לפי סוג מוסד ואזור, ועוברים לאתר המוסד בלחיצה.',
   },
 ];
-const faq = [
+const generalFaq = [
   {
     question: 'צריך לדעת מה הסכם שלי?',
     answer: [
@@ -72,16 +75,9 @@ const faq = [
       },
     ],
   },
-  {
-    question: 'מתי מתפרסמים ציוני הפסיכומטרי ומה המועד הבא?',
-    answer: [
-      { text: 'תאריכי הבחינה, סיום ההרשמה ותחזית פרסום הציונים מופיעים בעמוד ' },
-      { text: 'מועדי הפסיכומטרי', href: '/psychometric-dates' },
-      { text: '.' },
-    ],
-  },
 ];
 
+export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: { absolute: title },
   description,
@@ -98,6 +94,20 @@ export const metadata: Metadata = {
 };
 
 export default function CalculatorLandingPage() {
+  const forecast = decemberScoreForecast(new Date());
+  const faq = [
+    ...generalFaq,
+    {
+      question: 'מתי מתפרסמים ציוני הפסיכומטרי ומה המועד הבא?',
+      answer: [
+        { text: 'תאריכי הבחינה, סיום ההרשמה ותחזית פרסום הציונים מופיעים בעמוד ' },
+        { text: 'מועדי הפסיכומטרי', href: '/psychometric-dates' },
+        {
+          text: forecast ? `. ציוני מועד דצמבר 2026 צפויים להתפרסם ב־${forecast}, לפי מאל״ו.` : '.',
+        },
+      ],
+    },
+  ];
   const breadcrumb = breadcrumbLd([
     { name: 'דף הבית', path: '/' },
     { name: 'מחשבון סיכויי קבלה', path: '/calculator' },
@@ -187,7 +197,7 @@ export default function CalculatorLandingPage() {
             איך זה עובד
           </h2>
           <ol className="mt-7 grid gap-4 sm:grid-cols-2">
-            {steps.map(({ title, text }, index) => (
+            {steps.map(({ title, text, showScoreHelp }, index) => (
               <li
                 key={title}
                 className="rounded-2xl border border-[#dce4f7] bg-white/85 p-6 shadow-sm"
@@ -202,6 +212,7 @@ export default function CalculatorLandingPage() {
                   <h3 className="text-xl font-semibold">{title}</h3>
                 </div>
                 <p className="mt-3 leading-8 text-[#435072]">{text}</p>
+                {showScoreHelp && <PsychometricScoreHelp />}
               </li>
             ))}
           </ol>
@@ -287,7 +298,7 @@ export default function CalculatorLandingPage() {
                   {question}
                   <span
                     aria-hidden="true"
-                    className="float-left text-[#365bc8] group-open:rotate-45"
+                    className="float-left mx-2 text-[#365bc8] group-open:rotate-45"
                   >
                     ＋
                   </span>

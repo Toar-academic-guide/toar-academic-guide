@@ -3,7 +3,11 @@ import Link from 'next/link';
 import WayPageShell from '@/components/WayPageShell';
 import JsonLd from '@/components/seo/JsonLd';
 import { psychometricDates, psychometricFacts } from '@/data/psychometricDates';
-import { formatPsychometricDate, getSittingStatuses } from '@/lib/psychometricDates';
+import {
+  decemberScoreForecast,
+  formatPsychometricDate,
+  getSittingStatuses,
+} from '@/lib/psychometricDates';
 import { absoluteUrl, SITE_NAME } from '@/lib/site';
 import styles from './page.module.css';
 import SemesterValidity from './SemesterValidity';
@@ -31,13 +35,17 @@ export const metadata: Metadata = {
 
 function ReformNote() {
   const year = psychometricFacts.reform.from.split('-')[0];
-  const forecast = psychometricDates.find((sitting) => sitting.scoresForecast)?.scoresForecast;
+  const forecast = decemberScoreForecast(new Date());
   return (
     <>
       מדצמבר <bdi dir="ltr">{year}</bdi> הבחינה דו־תחומית:{' '}
-      {psychometricFacts.reform.domains.join(' ו')}. תחזית הציונים למועד דצמבר{' '}
-      <bdi dir="ltr">{year}</bdi>:{' '}
-      <bdi dir="ltr">{forecast && formatPsychometricDate(forecast)}</bdi>.
+      {psychometricFacts.reform.domains.join(' ו')}.
+      {forecast && (
+        <>
+          {' '}
+          תחזית הציונים למועד דצמבר <bdi dir="ltr">{year}</bdi>: <bdi dir="ltr">{forecast}</bdi>.
+        </>
+      )}
     </>
   );
 }
@@ -132,9 +140,14 @@ export default async function Page() {
         </div>
         <p className={styles.reformNote}>
           <ReformNote />{' '}
-          <Link href="/psychometric-two-domain" prefetch={false}>
-            מה משתנה בפסיכומטרי הדו־תחומי?
-          </Link>
+          <span className="flex flex-wrap gap-x-6">
+            <Link href="/psychometric-two-domain#admissions" prefetch={false}>
+              איזה ציון נחשב בכל אוניברסיטה
+            </Link>
+            <Link href="/psychometric-two-domain" prefetch={false}>
+              מה משתנה בפסיכומטרי הדו־תחומי?
+            </Link>
+          </span>
         </p>
         <details className={styles.extra}>
           <summary>שפות הבחינה, מחיר ומידע נוסף</summary>
