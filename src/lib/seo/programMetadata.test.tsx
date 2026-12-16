@@ -59,7 +59,7 @@ const unchangedPrograms = [
   },
   {
     id: 'nursing',
-    structuredDataSha256: 'bb7aa5b2c50221ddcea923d52bc936018735a4a1226761b371c2159d675d4fd5',
+    structuredDataSha256: '093ff8274c2a8c055176c180fce08e97ac871c99809d8bde0a8e9b454a815507',
     name: 'סיעוד',
     title: 'לימודי סיעוד: תנאי קבלה וסיכויי קבלה',
     description:

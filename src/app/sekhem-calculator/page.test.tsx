@@ -118,6 +118,9 @@ it('renders an indexable public calculator with absolute title and canonical met
   expect(screen.getByRole('link', { name: 'מועדי הפסיכומטרי' }).getAttribute('href')).toBe(
     '/psychometric-dates',
   );
+  expect(screen.getByRole('link', { name: 'ספי הקבלה להנדסת חשמל' }).getAttribute('href')).toBe(
+    '/programs/ee',
+  );
   expect(metadata.title).toEqual({ absolute: 'מחשבון סכם וממוצע בגרות לפי מוסד | MyWay' });
   expect(metadata.alternates?.canonical).toBe('https://findmyway.co.il/sekhem-calculator');
   expect(metadata.description).toBe(
