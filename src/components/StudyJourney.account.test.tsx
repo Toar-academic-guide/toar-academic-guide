@@ -796,6 +796,24 @@ describe('account grades in the homepage journey', () => {
     });
   }
 
+  it('explains browser storage to guests only after they save a programme', async () => {
+    savedCatalogue();
+    state.user = null;
+    state.savedProgramIds = [];
+    const { rerender } = render(<StudyJourney initialStep="saved" />);
+    const prompt = /הירשמו כדי לפתוח אותה/;
+    expect(screen.queryByRole('link', { name: prompt })).toBeNull();
+    state.savedProgramIds = ['saved_course'];
+    rerender(<StudyJourney initialStep="saved" />);
+    expect((await screen.findByRole('link', { name: prompt })).getAttribute('href')).toBe(
+      '/signup?next=%2Fapp%2Fsaved-programs',
+    );
+    expect(screen.getByText(/הרשימה שמורה בדפדפן הזה/)).toBeTruthy();
+    state.user = { id: 'saved-account' };
+    rerender(<StudyJourney initialStep="saved" />);
+    expect(screen.queryByRole('link', { name: prompt })).toBeNull();
+  });
+
   it('uses compact institution-specific requirements when comparing saved programmes', async () => {
     savedCatalogue();
     state.savedProgramIds = ['saved_course', 'other_course'];

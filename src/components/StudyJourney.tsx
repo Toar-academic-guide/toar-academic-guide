@@ -2055,10 +2055,14 @@ export default function StudyJourney({
                 </div>
               </>
             )}
-            {!auth.user && (
+            {!auth.user && !!profile.savedProgramIds?.length && (
               <p className="journey-helper">
-                <Link href="/signup?next=%2F%23saved">
-                  יצירת חשבון כדי לשמור את הרשימה גם במכשיר אחר
+                הרשימה שמורה בדפדפן הזה.{' '}
+                <Link
+                  href="/signup?next=%2Fapp%2Fsaved-programs"
+                  className="inline-flex min-h-11 items-center font-semibold text-indigo-700 underline underline-offset-4"
+                >
+                  הירשמו כדי לפתוח אותה גם במכשיר אחר
                 </Link>
               </p>
             )}

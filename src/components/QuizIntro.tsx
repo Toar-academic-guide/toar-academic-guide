@@ -30,28 +30,24 @@ const FADE_UP = (delay: number) => ({
 
 const insightBubbles = [
   {
-    label: 'החוזקות שלנו',
+    label: 'החוזקות שלכם',
     icon: UserRound,
     tone: styles.strengths,
-    className: 'right-2 top-0 h-[13.5rem] w-[14.5rem]',
   },
   {
-    label: 'תחומים שמסקרנים אותנו',
+    label: 'מה מסקרן אתכם',
     icon: Lightbulb,
     tone: styles.interests,
-    className: 'left-3 top-[14rem] h-[13.6rem] w-[14.5rem]',
   },
   {
-    label: 'המטרות שלנו',
+    label: 'המטרות שלכם',
     icon: Target,
     tone: styles.goals,
-    className: 'right-8 top-[28.4rem] h-[13.2rem] w-[14rem]',
   },
   {
-    label: 'בחירה מדויקת יותר',
+    label: 'כיווני לימוד',
     icon: CheckCircle2,
     tone: styles.success,
-    className: 'left-2 top-[43rem] h-[10.5rem] w-[14.2rem]',
   },
 ];
 
@@ -69,7 +65,7 @@ export default function QuizIntro({
 }: Props) {
   return (
     <WayPageShell
-      contentClassName="px-5 pb-14 pt-8 sm:px-8"
+      contentClassName="z-20! px-5 pb-14 pt-8 sm:px-8"
       navigation={
         <PublicNavBar
           authLoading={authLoading}
@@ -84,54 +80,27 @@ export default function QuizIntro({
         />
       }
     >
-      <main className="relative z-10 mx-auto flex min-h-[calc(100vh-9rem)] max-w-[91rem] items-center justify-center">
+      <main className="relative z-10 mx-auto flex min-h-[calc(100vh-9rem)] max-w-[74rem] items-center justify-center">
         <section
           dir="ltr"
-          className="flex w-full flex-col items-center justify-center gap-8 py-10 lg:flex-row lg:items-center lg:gap-16 xl:gap-20"
+          className="flex w-full flex-col items-center justify-center gap-8 py-5 lg:flex-row lg:gap-14"
         >
           <motion.aside
             {...FADE_UP(0.08)}
-            className="relative mx-auto h-[55rem] w-full max-w-[25rem] shrink-0 lg:mx-0 lg:w-[30%]"
+            className="mx-auto grid w-full max-w-[27rem] shrink-0 grid-cols-2 gap-3 lg:w-[38%] lg:gap-5"
             aria-label="נקודות הכוונה"
             dir="rtl"
           >
-            <svg
-              aria-hidden="true"
-              className="absolute left-[7.5rem] top-[9rem] h-[33.5rem] w-[12rem] overflow-visible"
-              viewBox="0 0 190 560"
-              fill="none"
-            >
-              <path
-                d="M118 6C48 58 48 111 101 141C165 176 163 229 100 266C36 303 42 353 111 383C178 412 176 474 111 548"
-                stroke="#b9d0ff"
-                strokeWidth="2"
-                opacity="0.62"
-              />
-            </svg>
-            {[0, 1, 2, 3, 4].map((index) => (
-              <span
-                key={index}
-                aria-hidden="true"
-                className={[
-                  'absolute z-10 h-5 w-5 rounded-full border-2 border-white bg-[#b8d2ff] shadow-sm',
-                  index === 0 ? 'left-[8.6rem] top-[8.8rem]' : '',
-                  index === 1 ? 'left-[9rem] top-[15rem]' : '',
-                  index === 2 ? 'left-[13.9rem] top-[28.4rem]' : '',
-                  index === 3 ? 'left-[10.2rem] top-[36.8rem]' : '',
-                  index === 4 ? 'left-[11.6rem] top-[42.8rem]' : '',
-                ].join(' ')}
-              />
-            ))}
-            {insightBubbles.map(({ label, icon: Icon, tone, className }, index) => (
+            {insightBubbles.map(({ label, icon: Icon, tone }, index) => (
               <motion.div
                 key={label}
                 {...FADE_UP(0.14 + index * 0.08)}
-                className={`absolute z-20 flex flex-col items-center justify-center text-center ${styles.bubble} ${tone} ${className}`}
+                className={`flex aspect-square flex-col items-center justify-center text-center ${styles.bubble} ${tone}`}
               >
-                <span className="mb-3 flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full border border-white/80 bg-white/60 text-[#24458e] shadow-[0_4px_16px_rgba(104,130,197,0.08)]">
+                <span className="mb-2 flex h-14 w-14 items-center justify-center rounded-full border border-white/80 bg-white/60 text-[#24458e] shadow-[0_4px_16px_rgba(104,130,197,0.08)]">
                   <Icon size={31} strokeWidth={1.7} />
                 </span>
-                <span className="max-w-[11rem] px-1 text-lg font-medium leading-7 text-[#23437f]">
+                <span className="max-w-[11rem] px-3 text-base font-medium leading-6 sm:text-lg text-[#23437f]">
                   {label}
                 </span>
               </motion.div>
@@ -140,47 +109,16 @@ export default function QuizIntro({
 
           <motion.div
             {...FADE_UP(0.22)}
-            className="relative order-first mx-auto w-full max-w-[55rem] rounded-[2rem] border border-white/80 bg-white/74 px-6 py-8 text-center shadow-[0_28px_90px_rgba(105,133,190,0.16)] backdrop-blur-xl sm:px-10 sm:py-12 lg:order-none lg:mx-0 lg:min-h-[52rem] lg:px-16 xl:px-20"
+            className="relative order-first mx-auto w-full max-w-[55rem] rounded-[2rem] border border-white/80 bg-white/74 px-6 py-8 text-center shadow-[0_28px_90px_rgba(105,133,190,0.16)] backdrop-blur-xl sm:px-10 sm:py-12 lg:order-none lg:mx-0 lg:px-14 lg:py-16"
             dir="rtl"
           >
-            <div className="mx-auto w-fit max-w-full">
-              <div className="relative mb-5 flex items-center justify-start text-xl font-bold text-[#7784e8]">
-                <span
-                  aria-hidden="true"
-                  className="absolute -right-6 top-1/2 h-px w-4 bg-[#9c7dff] sm:-right-11 sm:w-8"
-                />
-                <span className="whitespace-nowrap">בוא נתחיל</span>
-              </div>
-
-              <h1 className="max-w-[47rem] text-4xl font-semibold leading-tight text-[#0c1d45] sm:text-5xl lg:text-[2.7rem]">
-                כדי לדייק את הכיוון הרלוונטי עבורך
-              </h1>
-            </div>
-
-            <div className="mx-auto mt-8 grid max-w-[46rem] gap-6 text-lg leading-9 text-[#33405f] sm:text-xl sm:leading-10 lg:text-[1.28rem]">
-              <p>
-                כשאנחנו מתחילים לחשוב איזה מין לימודים יכולים להתאים לנו, שווה לנו קודם כל לשאול את
-                עצמנו שאלות כמו: מה החוזקות שלנו, אילו תחומים מסקרנים אותנו, ומה המטרות האקדמיות
-                והתעסוקתיות שלנו, במידה שכבר יש לנו כאלה.
-              </p>
-
-              <p>
-                השאלון הבא נבנה תוך כדי התבססות על שאלונים קיימים, אשר נמצאים בשימוש בעולם כבר עשרות
-                שנים. ביצענו שינויים והתאמות במטרה להיות כמה שיותר מדויקים ורלוונטיים לעידן בו אנחנו
-                חיים.
-              </p>
-
-              <p>
-                מטרת השאלון היא להוות משפך ולעזור לך לצמצם את ריבוי האפשרויות הקיימות, במטרה להגיע
-                למספר מצומצם של אפשרויות רלוונטיות.
-              </p>
-
-              <p>על אף הזמן והמאמץ הרב שהשקענו בשאלון , הוא כמובן אינו מושלם.</p>
-
-              <p>היינו שמחים לעזרתך להמשיך ולדייק אותו עבורך ועבור משתמשים נוספים.</p>
-
-              <p>במידה ויש לך הצעות כלשהן לשיפור או הערות, נשמח מאוד לשמוע בסופו😊</p>
-            </div>
+            <h1 className="text-balance text-3xl font-semibold leading-tight text-[#0c1d45] sm:text-[2.6rem]">
+              מה מתאים לכם ללמוד?
+            </h1>
+            <p className="mx-auto mt-5 max-w-md text-pretty text-lg leading-8 text-[#33405f] sm:text-xl sm:leading-9">
+              ספרו לנו מה מעניין אתכם ואיך אתם אוהבים לעבוד. בסוף השאלון תקבלו הצעות לתחומי לימוד
+              שמתאימים לתשובות שלכם.
+            </p>
 
             <div className="mt-9">
               <motion.button
@@ -192,7 +130,7 @@ export default function QuizIntro({
                 }}
                 className="inline-flex h-14 items-center justify-center gap-3 rounded-2xl bg-[linear-gradient(90deg,#5b66f0,#8938ee)] px-8 text-base font-bold text-white shadow-[0_18px_44px_rgba(119,72,232,0.30)] transition hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8fd8ff] sm:min-w-[18rem]"
               >
-                קדימה, בוא נתחיל!
+                להתחיל בשאלון
                 <ArrowLeft size={20} />
               </motion.button>
             </div>

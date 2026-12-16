@@ -23,6 +23,7 @@ it('rounds only visible profile scores and preserves the ranking inputs', () => 
     />,
   );
   expect(screen.getByRole('heading', { name: 'אנליטי-טכני' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: /לשיפור השאלון/ }).getAttribute('href')).toBe('/contact');
   expect([...container.querySelectorAll('bdi')].map((node) => node.textContent)).toEqual([
     '5',
     '2.7',

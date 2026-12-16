@@ -3,8 +3,8 @@ import official from '../docs/admissions-verification/2026-10-23-official-requir
 
 const vercelAutomationBypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 test.use({
-  extraHTTPHeaders: async ({ extraHTTPHeaders }, use) => {
-    await use({
+  extraHTTPHeaders: async ({ extraHTTPHeaders }, provideHeaders) => {
+    await provideHeaders({
       ...extraHTTPHeaders,
       'x-forwarded-for': '198.51.100.25',
       ...(vercelAutomationBypassSecret

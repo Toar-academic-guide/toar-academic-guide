@@ -3,8 +3,8 @@ import { expect, test } from './fixtures';
 
 // Give this spec its own evaluation budget when the full suite shares one server.
 test.use({
-  extraHTTPHeaders: async ({ extraHTTPHeaders }, use) => {
-    await use({ ...extraHTTPHeaders, 'x-forwarded-for': '198.51.100.26' });
+  extraHTTPHeaders: async ({ extraHTTPHeaders }, provideHeaders) => {
+    await provideHeaders({ ...extraHTTPHeaders, 'x-forwarded-for': '198.51.100.26' });
   },
 });
 

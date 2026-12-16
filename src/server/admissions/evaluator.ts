@@ -2003,7 +2003,7 @@ async function evaluateExactScores(args: {
         proof: proof.normalizedPayload,
       }),
     });
-  } catch (error) {
+  } catch {
     return {
       institution: publicInstitutionShape(institution),
       linkedInstitutionId: institution.id,
@@ -2011,11 +2011,8 @@ async function evaluateExactScores(args: {
       kind: 'degraded',
       decision: 'unknown',
       confidence: 'low',
-      sourceLabel: 'אימות רשמי לא זמין',
-      explanation:
-        error instanceof Error
-          ? `לא הצלחנו לקבל אימות רשמי כרגע: ${error.message}`
-          : 'לא הצלחנו לקבל אימות רשמי כרגע.',
+      sourceLabel: 'נדרשת בדיקה מול המוסד',
+      explanation: 'כרגע אי אפשר לחשב את סיכויי הקבלה למסלול הזה.',
       nextAction: institution.calculatorUrl
         ? 'נסו שוב מאוחר יותר או בדקו ישירות במחשבון הרשמי.'
         : 'נסו שוב מאוחר יותר.',
@@ -2205,9 +2202,8 @@ function evaluateNonExactResult(args: {
       kind: 'tracked_missing_rule',
       decision: 'unknown',
       confidence: 'low',
-      sourceLabel: 'מיפוי המסלול טרם אומת',
-      explanation:
-        'המיפוי של מסלול מערכות המידע החד־חוגי הרגיל למחשבון הרשמי טרם אומת. לא ניתן לקבוע זכאות עבורו.',
+      sourceLabel: 'בדיקה מול החוג',
+      explanation: 'אי אפשר לחשב כאן את סיכויי הקבלה למסלול החד־חוגי הרגיל במערכות מידע.',
       nextAction:
         'בדקו את המסלול מול החוג. בחרו מסלול אחר רק אם זה המסלול שאליו אתם מתכוונים להירשם.',
       officialUrls: ['https://admissions.haifa.ac.il/computer-information-science/program/3218/'],
@@ -2249,12 +2245,8 @@ function evaluateNonExactResult(args: {
       kind: 'authority_unavailable',
       decision: 'unknown',
       confidence: 'low',
-      sourceLabel: 'האימות הרשמי טרם הושלם',
-      explanation:
-        entry.pairVerification?.state === 'exact'
-          ? 'תנאי המסלול נבדקו, אך עדיין חסר אימות עדכני של אתר המוסד. בדקו במוסד לפני הרשמה.'
-          : (entry.pairVerification?.reason ??
-            'עדיין אין מספיק מידע רשמי מאומת כדי להציג החלטת קבלה למסלול זה.'),
+      sourceLabel: 'נדרשת בדיקה מול המוסד',
+      explanation: 'אין כרגע מספיק מידע עדכני כדי לקבוע אם אתם עומדים בתנאי הקבלה.',
       nextAction: entry.pairVerification?.sourceUrl
         ? 'בדקו בינתיים ישירות במחשבון הרשמי של המוסד.'
         : 'בדקו בינתיים ישירות באתר המוסד.',
@@ -2273,9 +2265,8 @@ function evaluateNonExactResult(args: {
       kind: 'unsupported',
       decision: 'unknown',
       confidence: 'low',
-      sourceLabel: 'מחוץ להיקף האימות',
-      explanation:
-        'מסלולי אריאל ובר־אילן מוחרגים במפורש מפרויקט אימות המחשבונים הנוכחי, ולכן לא נציג עבורם תוצאת קבלה משוערת.',
+      sourceLabel: 'בדיקה באתר המוסד',
+      explanation: 'אי אפשר לחשב כאן את סיכויי הקבלה למסלול הזה.',
       nextAction: 'בדקו את תנאי הקבלה והמחשבון ישירות באתר המוסד.',
     };
   }
@@ -2288,10 +2279,10 @@ function evaluateNonExactResult(args: {
       kind: 'unsupported',
       decision: 'unknown',
       confidence: 'low',
-      sourceLabel: 'האתר חסום',
+      sourceLabel: 'בדיקה באתר המוסד',
       explanation:
         hebrewStudentText(entry.sourceTarget?.blockedReason) ??
-        'צריך לבדוק את התנאים ידנית באתר המוסד.',
+        'תנאי הקבלה העדכניים למסלול אינם זמינים כאן.',
       nextAction: hebrewStudentText(entry.sourceTarget?.nextAction) ?? 'בדקו ישירות באתר המוסד.',
     };
   }
@@ -2304,8 +2295,8 @@ function evaluateNonExactResult(args: {
       kind: 'degraded',
       decision: 'unknown',
       confidence: 'low',
-      sourceLabel: 'אימות רשמי לא זמין',
-      explanation: 'לא הצלחנו להשלים אימות עדכני של תנאי הקבלה.',
+      sourceLabel: 'נדרשת בדיקה מול המוסד',
+      explanation: 'ייתכן שתנאי הקבלה למסלול השתנו.',
       nextAction: 'נסו שוב מאוחר יותר או בדקו ישירות באתר המוסד.',
       degradationReason: 'source_stale',
     };
@@ -2654,10 +2645,8 @@ function evaluateNonExactResult(args: {
     const sourceBlocked =
       entry.evidence?.officialVerificationStatus.startsWith('blocked_') ?? false;
     const defaultExplanation = sourceBlocked
-      ? 'אתר המוסד חסום כרגע, לכן התוצאה מבוססת על נוסחת סכם ממופה ועל סף קבלה שנשמר בקטלוג, בלי אימות חי של אתר המוסד.'
-      : entry.capability === 'estimated'
-        ? 'התוצאה מבוססת על נוסחת סכם וסף קבלה שמופו מפרסום המוסד ונבדקו בקטלוג.'
-        : 'התוצאה מבוססת על נוסחת סכם ממופה וסף קבלה שנבדק בקטלוג, כשאתר המוסד מספק חלק מהמידע.';
+      ? 'זוהי הערכה בלבד. ייתכן שסף הקבלה השתנה.'
+      : 'ההשוואה לסף הקבלה היא הערכה בלבד. ייתכנו תנאי קבלה נוספים.';
     const defaultNextAction = sourceBlocked
       ? (entry.evidence?.nextAction ??
         'בדקו ישירות באתר המוסד או במחשבון הרשמי כשהוא זמין, לפני קבלת החלטה סופית.')
@@ -2676,11 +2665,7 @@ function evaluateNonExactResult(args: {
         kind: 'estimated',
         decision: evaluation.status === 'accepted' ? 'accepted' : 'below',
         confidence: sourceBlocked ? 'medium' : entry.capability === 'estimated' ? 'high' : 'medium',
-        sourceLabel: sourceBlocked
-          ? 'כלל קבלה ממופה, אתר המוסד חסום'
-          : entry.capability === 'estimated'
-            ? 'כלל קבלה ממופה'
-            : 'כלל קבלה ממופה מפרסום חלקי',
+        sourceLabel: 'הערכת סיכויי קבלה',
         explanation: evaluation.explanation ?? defaultExplanation,
         nextAction: defaultNextAction,
         score: evaluation.sekhem ?? undefined,
@@ -3529,9 +3514,9 @@ function unsupportedResult(
     sourceLabel: 'אין מספיק מידע',
     explanation:
       (institution.id === 'hit'
-        ? 'אין כרגע נוסחת קבלה מאומתת למסלול זה. בדקו את תנאי הקבלה באתר המוסד.'
+        ? 'אי אפשר לחשב כאן את סיכויי הקבלה למסלול הזה.'
         : entry.sourceTarget?.limitations[0]) ??
-      'אין כרגע מספיק מידע מאומת כדי לחשב תוצאה אמינה למסלול זה.',
+      'אין כרגע מספיק מידע כדי לחשב את סיכויי הקבלה למסלול הזה.',
     nextAction:
       institution.id === 'hit'
         ? 'בדקו את תנאי הקבלה באתר המוסד או במחשבון הרשמי.'
@@ -3558,14 +3543,14 @@ function trackedMissingRuleResult(
     kind: 'tracked_missing_rule',
     decision: 'unknown',
     confidence: evidence?.confidence ?? 'medium',
-    sourceLabel: 'חסר כלל רשמי ממופה',
-    explanation: 'עדיין חסר כלל רשמי כדי לתת החלטת קבלה.',
+    sourceLabel: 'בדיקה מול המוסד',
+    explanation: 'אין כרגע מספיק מידע כדי לקבוע אם אתם עומדים בתנאי הקבלה.',
     nextAction:
       hebrewStudentText(evidence?.nextAction) ??
       hebrewStudentText(entry.sourceTarget?.nextAction) ??
       (institution.id === 'ariel'
         ? 'בדקו את תנאי הקבלה ישירות באתר של אוניברסיטת אריאל.'
-        : 'צריך להשלים אימות רשמי לפני שנציג קבלה או דחייה.'),
+        : 'בררו במוסד מהם תנאי הקבלה למסלול.'),
     evidenceItemId: evidence?.itemId,
     evidenceItemName: evidence?.itemName,
     missingData,

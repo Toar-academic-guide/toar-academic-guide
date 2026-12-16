@@ -6,7 +6,10 @@ test.describe('durable URL model', () => {
   }) => {
     await page.goto('/app/profile');
     await page.getByLabel('ממוצע משוקלל כולל בונוסים', { exact: true }).fill('110.5');
-    await page.getByLabel('ממוצע בגרות רשמי של אוניברסיטת תל אביב (50–130)').fill('112.5');
+    const universityAverage = page.getByLabel('ממוצע בגרות רשמי של אוניברסיטת תל אביב (50–130)');
+    await expect(universityAverage).toBeHidden();
+    await page.getByText('ממוצעים רשמיים ונתוני קבלה (רשות)', { exact: true }).click();
+    await universityAverage.fill('112.5');
     await page.getByLabel('ממוצע בגרות או הנדסאי מוכר של בן־גוריון (50–130)').fill('110.25');
     await page.getByLabel('אישור תנאי הגשה לתל אביב').selectOption('false');
     await page.getByLabel('אישור דרישות שפה בבן־גוריון').selectOption('false');
