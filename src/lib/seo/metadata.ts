@@ -1,3 +1,4 @@
+import { institutionAdmissions } from '@/lib/institutionAdmissions';
 import fineArtsGuide from '@/data/fineArtsGuide.json';
 import type { Metadata } from 'next';
 import { cache } from 'react';
@@ -214,26 +215,17 @@ function pageMetadata(
 export async function buildInstitutionMetadata(id: string): Promise<Metadata> {
   const data = await getPublicInstitutionPageData(id);
   if (!data) return {};
-  const { institution, programs, officialProgrammes = [] } = data;
-  const count = programs.length + officialProgrammes.length;
-  const possibleCalculatorPrograms = programs.filter((program) =>
-    canLinkToSekhemCalculator(program, institution.id),
-  );
-  const offerings = possibleCalculatorPrograms.length ? await loadSekhemCalculatorOfferings() : [];
-  const hasCalculator = possibleCalculatorPrograms.some((program) =>
-    canLinkToSekhemCalculator(program, institution.id, offerings),
-  );
-  const scope =
-    count === 0
-      ? 'מידע על מסלולי הלימוד'
-      : count === 1
-        ? 'מסלול לימוד אחד'
-        : `${count} מסלולי לימוד`;
+  const { institution } = data;
+  const admissions = await institutionAdmissions(data);
   const title =
     (await buildUniqueTitles()).get(`institution:${id}`) ?? titleCandidates(institution.name)[0];
   return pageMetadata(
-    titleForCalculatorSupport(title, hasCalculator),
-    descriptionFor(`${scope} של ${institution.name}`, hasCalculator),
+    admissions.title &&
+      institution.name.startsWith(admissions.title.split(':')[0]) &&
+      admissions.title.length <= TITLE_BUDGET
+      ? admissions.title
+      : titleForCalculatorSupport(title, admissions.supported),
+    admissions.description,
     `/institutions/${encodeURIComponent(id)}`,
     await isIndexableInstitution(id),
     socialImage(shareCards.institutions),

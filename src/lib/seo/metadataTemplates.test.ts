@@ -37,13 +37,17 @@ function assertLimits(metadata: Metadata, canonical: string) {
     canonical === '/programs/economics' &&
     metadata.title === 'לימודי כלכלה 2027: תנאי קבלה, סכם והשוואה בין מוסדות';
   for (const text of [metadata.title, metadata.description]) {
-    expect(text).not.toMatch(/מתואם|מצרף|composite/i);
-    if (economicsComparison) {
-      expect(text).toMatch(/סכם/);
-    } else if (canonical === '/programs/industrial' && text === metadata.description) {
-      expect(text).toMatch(/^הנדסת תעשייה וניהול ב-8 מוסדות לימוד: סכם וסף קבלה,/);
+    if (canonical.startsWith('/institutions/')) {
+      expect(text).not.toMatch(/מצרף|composite/i);
     } else {
-      expect(text).not.toMatch(/סכם/);
+      expect(text).not.toMatch(/מתואם|מצרף|composite/i);
+      if (economicsComparison) {
+        expect(text).toMatch(/סכם/);
+      } else if (canonical === '/programs/industrial' && text === metadata.description) {
+        expect(text).toMatch(/^הנדסת תעשייה וניהול ב-8 מוסדות לימוד: סכם וסף קבלה,/);
+      } else {
+        expect(text).not.toMatch(/סכם/);
+      }
     }
     expect(text).not.toMatch(/\.\.\.|…|\s[-–:,]$/);
   }
@@ -154,9 +158,9 @@ describe('admission search templates', () => {
     assertLimits(metadata, '/programs/tau_law');
   });
 
-  it('includes the institution and both search phrases', async () => {
+  it('includes the institution and the supported calculator', async () => {
     const metadata = await buildInstitutionMetadata('tau');
-    for (const phrase of ['אוניברסיטת תל אביב', 'תנאי קבלה', 'סיכויי קבלה']) {
+    for (const phrase of ['אוניברסיטת תל אביב', 'תנאי קבלה', 'מחשבון סכם 2027']) {
       expect(metadata.title).toContain(phrase);
     }
     assertLimits(metadata, '/institutions/tau');

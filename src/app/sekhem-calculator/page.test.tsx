@@ -110,6 +110,23 @@ it('offers only programmes in the runtime evaluator catalogue and refreshes memb
   expect(ids()).not.toContain('tau_law');
 });
 
+it.each([
+  ['tau', 'tau_economics'],
+  ['bgu', 'bgu_psychology'],
+  ['huji', 'huji_medicine'],
+  ['haifa', 'haifa_cs'],
+])('opens an editable programme for the %s institution link', async (institution, program) => {
+  render(await Page({ searchParams: Promise.resolve({ institution }) }));
+  const select = screen.getByLabelText('תוכנית לימודים') as HTMLSelectElement;
+  expect(select.value).toBe(program);
+  expect(select.closest('details')?.open).toBe(true);
+});
+
+it('keeps an explicit programme when an institution is also specified', async () => {
+  render(await Page({ searchParams: Promise.resolve({ program: 'tau_cs', institution: 'tau' }) }));
+  expect((screen.getByLabelText('תוכנית לימודים') as HTMLSelectElement).value).toBe('tau_cs');
+});
+
 it('renders an indexable public calculator with absolute title and canonical metadata', async () => {
   render(await Page({ searchParams: Promise.resolve({}) }));
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(

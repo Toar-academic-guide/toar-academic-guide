@@ -267,6 +267,20 @@ export interface PublicInstitutionPageData {
   categoryPages?: CatalogueProgram[];
 }
 
+// Kinneret still links its software degree through a legacy engineering URL.
+export function linkedEngineeringName(program: CatalogueProgram) {
+  const provider = program.institutionId;
+  if (
+    provider !== 'kinneret' ||
+    program.id !== provider + '_engineering' ||
+    !isInstitutionCategory(program)
+  )
+    return;
+  return officialInstitutionProgrammes(provider, new Set()).find(
+    (p) => p.id === provider + '_softwareeng',
+  )?.name;
+}
+
 export async function getPublicProgramPageData(
   programId: string,
 ): Promise<PublicProgramPageData | null> {
@@ -301,8 +315,9 @@ export async function getPublicProgramPageData(
       ? `/programs/${encodeURIComponent(specific.id)}`
       : `/institutions/${encodeURIComponent(institution.id)}`;
   }
+  const displayName = linkedEngineeringName(program);
   return {
-    program: dataScienceProgramTitle(program),
+    program: displayName ? { ...program, name: displayName } : dataScienceProgramTitle(program),
     institutions,
     isGeneral,
     institutionProgramPaths,
@@ -315,13 +330,14 @@ export function dataScienceProgramTitle(program: CatalogueProgram) {
 }
 
 /** Presentation-only summaries; metadata and JSON-LD need only the page's relations. */
-export async function getPublicProgramRequirementSources({
-  program,
-  institutions,
-  isGeneral,
-  institutionProgramPaths,
-}: PublicProgramPageData): Promise<Record<string, PublicProgramRequirementSource>> {
-  const catalogue = await loadPublicCatalogue();
+export async function getPublicProgramRequirementSources(data: PublicProgramPageData) {
+  return programRequirementSources(data, await loadPublicCatalogue());
+}
+
+export function programRequirementSources(
+  { program, institutions, isGeneral, institutionProgramPaths }: PublicProgramPageData,
+  catalogue: Awaited<ReturnType<typeof loadPublicCatalogue>>,
+) {
   const institutionRequirementSources: Record<string, PublicProgramRequirementSource> = {};
   const genericRequirement = catalogueAdmissionRequirements()[0];
   const hasRequirements = (items: string[]) =>
@@ -547,6 +563,10 @@ export function publicInstitutionPrograms(
     ),
   );
   const generalPrograms = listedPrograms.filter((program) => {
+    // A combined degree can have a different name from the subject that links to it.
+    const degrees = catalogue.institutionProgramsByName.get(program.name);
+    if (degrees && [...degrees.values()].some((degree) => ownPrograms.includes(degree)))
+      return false;
     if (specificSubjects.has(`${program.type}:${catalogueSubjectName(program.id, program.name)}`))
       return false;
     if (program.institutionId || names.has(program.name)) return false;

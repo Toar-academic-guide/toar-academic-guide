@@ -386,14 +386,12 @@ describe('metadata', () => {
     expect(absoluteUrl('/institutions/tau')).toBe(`${SITE_URL}/institutions/tau`);
   });
 
-  it('builds institution-specific title, count, canonical and social metadata', async () => {
+  it('builds institution-specific title, admissions copy, canonical and social metadata', async () => {
     const data = (await getPublicInstitutionPageData('tau'))!;
     const meta = await buildInstitutionMetadata('tau');
-    expect(meta.title).toBe(`${data.institution.name}: תנאי קבלה וסיכויי קבלה`);
+    expect(meta.title).toBe(`${data.institution.name}: תנאי קבלה ומחשבון סכם 2027`);
     expect(meta.description).toContain(data.institution.name);
-    expect(meta.description).toContain(
-      `${data.programs.length + (data.officialProgrammes?.length ?? 0)} מסלולי לימוד`,
-    );
+    expect(meta.description).toContain('ציון התאמה');
     expect(meta.alternates).toEqual({ canonical: '/institutions/tau' });
     expect(meta.openGraph).toMatchObject({
       title: meta.title,
@@ -486,7 +484,7 @@ describe('metadata', () => {
     ]) {
       expect(metadata.title).not.toContain('סיכויי קבלה');
       expect(metadata.description).not.toContain('סיכויי קבלה');
-      expect(metadata.description).toContain('תנאי קבלה');
+      expect(metadata.description).toMatch(/תנאי קבלה|שלבי הקבלה/);
     }
 
     const supported = await buildProgramMetadata('haifa_cs');
@@ -574,7 +572,7 @@ describe('metadata', () => {
     },
   );
 
-  it('lists own programs first and makes every ordered program accessible with matching metadata and JSON-LD counts', async () => {
+  it('lists own programs first and makes every ordered program accessible with matching JSON-LD and no disclaimer', async () => {
     for (const institution of institutions) {
       const page = (await getPublicInstitutionPageData(institution.id))!;
       const own = page.programs.filter((program) => program.institutionId === institution.id);
@@ -585,10 +583,7 @@ describe('metadata', () => {
         general.some((program) => own.some((specific) => specific.name === program.name)),
       ).toBe(false);
       const metadata = await buildInstitutionMetadata(institution.id);
-      const count = page.programs.length + (page.officialProgrammes?.length ?? 0);
-      expect(metadata.description).toContain(
-        count === 1 ? 'מסלול לימוד אחד' : count ? `${count} מסלולי לימוד` : 'מידע על מסלולי הלימוד',
-      );
+      expect(metadata.description).not.toContain('התנאים המחייבים באתר המוסד');
       const markup = renderToStaticMarkup(
         await InstitutionPage({ params: Promise.resolve({ institutionId: institution.id }) }),
       );
@@ -596,14 +591,21 @@ describe('metadata', () => {
         page.programs.length + (page.categoryPages?.length ?? 0),
       );
       const ld = institutionLd(page).hasOfferCatalog;
-      expect(ld.numberOfItems).toBe(page.programs.length + (page.officialProgrammes?.length ?? 0));
-      expect(ld.itemListElement.map((item) => item.name)).toEqual(
-        [...page.programs, ...(page.officialProgrammes ?? [])].map((program) => program.name),
+      const doc = new DOMParser().parseFromString(markup, 'text/html');
+      const links = Array.from(doc.querySelectorAll('li[data-program] > a'));
+      expect(ld.numberOfItems).toBe(links.length);
+      expect(ld.itemListElement.map(({ item }) => item)).toEqual(
+        links.map((link) => {
+          const url = SITE_URL + link.getAttribute('href');
+          return {
+            '@type': 'EducationalOccupationalProgram',
+            '@id': url + '#program',
+            name: link.textContent,
+            url,
+            provider: { '@id': SITE_URL + '/institutions/' + institution.id + '#institution' },
+          };
+        }),
       );
-      expect(ld.itemListElement.map((item) => item.url)).toEqual([
-        ...page.programs.map((program) => `${SITE_URL}/programs/${program.id}`),
-        ...(page.officialProgrammes ?? []).map((p) => p.url),
-      ]);
       if (page.programs.length > 12) {
         expect(markup).toContain(
           page.programs.length === 13
@@ -639,11 +641,8 @@ describe('metadata', () => {
   }, 15_000);
 
   it('leads with real relation facts and keeps descriptions unique across indexable detail pages', async () => {
-    const institution = (await getPublicInstitutionPageData('tau'))!;
     expect((await buildInstitutionMetadata('tau')).description).toMatch(
-      new RegExp(
-        `^${institution.programs.length + (institution.officialProgrammes?.length ?? 0)} מסלולי לימוד`,
-      ),
+      /^תנאי הקבלה למסלולי הלימוד של אוניברסיטת תל אביב/,
     );
     expect((await buildProgramMetadata('tau_cs')).description).toMatch(
       /^מדעי המחשב באוניברסיטת תל אביב:/,

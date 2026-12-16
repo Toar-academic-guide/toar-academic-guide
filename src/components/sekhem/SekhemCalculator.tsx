@@ -97,10 +97,12 @@ function numericRowErrors(rows: BagrutSubjectRow[]): BagrutFieldErrors {
 export default function SekhemCalculator({
   offerings,
   initialProgramId,
+  showProgramPicker = false,
   profileEntry,
 }: {
   offerings: CalculatorOffering[];
   initialProgramId?: string;
+  showProgramPicker?: boolean;
   profileEntry?: {
     id: string;
     saved: CalculatorProfile;
@@ -671,8 +673,10 @@ export default function SekhemCalculator({
             </label>
           ))}
         </div>
-        <details className="mt-4">
-          <summary className="cursor-pointer py-2 text-sm">בחירת תחום לימודים</summary>
+        <details className="mt-4" open={showProgramPicker}>
+          <summary className="min-h-11 cursor-pointer content-center py-2 text-sm">
+            בחירת תחום לימודים
+          </summary>
           <label className="block text-sm">
             תוכנית לימודים
             <select
