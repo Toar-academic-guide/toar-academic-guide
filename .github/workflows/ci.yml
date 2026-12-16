@@ -206,7 +206,7 @@ jobs:
     services:
       postgres:
         # An empty image disables the service (GitHub workflow syntax).
-        image: ${{ (github.event_name != 'pull_request' || needs.production-sensitive-paths.outputs.docs_only != 'true') && 'postgres:16' || '' }}
+        image: ${{ (github.event_name != 'pull_request' || needs.production-sensitive-paths.outputs.docs_only != 'true') && 'public.ecr.aws/docker/library/postgres:16' || '' }}
         env:
           POSTGRES_DB: toar_academic_guide_ci
           POSTGRES_USER: postgres
