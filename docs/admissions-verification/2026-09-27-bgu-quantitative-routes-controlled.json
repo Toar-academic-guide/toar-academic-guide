@@ -102,7 +102,7 @@
   {
     "fixtureId": "economics__bgu:eligible:2026-2027",
     "pairId": "economics__bgu",
-    "checkedAt": "2026-09-27T16:48:29.919Z",
+    "checkedAt": "2026-12-16T07:42:03.566Z",
     "sourceFingerprint": "sha256:4484cf94ded9f5430b2a25f0ff0120a61d5571826003601a62417746fa5e2ad8",
     "expectedScore": 879,
     "actualScore": 879,
@@ -113,24 +113,20 @@
     "proofStatus": "succeeded",
     "requestMetadata": [
       {
-        "endpoint": "https://bgu4u22.bgu.ac.il/apex/10g/candidate_site/GetRdpData/?p_lang=he&p_year=2027&p_semester=1&p_dep1=142&p_pat1=3",
-        "status": 200,
-        "contentType": "application/json"
+        "endpoint": "https://bgu4u22.bgu.ac.il/apex/10g/candidate_site/GetRdpData/?p_lang=he&p_year=2027&p_semester=1&p_dep1=142&p_pat1=3"
       },
       {
-        "endpoint": "https://bgu4u.bgu.ac.il/pls/rgwp/!rg.acc_SubmiTevaSekem",
-        "status": 200,
-        "contentType": "text/html; charset=ISO-8859-8-I"
+        "endpoint": "https://bgu4u.bgu.ac.il/pls/rgwp/!rg.acc_SubmiTevaSekem"
       }
     ]
   },
   {
     "fixtureId": "economics__bgu:below:2026-2027",
     "pairId": "economics__bgu",
-    "checkedAt": "2026-09-27T16:48:30.093Z",
+    "checkedAt": "2026-12-16T07:42:03.716Z",
     "sourceFingerprint": "sha256:4484cf94ded9f5430b2a25f0ff0120a61d5571826003601a62417746fa5e2ad8",
-    "expectedScore": 486,
-    "actualScore": 486,
+    "expectedScore": 466,
+    "actualScore": 466,
     "expectedVerdict": "below",
     "actualVerdict": "below",
     "scoreMatches": true,
@@ -138,21 +134,17 @@
     "proofStatus": "succeeded",
     "requestMetadata": [
       {
-        "endpoint": "https://bgu4u22.bgu.ac.il/apex/10g/candidate_site/GetRdpData/?p_lang=he&p_year=2027&p_semester=1&p_dep1=142&p_pat1=3",
-        "status": 200,
-        "contentType": "application/json"
+        "endpoint": "https://bgu4u22.bgu.ac.il/apex/10g/candidate_site/GetRdpData/?p_lang=he&p_year=2027&p_semester=1&p_dep1=142&p_pat1=3"
       },
       {
-        "endpoint": "https://bgu4u.bgu.ac.il/pls/rgwp/!rg.acc_SubmiTevaSekem",
-        "status": 200,
-        "contentType": "text/html; charset=ISO-8859-8-I"
+        "endpoint": "https://bgu4u.bgu.ac.il/pls/rgwp/!rg.acc_SubmiTevaSekem"
       }
     ]
   },
   {
     "fixtureId": "bgu_economics__bgu:eligible:2026-2027",
     "pairId": "bgu_economics__bgu",
-    "checkedAt": "2026-09-27T16:48:30.357Z",
+    "checkedAt": "2026-12-16T07:42:03.566Z",
     "sourceFingerprint": "sha256:4484cf94ded9f5430b2a25f0ff0120a61d5571826003601a62417746fa5e2ad8",
     "expectedScore": 879,
     "actualScore": 879,
@@ -163,24 +155,20 @@
     "proofStatus": "succeeded",
     "requestMetadata": [
       {
-        "endpoint": "https://bgu4u22.bgu.ac.il/apex/10g/candidate_site/GetRdpData/?p_lang=he&p_year=2027&p_semester=1&p_dep1=142&p_pat1=3",
-        "status": 200,
-        "contentType": "application/json"
+        "endpoint": "https://bgu4u22.bgu.ac.il/apex/10g/candidate_site/GetRdpData/?p_lang=he&p_year=2027&p_semester=1&p_dep1=142&p_pat1=3"
       },
       {
-        "endpoint": "https://bgu4u.bgu.ac.il/pls/rgwp/!rg.acc_SubmiTevaSekem",
-        "status": 200,
-        "contentType": "text/html; charset=ISO-8859-8-I"
+        "endpoint": "https://bgu4u.bgu.ac.il/pls/rgwp/!rg.acc_SubmiTevaSekem"
       }
     ]
   },
   {
     "fixtureId": "bgu_economics__bgu:below:2026-2027",
     "pairId": "bgu_economics__bgu",
-    "checkedAt": "2026-09-27T16:48:30.530Z",
+    "checkedAt": "2026-12-16T07:42:03.716Z",
     "sourceFingerprint": "sha256:4484cf94ded9f5430b2a25f0ff0120a61d5571826003601a62417746fa5e2ad8",
-    "expectedScore": 486,
-    "actualScore": 486,
+    "expectedScore": 466,
+    "actualScore": 466,
     "expectedVerdict": "below",
     "actualVerdict": "below",
     "scoreMatches": true,
@@ -188,14 +176,10 @@
     "proofStatus": "succeeded",
     "requestMetadata": [
       {
-        "endpoint": "https://bgu4u22.bgu.ac.il/apex/10g/candidate_site/GetRdpData/?p_lang=he&p_year=2027&p_semester=1&p_dep1=142&p_pat1=3",
-        "status": 200,
-        "contentType": "application/json"
+        "endpoint": "https://bgu4u22.bgu.ac.il/apex/10g/candidate_site/GetRdpData/?p_lang=he&p_year=2027&p_semester=1&p_dep1=142&p_pat1=3"
       },
       {
-        "endpoint": "https://bgu4u.bgu.ac.il/pls/rgwp/!rg.acc_SubmiTevaSekem",
-        "status": 200,
-        "contentType": "text/html; charset=ISO-8859-8-I"
+        "endpoint": "https://bgu4u.bgu.ac.il/pls/rgwp/!rg.acc_SubmiTevaSekem"
       }
     ]
   },

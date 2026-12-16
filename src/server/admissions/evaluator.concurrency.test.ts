@@ -41,9 +41,9 @@ const feed = {
   ],
 };
 
-function freshness() {
+function freshness(selected = programs) {
   return new Map(
-    programs.map((program) => {
+    selected.map((program) => {
       const artifact = getProgramVerificationArtifact(`${program.id}__huji`)!;
       const sourceId = artifact.contract.source.targetId;
       return [
@@ -82,6 +82,38 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe('real evaluator shared HUJI transport', () => {
+  it('uses the weighted data science cutoff after clearing the legacy threshold', async () => {
+    const program = getStaticCataloguePrograms().find((row) => row.id === 'huji_datascience')!;
+    expect(program.thresholds?.huji).toBeNull();
+    const config = getHujiProgramConfig(program.id);
+    const source = {
+      hogimInfoObj: [{ track_number: config.trackNumber, hog_regType: config.formulaType }],
+      currentYearObj: [
+        {
+          track_number: config.trackNumber,
+          safAccept: config.acceptance,
+          safReject: config.rejection,
+          direct_pet: '675',
+        },
+      ],
+      formulasObj: psychologyFeed.formulasObj,
+    };
+    for (const bagrut of [80, 110]) {
+      const report = await evaluateAdmissionsForProgram({
+        program,
+        institutions,
+        now,
+        input: { degreeId: program.id, bagrut, psychometric: 675 },
+        fetcher: async () => new Response(JSON.stringify(source)),
+        freshnessStatesBySourceId: freshness([program]),
+      });
+      const result = report.results.find((row) => row.linkedInstitutionId === 'huji')!;
+      expect(result.threshold).toBe(20.75);
+      expect(result.score).toBeCloseTo(hujiFormulaScore(2, 675, bagrut), 1);
+      expect(result.decision === 'accepted').toBe(bagrut === 110);
+    }
+  });
+
   it('fetches two programmes across two evaluation requests once, then reloads after five minutes', async () => {
     expect(programs).toHaveLength(2);
     const fetcher = vi

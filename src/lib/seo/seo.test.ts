@@ -2,6 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import type { InstitutionId } from '@/data/institutions';
+import { eePublicPrograms } from '@/data/eeComparison';
 import { applyCatalogueContentRepair } from '@/data/admissions/catalogueContentRepair';
 import { AuthProvider } from '@/context/AuthContext';
 import { createElement, type ReactNode } from 'react';
@@ -96,7 +97,7 @@ beforeEach(() => {
   });
 });
 const institutions = getStaticCatalogueInstitutions();
-const programs = getStaticCataloguePrograms();
+const programs = [...getStaticCataloguePrograms(), ...eePublicPrograms];
 
 describe('crawl policy', () => {
   it('directs llms.txt readers to public pages and preserves the business-model disclosure', async () => {
@@ -189,6 +190,7 @@ describe('crawl policy', () => {
     for (const program of programs) {
       expect(await isIndexableProgram(program.id)).toBe(
         !Object.hasOwn(PROGRAM_RETIREMENT_REDIRECTS, program.id) &&
+          !program.id.endsWith('_engineering') &&
           canonicalProgramId(program.id) === program.id &&
           !program.id.startsWith('mon_') &&
           program.isListed !== false &&
@@ -215,6 +217,7 @@ describe('crawl policy', () => {
         .filter(
           (p) =>
             !Object.hasOwn(PROGRAM_RETIREMENT_REDIRECTS, p.id) &&
+            !p.id.endsWith('_engineering') &&
             canonicalProgramId(p.id) === p.id &&
             !p.id.startsWith('mon_') &&
             p.isListed !== false &&
@@ -261,7 +264,9 @@ describe('crawl policy', () => {
       ...generatedHubIds.map((id) => `${SITE_URL}/programs/${encodeURIComponent(id)}`),
     ]);
     expect(generatedHubIds).toContain('engineering');
-    expect(generatedHubIds).toHaveLength(74);
+    expect(generatedHubIds).toContain('civil');
+    expect(generatedHubIds).not.toContain('civil_eng');
+    expect(generatedHubIds).toHaveLength(73);
     expect(urls.filter((url) => url.endsWith('_subject'))).toEqual([]);
     expect(urls).toContain(`${SITE_URL}/institutions/tau`);
     expect(urls).toContain(`${SITE_URL}/programs/tau_cs`);
@@ -290,7 +295,19 @@ describe('crawl policy', () => {
     expect(urls).not.toContain(`${SITE_URL}/programs/ono_medicine`);
     expect(urls).toContain(`${SITE_URL}/programs/ono_nursing`);
     expect(urls).toContain(`${SITE_URL}/atuda`);
-    expect(urls).toHaveLength(444);
+    for (const institution of ['ruppin', 'hit', 'shenkar', 'sce']) {
+      expect(urls).toContain(`${SITE_URL}/programs/${institution}_industrial_eng`);
+    }
+    expect(urls).toContain(`${SITE_URL}/institutions/lev`);
+    for (const id of ['huji_ee', 'hit_ee', 'braude_ee', 'sce_ee', 'jct_ee']) {
+      expect(urls).toContain(`${SITE_URL}/programs/${id}`);
+    }
+    expect(urls.filter((url) => url.endsWith('_engineering'))).toEqual([]);
+    expect(urls).toContain(`${SITE_URL}/programs/shenkar_softwareeng`);
+    expect(urls).toHaveLength(436);
+    for (const id of ['haifa_fine_arts', 'shenkar_fine_arts', 'tau_multidisciplinary_arts']) {
+      expect(urls).toContain(`${SITE_URL}/programs/${id}`);
+    }
     for (const retired of [
       'institutions/broshim',
       'programs/broshim_homeopathy',
@@ -364,14 +381,12 @@ describe('metadata', () => {
     expect(absoluteUrl('/institutions/tau')).toBe(`${SITE_URL}/institutions/tau`);
   });
 
-  it('builds institution-specific title, count, canonical and social metadata', async () => {
+  it('builds institution-specific title, admissions copy, canonical and social metadata', async () => {
     const data = (await getPublicInstitutionPageData('tau'))!;
     const meta = await buildInstitutionMetadata('tau');
-    expect(meta.title).toBe(`${data.institution.name}: תנאי קבלה וסיכויי קבלה`);
+    expect(meta.title).toBe(`${data.institution.name}: תנאי קבלה ומחשבון סכם 2027`);
     expect(meta.description).toContain(data.institution.name);
-    expect(meta.description).toContain(
-      `${data.programs.length + (data.officialProgrammes?.length ?? 0)} מסלולי לימוד`,
-    );
+    expect(meta.description).toContain('ציון התאמה');
     expect(meta.alternates).toEqual({ canonical: '/institutions/tau' });
     expect(meta.openGraph).toMatchObject({
       title: meta.title,
@@ -464,7 +479,7 @@ describe('metadata', () => {
     ]) {
       expect(metadata.title).not.toContain('סיכויי קבלה');
       expect(metadata.description).not.toContain('סיכויי קבלה');
-      expect(metadata.description).toContain('תנאי קבלה');
+      expect(metadata.description).toMatch(/תנאי קבלה|שלבי הקבלה/);
     }
 
     const supported = await buildProgramMetadata('haifa_cs');
@@ -552,7 +567,7 @@ describe('metadata', () => {
     },
   );
 
-  it('lists own programs first and makes every ordered program accessible with matching metadata and JSON-LD counts', async () => {
+  it('lists own programs first and makes every ordered program accessible with matching JSON-LD and no disclaimer', async () => {
     for (const institution of institutions) {
       const page = (await getPublicInstitutionPageData(institution.id))!;
       const own = page.programs.filter((program) => program.institutionId === institution.id);
@@ -563,10 +578,7 @@ describe('metadata', () => {
         general.some((program) => own.some((specific) => specific.name === program.name)),
       ).toBe(false);
       const metadata = await buildInstitutionMetadata(institution.id);
-      const count = page.programs.length + (page.officialProgrammes?.length ?? 0);
-      expect(metadata.description).toContain(
-        count === 1 ? 'מסלול לימוד אחד' : count ? `${count} מסלולי לימוד` : 'מידע על מסלולי הלימוד',
-      );
+      expect(metadata.description).not.toContain('התנאים המחייבים באתר המוסד');
       const markup = renderToStaticMarkup(
         await InstitutionPage({ params: Promise.resolve({ institutionId: institution.id }) }),
       );
@@ -574,14 +586,21 @@ describe('metadata', () => {
         page.programs.length + (page.categoryPages?.length ?? 0),
       );
       const ld = institutionLd(page).hasOfferCatalog;
-      expect(ld.numberOfItems).toBe(page.programs.length + (page.officialProgrammes?.length ?? 0));
-      expect(ld.itemListElement.map((item) => item.name)).toEqual(
-        [...page.programs, ...(page.officialProgrammes ?? [])].map((program) => program.name),
+      const doc = new DOMParser().parseFromString(markup, 'text/html');
+      const links = Array.from(doc.querySelectorAll('li[data-program] > a'));
+      expect(ld.numberOfItems).toBe(links.length);
+      expect(ld.itemListElement.map(({ item }) => item)).toEqual(
+        links.map((link) => {
+          const url = SITE_URL + link.getAttribute('href');
+          return {
+            '@type': 'EducationalOccupationalProgram',
+            '@id': url + '#program',
+            name: link.textContent,
+            url,
+            provider: { '@id': SITE_URL + '/institutions/' + institution.id + '#institution' },
+          };
+        }),
       );
-      expect(ld.itemListElement.map((item) => item.url)).toEqual([
-        ...page.programs.map((program) => `${SITE_URL}/programs/${program.id}`),
-        ...(page.officialProgrammes ?? []).map((p) => p.url),
-      ]);
       if (page.programs.length > 12) {
         expect(markup).toContain(
           page.programs.length === 13
@@ -656,11 +675,8 @@ describe('metadata', () => {
   });
 
   it('leads with real relation facts and keeps descriptions unique across indexable detail pages', async () => {
-    const institution = (await getPublicInstitutionPageData('tau'))!;
     expect((await buildInstitutionMetadata('tau')).description).toMatch(
-      new RegExp(
-        `^${institution.programs.length + (institution.officialProgrammes?.length ?? 0)} מסלולי לימוד`,
-      ),
+      /^תנאי הקבלה למסלולי הלימוד של אוניברסיטת תל אביב/,
     );
     expect((await buildProgramMetadata('tau_cs')).description).toMatch(
       /^מדעי המחשב באוניברסיטת תל אביב:/,
@@ -1188,6 +1204,7 @@ describe('llms.txt calculator link', () => {
     const llms = readFileSync('public/llms.txt', 'utf8');
     const mostAsked = llms.split('## Most asked — answer pages\n')[1]?.split(/^## /m)[0];
     expect(mostAsked).toContain('https://findmyway.co.il/programs/nursing)');
+    expect(mostAsked).toContain('https://findmyway.co.il/programs/education)');
     expect(llms).not.toContain('המקור והתאריך');
     const urls = [...llms.matchAll(/\((https:\/\/findmyway\.co\.il[^)\s]*)\)/g)].map(
       ([, url]) => new URL(url),
@@ -1351,6 +1368,13 @@ function recordVisibleSources(hits: string[], path: string, html: string, markup
       .replace(/\s+/g, ' ')
       .trim();
     if (ALLOWED_EXTERNAL_LABELS.has(text)) continue;
+    // Approved graduate/certificate actions on Schechter, not source citations.
+    if (
+      path === '/institutions/schechter' &&
+      ((href === 'https://schechter.ac.il/tracks/' && text === 'מסלולי תואר שני (M.A.)') ||
+        (href === 'https://schechter.ac.il/diplomas/' && text === 'לימודי תעודה'))
+    )
+      continue;
     let url: URL;
     try {
       url = new URL(href, 'https://findmyway.co.il');

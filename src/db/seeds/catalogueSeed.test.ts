@@ -1,4 +1,5 @@
 import { allPrograms } from '@/data/degrees';
+import { ISSUE_370_CORRECTIONS } from '@/data/admissions/issue370Corrections';
 import { collegeProgrammes } from '@/data/degrees/collegeProgrammes';
 import {
   buildFormulaBackedPairInventory,
@@ -406,6 +407,15 @@ describe('catalogueSeed', () => {
 
   it('keeps the Haifa programmes as sekhem seed records with thresholds', () => {
     const payload = buildCatalogueSeed();
+    const notes = ISSUE_370_CORRECTIONS.find((row) => row.programId === 'haifa_economics')!.notes;
+    expect(
+      payload.admissionRequirements.find((row) => row.id === 'haifa_economics:haifa')
+        ?.specificAdmissionNotes,
+    ).toEqual(notes);
+    expect(
+      payload.requirementVersions.find((row) => row.id === 'haifa_economics:haifa:v1')
+        ?.specificAdmissionNotes,
+    ).toEqual(notes);
     const haifaProgramIds = [
       'haifa_cs',
       'haifa_psychology',

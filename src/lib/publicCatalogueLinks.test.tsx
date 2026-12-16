@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { unstable_getResponseFromNextConfig } from 'next/experimental/testing/server';
+import nextConfig from '../../next.config';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { prerender } from 'react-dom/static';
 import { describe, expect, it, vi } from 'vitest';
@@ -37,7 +39,7 @@ const queries = vi.hoisted(() => ({
 vi.mock('@/server/catalogue/queries', () => queries);
 queries.listCataloguePrograms.mockImplementation(async () => ({
   data: getStaticCataloguePrograms(),
-  meta: {},
+  meta: { catalogueSource: 'static' },
 }));
 queries.listCatalogueInstitutions.mockImplementation(async () => ({
   data: getStaticCatalogueInstitutions(),
@@ -55,6 +57,36 @@ function paths(markup: string): string[] {
 }
 
 describe('server-rendered crawl paths', () => {
+  it('shows Shenkar admission routes on the software engineering hub and degree page', async () => {
+    const hub = await ssr(
+      await ProgramPage({ params: Promise.resolve({ programId: 'softwareeng' }) }),
+    );
+    const degree = await ssr(
+      await ProgramPage({ params: Promise.resolve({ programId: 'shenkar_softwareeng' }) }),
+    );
+    expect(paths(hub)).toContain('/programs/afeka_softwareeng');
+    expect(paths(hub)).toContain('/programs/shenkar_softwareeng');
+    expect(degree).toContain('B.Sc.');
+    expect(paths(degree)).toContain('/institutions/shenkar');
+    expect(paths(degree).some((path) => path.includes('calculator'))).toBe(false);
+    for (const page of [hub, degree]) {
+      const text = page.replace(/<[^>]*>/g, '');
+      expect(text).toContain('4 או 5 יחידות במתמטיקה');
+      expect(text).toContain('ממוצע 80 לפחות ופסיכומטרי 580 לפחות');
+      expect(text).toContain('ללא פסיכומטרי: בגרות מלאה בממוצע 90 לפחות');
+      expect(text).toContain('ממוצע דיפלומה 80 לפחות בבחינות החיצוניות');
+      expect(text).toContain('פרויקט גמר');
+      expect(text).toContain('ממוצע שנתי 75 לפחות וממוצע בגרות 70 לפחות');
+      expect(text).toContain('סיווג במתמטיקה ובפיזיקה');
+      expect(text).toContain('רמה 0');
+      expect(text).toContain('ציון 65 לפחות');
+      expect(text).toContain('שליטה בעברית');
+      expect(text).toContain('ועדת חריגים');
+      expect(text).not.toMatch(/מקור|נבדק|עודכן לאחרונה/);
+      expect(paths(page).some((path) => path.includes('shenkar.ac.il'))).toBe(false);
+    }
+  });
+
   it('includes the prep answer and seven-row comparison in initial HTML', async () => {
     const html = await ssr(await ProgramPage({ params: Promise.resolve({ programId: 'prep' }) }));
     expect(html).toContain('מכינה קדם־אקדמית יכולה לפתוח דרך לתואר');
@@ -76,6 +108,7 @@ describe('server-rendered crawl paths', () => {
 
   it.each([
     ['achva', 'achva_psychology', 'psychology'],
+    ['shenkar', 'shenkar_softwareeng', 'softwareeng'],
     ['beit_berl', 'beit_berl_early_childhood', 'early_childhood'],
     ['david_yellin', 'david_yellin_early_childhood', 'early_childhood'],
   ])(
@@ -212,6 +245,8 @@ describe('server-rendered crawl paths', () => {
     const related = await getPublicRelatedPrograms('tau_cs');
     const hrefs = paths(renderToStaticMarkup(<RelatedPrograms {...related} />));
     expect(hrefs).toContain('/programs/cs');
+    expect(hrefs).toContain('/programs/hit_cs');
+    expect(hrefs).toContain('/programs/ruppin_cs');
     expect(related.programs).toHaveLength(8);
     expect(hrefs).not.toContain('/programs/tau_cs');
     expect(hrefs).not.toContain('/programs/mta_cs');
@@ -239,14 +274,143 @@ describe('server-rendered crawl paths', () => {
   // built from one institution's programme id (`<programme>_subject`), so they
   // have no public hub and their programmes show no related block (as on prod).
   const UNPUBLISHED_SUBJECT_PROGRAMS = [
-    'bezalel_graphic_design',
     'beit_berl_graphic_design',
     'tiltan_graphic_design',
     'danon_culinary',
     'hackeru_cs',
-    'jerusalem_academy_dance',
+    'minshar_dance',
+    'ramat_gan_business',
     'reichman_infosystems',
   ];
+
+  it('links the specific Bezalel B.Des. through visual communication and keeps the old URL', async () => {
+    const related = await getPublicRelatedPrograms('bezalel_graphic_design');
+    expect(related.hub?.id).toBe('visual_comm');
+    const html = renderToStaticMarkup(
+      await ProgramPage({ params: Promise.resolve({ programId: 'visual_comm' }) }),
+    );
+    expect(paths(html)).toContain('/programs/bezalel_graphic_design');
+    const degree = renderToStaticMarkup(
+      await ProgramPage({ params: Promise.resolve({ programId: 'bezalel_graphic_design' }) }),
+    );
+    expect(degree).toContain('B.Des.');
+    expect(degree).toContain('תיק של');
+    expect(degree).not.toContain('Evidence points');
+    expect(degree).not.toContain('למחשבון המכללה');
+    expect(degree).not.toContain('/sekhem-calculator?');
+  });
+
+  it('keeps the approved broad and vocational records out of mismatched degree hubs', async () => {
+    for (const [hub, excluded] of [
+      [
+        'graphic_design',
+        ['bezalel_graphic_design', 'beit_berl_graphic_design', 'tiltan_graphic_design'],
+      ],
+      ['visual_comm', ['beit_berl_graphic_design', 'tiltan_graphic_design']],
+      ['culinary_arts', ['danon_culinary']],
+      ['infosystems', ['reichman_infosystems']],
+      ['cs', ['hackeru_cs', 'bishulim_cs', 'beit_zvi_cs', 'wingate_cs', 'johnbryce_cs']],
+      ['business', ['tlvyaffo_business', 'ramat_gan_business']],
+      ['dance', ['minshar_dance']],
+      ['medicine', ['reidman_medicine']],
+    ] as const) {
+      const html = renderToStaticMarkup(
+        await ProgramPage({ params: Promise.resolve({ programId: hub }) }),
+      );
+      for (const id of excluded) expect(paths(html), hub).not.toContain('/programs/' + id);
+    }
+    const culinary = renderToStaticMarkup(
+      await ProgramPage({ params: Promise.resolve({ programId: 'culinary_arts' }) }),
+    );
+    expect(paths(culinary)).toContain('/programs/danon_culinary_arts');
+  });
+
+  it.each([
+    ['cs', ['hit_cs', 'ruppin_cs']],
+    ['datascience', ['technion_datascience']],
+    ['business', ['peres_business', 'netanya_business', 'mon_12341126565_business']],
+    ['dance', ['jerusalem_academy_dance', 'seminar_dance']],
+  ] as const)('links the approved %s programmes in server HTML', async (programId, ids) => {
+    const html = await ssr(await ProgramPage({ params: Promise.resolve({ programId }) }));
+    for (const id of ids) {
+      expect(paths(html)).toContain('/programs/' + id);
+      if (programId === 'business') {
+        // One institution-list link and one admissions card title.
+        expect(paths(html).filter((path) => path === '/programs/' + id)).toHaveLength(2);
+      }
+      expect((await getPublicProgramPageData(id))?.program.id).toBe(id);
+      expect((await getPublicRelatedPrograms(id)).hub?.id).toBe(programId);
+    }
+  });
+
+  it('matches provider-suffixed database titles and the legacy CLB provider without duplicating cards', async () => {
+    const programs = getStaticCataloguePrograms();
+    const ruppin = programs.find((p) => p.id === 'ruppin_cs')!;
+    const clb = programs.find((p) => p.id === 'ramat_gan_business')!;
+    const data = [
+      ...programs.filter((p) => p !== ruppin),
+      { ...ruppin, name: 'מדעי המחשב - המרכז האקדמי רופין' },
+      {
+        ...ruppin,
+        name: 'מדעי המחשב - HIT',
+        id: 'hit_cs',
+        institutionId: 'hit',
+        linkedInstitutionIds: ['hit'],
+      },
+      {
+        ...clb,
+        id: 'mon_12341126565_business',
+        institutionId: 'mon_12341126565',
+        linkedInstitutionIds: ['mon_12341126565'],
+        admissionRequirements: ['obsolete CLB requirement'],
+      },
+    ];
+    queries.listCataloguePrograms.mockResolvedValue({
+      data,
+      meta: { catalogueSource: 'database' },
+    });
+    try {
+      const cs = await getPublicProgramPageData('cs');
+      expect(cs?.institutionProgramPaths).toMatchObject({
+        hit: '/programs/hit_cs',
+        ruppin: '/programs/ruppin_cs',
+      });
+      const business = await ssr(
+        await ProgramPage({ params: Promise.resolve({ programId: 'business' }) }),
+      );
+      expect(paths(business).filter((href) => href.endsWith('12341126565_business'))).toHaveLength(
+        2,
+      );
+      expect(paths(business)).not.toContain('/programs/ramat_gan_business');
+      expect(business).not.toContain('obsolete CLB requirement');
+    } finally {
+      queries.listCataloguePrograms.mockResolvedValue({
+        data: programs,
+        meta: { catalogueSource: 'static' },
+      });
+    }
+  });
+
+  it('keeps the same single CLB destination on the institution and business pages', async () => {
+    const institution = await getPublicInstitutionPageData('ramat_gan');
+    const business = await getPublicProgramPageData('business');
+    const ids = institution!.programs.map((p) => p.id);
+    expect(ids).toContain('mon_12341126565_business');
+    expect(ids).not.toContain('ramat_gan_business');
+    expect(business!.institutionProgramPaths.ramat_gan).toBe('/programs/mon_12341126565_business');
+    expect((await getPublicProgramPageData('ramat_gan_business'))?.program.id).toBe(
+      'ramat_gan_business',
+    );
+    const metadata = await generateMetadata({ params: Promise.resolve({ programId: 'business' }) });
+    expect(metadata.description).toContain(`ב-${business!.institutions.length} מוסדות לימוד`);
+  });
+
+  it('uses singular and plural programme counts in subject descriptions', async () => {
+    const description = async (programId: string) =>
+      (await generateMetadata({ params: Promise.resolve({ programId }) })).description;
+    expect(await description('chemistry')).toContain('במסלול לימוד אחד');
+    expect(await description('infosystems')).toContain('ב-2 מסלולי לימוד');
+  });
 
   it('links Reidman to the complementary-medicine hub and its new school siblings', async () => {
     const related = await getPublicRelatedPrograms('reidman_medicine');
@@ -279,7 +443,7 @@ describe('server-rendered crawl paths', () => {
     }
   });
 
-  it('gives every other institution program a reachable subject hub and all available siblings up to eight', async () => {
+  it('links every other programme to its hub and up to eight siblings, or the complete EE comparison', async () => {
     const source = getStaticCataloguePrograms().filter(
       (program) =>
         program.institutionId &&
@@ -298,7 +462,8 @@ describe('server-rendered crawl paths', () => {
         expect(hrefs, program.id).toContain(`/programs/${related.hub!.id}`);
       else expect(hrefs, program.id).not.toContain(`/programs/${related.hub!.id}`);
       expect(hrefs, program.id).not.toContain(`/programs/${program.id}`);
-      expect(related.programs.length).toBeLessThanOrEqual(8);
+      const limit = related.hub!.id === 'ee' ? 10 : 8;
+      expect(related.programs.length).toBeLessThanOrEqual(limit);
       const institutions = getStaticCatalogueInstitutions();
       const subjectName = (p: typeof program) =>
         institutionProgramName(
@@ -314,14 +479,14 @@ describe('server-rendered crawl paths', () => {
           .map((p) => p.institutionId),
       ).size;
       expect(related.programs.length, program.id).toBeGreaterThanOrEqual(
-        Math.min(8, sameNameSiblings),
+        Math.min(limit, sameNameSiblings),
       );
       const available = new Set(
         related
           .hub!.programs.filter((p) => p.institutionId && p.institutionId !== program.institutionId)
           .map((p) => p.institutionId),
       ).size;
-      expect(related.programs.length, program.id).toBe(Math.min(8, available));
+      expect(related.programs.length, program.id).toBe(Math.min(limit, available));
       expect(new Set(related.programs.map((p) => p.institutionId)).size).toBe(
         related.programs.length,
       );
@@ -329,20 +494,71 @@ describe('server-rendered crawl paths', () => {
     }
   });
 
-  it('renders missing engineering hubs from real catalogue programs with a self-canonical', async () => {
+  it('renders the engineering answer, six degree fields and matching structured links', async () => {
     const params = Promise.resolve({ programId: 'engineering' });
     const html = renderToStaticMarkup(await ProgramPage({ params }));
     expect(html).toContain('הנדסה וטכנולוגיה');
-    expect(paths(html)).toContain('/programs/huji_engineering');
-    expect(paths(html)).toContain('/programs/tau_engineering');
+    expect(html).toMatch(/<\/h1><p[^>]*>לימודי הנדסה מתחילים בבחירת תחום/);
+    expect(html).not.toMatch(/מקור|התנאים המחייבים|אין הבטחת קבלה|יש לבדוק באתר המוסד|FAQPage/);
+    expect(paths(html).filter((path) => path.endsWith('_engineering'))).toEqual([]);
+    const table = html.split('<tbody')[1].split('</tbody>')[0];
+    const fields = ['ee', 'industrial', 'civil', 'biomedical', 'softwareeng', 'chemical_eng'];
+    const rows = table.split('<tr').slice(1);
+    expect(rows).toHaveLength(fields.length);
+    for (const [i, field] of fields.entries()) {
+      const hub = await getPublicSubjectHub(field);
+      const [url, ...programmes] = paths(rows[i]);
+      expect(url).toBe(`/programs/${field}`);
+      expect(programmes.sort()).toEqual(hub!.hub.programs.map((p) => `/programs/${p.id}`).sort());
+    }
+    expect(paths(html.split('</table>')[1])).toEqual([
+      '/programs/cyber',
+      '/programs/softwareeng',
+      '/programs/cs',
+      '/calculator',
+    ]);
+    const graph = JSON.parse(
+      html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1],
+    );
+    expect(graph['@graph']).toEqual([
+      {
+        '@type': 'ItemList',
+        name: 'תחומי הנדסה ב-MyWay',
+        itemListElement: fields.map((id, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          url: `https://findmyway.co.il/programs/${id}`,
+          name: rows[i].match(/<a [^>]*>([^<]+)<\/a>/)![1],
+        })),
+      },
+    ]);
     expect(await generateMetadata({ params })).toMatchObject({
+      title: 'לימודי הנדסה: תנאי קבלה לפי תחום ומוסד 2027',
+      description:
+        'בוחרים תואר בהנדסה? השוו תנאי קבלה בהנדסת חשמל, תעשייה וניהול, אזרחית, ביורפואית, תוכנה וכימית, ובדקו את הסיכויים שלכם במחשבון MyWay.',
       alternates: { canonical: '/programs/engineering' },
     });
+  });
+  it('groups both civil programmes under civil and points both back to it', async () => {
+    const response = await unstable_getResponseFromNextConfig({
+      url: 'https://findmyway.co.il/programs/civil_eng',
+      nextConfig,
+    });
+    expect(response.status).toBe(301);
+    expect(response.headers.get('location')).toBe('https://findmyway.co.il/programs/civil');
+    expect(await getPublicSubjectHub('civil_eng')).toBeNull();
+    const html = renderToStaticMarkup(
+      await ProgramPage({ params: Promise.resolve({ programId: 'civil' }) }),
+    );
+    for (const id of ['technion_civil', 'ariel_civil_eng']) {
+      expect(paths(html)).toContain(`/programs/${id}`);
+      expect((await getPublicRelatedPrograms(id)).hub?.id).toBe('civil');
+    }
   });
   it.each([
     ['biu_medicine', 'medicine'],
     ['technion_datascience', 'datascience'],
-    ['tlvyaffo_business', 'business'],
+    ['tlvyaffo_business', 'economics'],
     ['haifa_communication', 'communication'],
     ['ariel_nutrition', 'nutrition'],
   ])(
