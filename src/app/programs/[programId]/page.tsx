@@ -50,6 +50,8 @@ import { nursingInstitutionCount, nursingInstitutions } from '@/data/nursingInst
 import PrepGuide, { prepFaqLd } from '@/components/seo/PrepGuide';
 import { prepRow } from '@/lib/prepGuide';
 import ThresholdAlertCta from '@/components/ThresholdAlertCta';
+import { EeComparison, eeItemList } from '@/components/seo/EeComparison';
+import { eeAnswer, eeRows, eeTitle, eeDescription } from '@/data/eeComparison';
 
 const nursingRelatedSubjects = new Set(['medicine', 'physiotherapy', 'occupational_therapy']);
 
@@ -95,6 +97,23 @@ export async function generateMetadata({ params }: ProgramPageProps) {
     };
   }
   const metadata = await buildProgramMetadata(programId);
+  const ee = eeRows.find((row) => row.id === programId);
+  if (programId === 'ee' || ee) {
+    const title = ee
+      ? ee.card
+        ? `${ee.degree} – ${ee.institution}: תנאי קבלה`
+        : (metadata.title ?? undefined)
+      : eeTitle;
+    const description = ee
+      ? `תנאי קבלה ללימודי ${ee.degree} – ${ee.institution}. השוו את דרישות הקבלה למסלולי הנדסת חשמל במוסדות נוספים.`
+      : eeDescription;
+    return {
+      ...metadata,
+      title,
+      description,
+      openGraph: { ...metadata.openGraph, title, description },
+    };
+  }
   if (programId === 'nursing') {
     const title = 'לימודי סיעוד: איפה לומדים ותנאי קבלה';
     const description = `איפה לומדים סיעוד? כל ${nursingInstitutionCount} המסגרות לתואר ראשון ברשימת משרד הבריאות, מסלולי הסבה ועתודה, ותנאי קבלה לפי מוסד עם קישור לאתר הרשמי.`;
@@ -289,6 +308,8 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
       ISSUE_370_UNREVIEWED_CALCULATOR_PAIRS.has(`${program.id}__${institution.id}`),
     );
   const isCsHub = isGeneral && program.id === 'cs';
+  const isEeHub = isGeneral && program.id === 'ee';
+  const eeRow = eeRows.find((row) => row.id === program.id);
   const isPsychologyHub = isGeneral && program.id === 'psychology';
 
   return (
@@ -297,6 +318,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
         data={[
           await programLd(data),
           programBreadcrumbLd(data),
+          ...(isEeHub ? [eeItemList] : []),
           ...(isCsHub ? [csFaqLd()] : []),
           ...(isPsychologyHub ? [psychologyFaqLd()] : []),
           ...(isNursingHub ? [nursingFaqLd()] : []),
@@ -307,10 +329,10 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
         dir="rtl"
         // Lets crawl tests tell subject pages from institution programme pages.
         data-page-kind={isGeneral ? 'subject' : 'programme'}
-        className="px-4 py-10 text-right text-slate-900 sm:px-6"
+        className={`px-4 py-10 text-right text-slate-900 sm:px-6 ${isEeHub || eeRow ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center' : ''}`}
       >
         <section
-          className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub ? 'max-w-6xl' : 'max-w-4xl'}`}
+          className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub || isEeHub ? 'max-w-6xl' : 'max-w-4xl'}`}
         >
           <Link
             href={ROUTES.home}
@@ -323,6 +345,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             <h1 className="mt-2 text-3xl font-black sm:text-4xl">
               <ProgramName name={program.name} />
             </h1>{' '}
+            {isEeHub && <p className="mt-4 max-w-3xl leading-7 text-slate-700">{eeAnswer}</p>}
             {programId === 'tlvyaffo_cs' && (
               <p className="mt-3 text-sm leading-6 text-slate-700">
                 מחפשים מדעי המחשב באוניברסיטת תל אביב? זה עמוד אחר.{' '}
@@ -480,6 +503,9 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
               </Link>
             </section>
           )}
+          {isEeHub && (
+            <EeComparison biuRequirements={institutionRequirementSources.biu.requirements} />
+          )}
           {isCsHub && <CsComparison />}
           {isCsHub && (
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
@@ -494,6 +520,12 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
               >
                 להשוואה עם מדעי הנתונים
               </Link>
+              <Link
+                href="/programs/ee"
+                className="ms-5 inline-flex min-h-11 items-center font-semibold text-[#6554b8] underline underline-offset-2"
+              >
+                הנדסת חשמל
+              </Link>
             </section>
           )}
           {isPsychologyHub && <PsychologyComparison />}
@@ -505,7 +537,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
               <NursingRegionsTable />
             </>
           )}
-          {!isPsychologyHub && (
+          {!isPsychologyHub && !isEeHub && (
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
               <h2 className="text-xl font-bold">מוסדות לימוד</h2>{' '}
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -520,29 +552,31 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                     >
                       {institution.name}{' '}
                     </Link>
-                    <ProgramTrackedLink
-                      event="program_contact_cta_clicked"
-                      programId={program.id}
-                      institutionId={institution.id}
-                      className={`shrink-0 rounded-full border border-[#c9c2e4] px-3 py-2 text-sm text-[#6554b8]${
-                        program.id === 'law' &&
-                        lawBarOutcomes.additionalHubProgramIds.some(
-                          (id) => institutionProgramPaths[institution.id] === `/programs/${id}`,
-                        )
-                          ? ' inline-flex min-h-11 items-center'
-                          : ''
-                      }`}
-                      href={`/enquiry?program=${encodeURIComponent(program.id)}&institution=${encodeURIComponent(institution.id)}`}
-                    >
-                      קבלו שיחה מהמוסד{' '}
-                    </ProgramTrackedLink>
+                    {!eeRow?.card && (
+                      <ProgramTrackedLink
+                        event="program_contact_cta_clicked"
+                        programId={program.id}
+                        institutionId={institution.id}
+                        className={`shrink-0 rounded-full border border-[#c9c2e4] px-3 py-2 text-sm text-[#6554b8]${
+                          program.id === 'law' &&
+                          lawBarOutcomes.additionalHubProgramIds.some(
+                            (id) => institutionProgramPaths[institution.id] === `/programs/${id}`,
+                          )
+                            ? ' inline-flex min-h-11 items-center'
+                            : ''
+                        }`}
+                        href={`/enquiry?program=${encodeURIComponent(program.id)}&institution=${encodeURIComponent(institution.id)}`}
+                      >
+                        קבלו שיחה מהמוסד{' '}
+                      </ProgramTrackedLink>
+                    )}
                   </div>
                 ))}
               </div>
             </section>
           )}
           {isGeneral && program.id === 'law' && <LawBarOutcomesTable />}
-          {!isPsychologyHub && program.isListed !== false && (
+          {!isPsychologyHub && !isEeHub && program.isListed !== false && (
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
               <h2 className="text-xl font-bold">תנאי קבלה</h2>{' '}
               {!hasUnreviewedHubRoute && (

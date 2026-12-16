@@ -25,8 +25,9 @@ import { getCodeReviewedTechnionWinterVerification } from '@/data/admissions/tec
 import { listCatalogueInstitutions, listCataloguePrograms } from '@/server/catalogue/queries';
 import type { CatalogueInstitution, CatalogueProgram } from '@/types/catalogue';
 import { lawBarOutcomes } from '@/data/lawBarOutcomes';
+import { eePublicPrograms, eeRequirements, eeRows } from '@/data/eeComparison';
 
-const PUBLIC_PROGRAMS = getStaticCataloguePrograms();
+const PUBLIC_PROGRAMS = [...getStaticCataloguePrograms(), ...eePublicPrograms];
 const PUBLIC_INSTITUTIONS = getStaticCatalogueInstitutions();
 const STATIC_PROGRAM_BY_ID = new Map(PUBLIC_PROGRAMS.map((program) => [program.id, program]));
 
@@ -280,9 +281,12 @@ export async function getPublicProgramRequirementSources({
     const winterCutoff = getCodeReviewedTechnionWinterVerification(
       `${sourceProgram.id}__${institution.id}`,
     )?.contract.calculation.cutoff?.acceptance;
+    const ee = eeRows.find(
+      (row) => row.id === sourceProgram.id && row.institutionId === institution.id,
+    );
     const displayRequirements =
       winterCutoff == null
-        ? sourceRequirements
+        ? eeRequirements(sourceProgram.id, sourceRequirements)
         : [`בחורף תשפ"ז: סכם ${winterCutoff}`, ...sourceRequirements];
     const prep = prepRow(sourceProgram.id);
     institutionRequirementSources[institution.id] = {
@@ -296,7 +300,7 @@ export async function getPublicProgramRequirementSources({
         ? officialUrl(prep.officialUrl, institution.id, {
             fallbackToWebsite: false,
           })
-        : officialUrl(sourceDetail?.programUrl, institution.id),
+        : (ee?.officialUrl ?? officialUrl(sourceDetail?.programUrl, institution.id)),
       ...([
         'tlvyaffo_cs',
         'mta_cs',

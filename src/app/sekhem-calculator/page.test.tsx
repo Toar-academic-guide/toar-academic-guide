@@ -117,6 +117,9 @@ it('renders an indexable public calculator with absolute title and canonical met
   expect(screen.getByRole('link', { name: 'מועדי הפסיכומטרי' }).getAttribute('href')).toBe(
     '/psychometric-dates',
   );
+  expect(screen.getByRole('link', { name: 'ספי הקבלה להנדסת חשמל' }).getAttribute('href')).toBe(
+    '/programs/ee',
+  );
   expect(metadata.title).toEqual({ absolute: 'מחשבון סכם וממוצע בגרות לפי מוסד | MyWay' });
   expect(metadata.alternates?.canonical).toBe('https://findmyway.co.il/sekhem-calculator');
   expect(metadata.description).toBe(
@@ -135,7 +138,7 @@ it('has one sitemap entry with the authored date and one llms entry', async () =
     (row) => row.url === 'https://findmyway.co.il/sekhem-calculator',
   );
   expect(entries).toHaveLength(1);
-  expect(entries[0].lastModified).toBe('2026-11-19');
+  expect(entries[0].lastModified).toBe('2026-12-16');
   expect(
     readFileSync('public/llms.txt', 'utf8')
       .split('\n')

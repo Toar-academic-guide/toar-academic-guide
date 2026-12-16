@@ -279,7 +279,7 @@ describe('server-rendered crawl paths', () => {
     }
   });
 
-  it('gives every other institution program a reachable subject hub and all available siblings up to eight', async () => {
+  it('links every other programme to its hub and up to eight siblings, or the complete EE comparison', async () => {
     const source = getStaticCataloguePrograms().filter(
       (program) =>
         program.institutionId &&
@@ -298,7 +298,8 @@ describe('server-rendered crawl paths', () => {
         expect(hrefs, program.id).toContain(`/programs/${related.hub!.id}`);
       else expect(hrefs, program.id).not.toContain(`/programs/${related.hub!.id}`);
       expect(hrefs, program.id).not.toContain(`/programs/${program.id}`);
-      expect(related.programs.length).toBeLessThanOrEqual(8);
+      const limit = related.hub!.id === 'ee' ? 10 : 8;
+      expect(related.programs.length).toBeLessThanOrEqual(limit);
       const institutions = getStaticCatalogueInstitutions();
       const subjectName = (p: typeof program) =>
         institutionProgramName(
@@ -314,14 +315,14 @@ describe('server-rendered crawl paths', () => {
           .map((p) => p.institutionId),
       ).size;
       expect(related.programs.length, program.id).toBeGreaterThanOrEqual(
-        Math.min(8, sameNameSiblings),
+        Math.min(limit, sameNameSiblings),
       );
       const available = new Set(
         related
           .hub!.programs.filter((p) => p.institutionId && p.institutionId !== program.institutionId)
           .map((p) => p.institutionId),
       ).size;
-      expect(related.programs.length, program.id).toBe(Math.min(8, available));
+      expect(related.programs.length, program.id).toBe(Math.min(limit, available));
       expect(new Set(related.programs.map((p) => p.institutionId)).size).toBe(
         related.programs.length,
       );

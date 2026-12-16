@@ -167,7 +167,7 @@ export async function getPublicRelatedPrograms(programId: string) {
             seen.add(candidate.institutionId);
             return true;
           })
-          .slice(0, 8)
+          .slice(0, hub.id === 'ee' ? undefined : 8)
       : [];
   return { hub, programs, institutions: catalogue.institutions };
 }

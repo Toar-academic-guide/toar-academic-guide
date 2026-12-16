@@ -185,6 +185,12 @@ export default async function Page({
           >
             מסלולי קבלה ללא פסיכומטרי
           </Link>
+          <Link
+            href="/programs/ee"
+            className="ms-5 inline-flex min-h-11 items-center underline underline-offset-4"
+          >
+            ספי הקבלה להנדסת חשמל
+          </Link>
         </section>
         <section className="mt-10 space-y-7 leading-7" aria-labelledby="sekhem-faq-title">
           <h2 id="sekhem-faq-title" className="sr-only">

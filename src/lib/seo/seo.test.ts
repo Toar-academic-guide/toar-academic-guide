@@ -2,6 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import type { InstitutionId } from '@/data/institutions';
+import { eePublicPrograms } from '@/data/eeComparison';
 import { applyCatalogueContentRepair } from '@/data/admissions/catalogueContentRepair';
 import { AuthProvider } from '@/context/AuthContext';
 import { createElement, type ReactNode } from 'react';
@@ -96,7 +97,7 @@ beforeEach(() => {
   });
 });
 const institutions = getStaticCatalogueInstitutions();
-const programs = getStaticCataloguePrograms();
+const programs = [...getStaticCataloguePrograms(), ...eePublicPrograms];
 
 describe('crawl policy', () => {
   it('directs llms.txt readers to public pages and preserves the business-model disclosure', async () => {
@@ -295,7 +296,11 @@ describe('crawl policy', () => {
     expect(urls).not.toContain(`${SITE_URL}/programs/ono_medicine`);
     expect(urls).toContain(`${SITE_URL}/programs/ono_nursing`);
     expect(urls).toContain(`${SITE_URL}/atuda`);
-    expect(urls).toHaveLength(443);
+    expect(urls).toContain(`${SITE_URL}/institutions/lev`);
+    for (const id of ['huji_ee', 'hit_ee', 'braude_ee', 'sce_ee', 'jct_ee']) {
+      expect(urls).toContain(`${SITE_URL}/programs/${id}`);
+    }
+    expect(urls).toHaveLength(449);
     for (const retired of [
       'institutions/broshim',
       'programs/broshim_homeopathy',

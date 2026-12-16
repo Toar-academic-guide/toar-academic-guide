@@ -665,16 +665,67 @@ describe('ProgramPage', () => {
     });
   });
 
-  it('does not promise the old TAU calculator route from the electrical engineering hub', async () => {
-    render(await ProgramPage({ params: Promise.resolve({ programId: 'ee' }) }));
+  it('matches the EE table to its ordered schema without ranking, FAQ or the old TAU calculator route', async () => {
+    const params = Promise.resolve({ programId: 'ee' });
+    const { container } = render(await ProgramPage({ params }));
     expect(screen.queryByRole('link', { name: 'בדקו אם אתם מתקבלים' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'חשבו סכם לתוכנית הזו' })).toBeNull();
-    expect(
-      screen
-        .getAllByRole('listitem')
-        .map((item) => item.textContent)
-        .join(' '),
-    ).toContain('5 יחידות בציון 90 לפחות או 4 יחידות בציון 95');
+    const table = screen.getByRole('table', { name: /איפה לומדים הנדסת חשמל/ });
+    const rows = Array.from(table.querySelectorAll('tbody tr'));
+    const ids = [
+      'technion',
+      'tau',
+      'bgu',
+      'biu',
+      'ariel',
+      'afeka',
+      'huji',
+      'hit',
+      'braude',
+      'sce',
+      'jct',
+    ];
+    expect(rows.map((row) => row.querySelector('a')?.getAttribute('href'))).toEqual(
+      ids.map((id) => `/programs/${id}_ee`),
+    );
+    expect(rows[1].textContent).toContain('5 יח״ל בציון 90 לפחות, או 4 יח״ל בציון 95');
+    expect(rows[3].textContent).toContain('5 יח"ל מתמטיקה ופיזיקה — חובה');
+    expect(rows[6].textContent).toContain('114 (ראויים לקידום 110.5)');
+    expect(rows[6].textContent).toContain('23.750');
+    expect(rows[9].textContent).toContain('מעל 75');
+    expect(container.querySelector('main')?.textContent).not.toMatch(
+      /שאלות נפוצות|מקור:|נבדק ב|הכי קל/,
+    );
+    const graph = JSON.parse(
+      container.querySelector('script[type="application/ld+json"]')!.textContent!,
+    )['@graph'];
+    expect(graph.map((item: { '@type': string }) => item['@type'])).toEqual([
+      'EducationalOccupationalProgram',
+      'BreadcrumbList',
+      'ItemList',
+    ]);
+    expect(graph[2].itemListElement).toEqual(
+      ids.map((id, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: rows[i].querySelector('a')!.textContent,
+        url: `https://findmyway.co.il/programs/${id}_ee`,
+      })),
+    );
+    expect((await generateMetadata({ params })).description).toContain('ב-11 מוסדות');
+  });
+
+  it.each([
+    ['huji_ee', '23.750'],
+    ['hit_ee', '102'],
+    ['braude_ee', 'ממוצע בגרות 95'],
+    ['sce_ee', 'מעל 80'],
+    ['jct_ee', '80 לקבלה תקינה'],
+  ])('publishes %s with its own requirements and all EE siblings', async (programId, threshold) => {
+    const { container } = render(await ProgramPage({ params: Promise.resolve({ programId }) }));
+    expect(container.querySelector('main')?.textContent).toContain(threshold);
+    expect(container.querySelectorAll('[aria-labelledby="related-title"] li a')).toHaveLength(10);
+    expect(container.querySelector('main a[href^="/enquiry"]')).toBeNull();
   });
 
   it('renders the reciprocal comparison only on the CS hub', async () => {
@@ -692,6 +743,9 @@ describe('ProgramPage', () => {
         .getByRole('link', { name: 'להשוואה עם מדעי הנתונים' })
         .getAttribute('href'),
     ).toBe('/programs/datascience');
+    expect(within(comparison).getByRole('link', { name: 'הנדסת חשמל' }).getAttribute('href')).toBe(
+      '/programs/ee',
+    );
     expect(await generateMetadata({ params: Promise.resolve({ programId: 'cs' }) })).toMatchObject({
       title: 'לימודי מדעי המחשב: תנאי קבלה וסיכויי קבלה',
       description: expect.stringContaining('ספי הקבלה למדעי המחשב'),
