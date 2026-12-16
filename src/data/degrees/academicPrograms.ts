@@ -71,7 +71,7 @@ const D: Record<string, InstitutionDetail[]> = {
       quantitativeMinRequirement: null,
       englishMinRequirement: null,
       specificAdmissionNotes: ['5 יח"ל מתמטיקה — חובה'],
-      officialCalculatorUrl: 'https://info.huji.ac.il/bachelor/Data-Science',
+      officialCalculatorUrl: 'https://info.huji.ac.il/bachelor/Statistics-And-Data-Science',
       programDescription:
         'תוכנית רב-תחומית ייחודית המשלבת מתמטיקה, סטטיסטיקה ומדעי המחשב. הדגש הוא על ניתוח נתונים, למידת מכונה ופרויקטים מחקריים עם פקולטות שונות.',
     },
@@ -922,7 +922,7 @@ const D: Record<string, InstitutionDetail[]> = {
       estimatedStudentsPerYear: 'כ-100 סטודנטים',
       quantitativeMinRequirement: null,
       englishMinRequirement: null,
-      specificAdmissionNotes: ['ציון פסיכומטרי מינימלי: 620', 'ממוצע בגרות מינימלי: 80'],
+      specificAdmissionNotes: [],
       officialCalculatorUrl: 'https://www.haifa.ac.il/index.php/he/admissions/sif',
       programUrl:
         'https://www.haifa.ac.il/index.php/he/departments/departments-social-sciences/economics',
@@ -1471,7 +1471,7 @@ export const academicPrograms: Program[] = [
     profileScore: P.dataScience,
     admissionType: 'sekhem',
     admissionRequirements: [],
-    thresholds: { tau: null, huji: 678, technion: null, bgu: null },
+    thresholds: { tau: null, huji: null, technion: null, bgu: null },
     institutionDetails: D['huji_datascience'],
   },
   {
@@ -1511,7 +1511,7 @@ export const academicPrograms: Program[] = [
     profileScore: P.economics,
     admissionType: 'sekhem',
     admissionRequirements: [],
-    thresholds: { tau: null, huji: 660, technion: null, bgu: null },
+    thresholds: { tau: null, huji: null, technion: null, bgu: null },
     institutionDetails: D['huji_economics'],
   },
   {
@@ -1598,7 +1598,7 @@ export const academicPrograms: Program[] = [
     profileScore: P.dataScience,
     admissionType: 'sekhem',
     admissionRequirements: [],
-    thresholds: { tau: 652, huji: null, technion: null, bgu: null },
+    thresholds: { tau: 689, huji: null, technion: null, bgu: null },
     isTauEngineering: true,
     institutionDetails: D['tau_datascience'],
   },
@@ -2638,7 +2638,7 @@ export const academicPrograms: Program[] = [
     profileScore: P.cs,
     admissionType: 'requirements',
     admissionRequirements: [],
-    thresholds: { reichman: 0 },
+    thresholds: { reichman: null },
     institutionDetails: D['reichman_cs'],
   },
   {
@@ -2651,7 +2651,7 @@ export const academicPrograms: Program[] = [
     profileScore: P.psychology,
     admissionType: 'requirements',
     admissionRequirements: [],
-    thresholds: { reichman: 0 },
+    thresholds: { reichman: null },
     institutionDetails: D['reichman_psychology'],
   },
   {
@@ -2664,7 +2664,7 @@ export const academicPrograms: Program[] = [
     profileScore: P.law,
     admissionType: 'requirements',
     admissionRequirements: [],
-    thresholds: { reichman: 0 },
+    thresholds: { reichman: null },
     institutionDetails: D['reichman_law'],
   },
   {
@@ -2682,7 +2682,7 @@ export const academicPrograms: Program[] = [
       'חלופת בגרות 95–99: מתמטיקה 4 יחידות לפחות בציון 80 ומקצוע מדעי 5 יחידות בציון 75 לפחות',
       'ייתכן קורס הכנה במתמטיקה לפי היחידות והציון; נדרש אישור זכאות לבגרות ודרישות שפה',
     ],
-    thresholds: { reichman: 0 },
+    thresholds: { reichman: null },
     institutionDetails: D['reichman_business'],
   },
   {
@@ -2699,7 +2699,7 @@ export const academicPrograms: Program[] = [
       'אנגלית 4 יחידות לפחות ומתמטיקה 4 יחידות בציון 75 או 5 יחידות בציון 60; במסלול הפסיכומטרי גם כמותי 125 ומעלה',
       'מתמטיקה מתחת ל־4 יחידות בציון 85 או 5 יחידות בציון 65 מחייבת קורס הכנה; נדרש אישור זכאות לבגרות ודרישות שפה',
     ],
-    thresholds: { reichman: 0 },
+    thresholds: { reichman: null },
     institutionDetails: D['reichman_economics'],
   },
 

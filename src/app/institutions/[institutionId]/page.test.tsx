@@ -34,7 +34,7 @@ describe('InstitutionPage', () => {
   it.each([
     ['mta', 3, 3],
     ['reichman', 5, 2],
-    ['shenkar', 4, 1],
+    ['shenkar', 7, 3],
     ['kinneret', 0, 0],
     ['david_yellin', 5, 3],
   ] as const)(
@@ -45,6 +45,22 @@ describe('InstitutionPage', () => {
       );
       expect(container.querySelectorAll('[data-route-line]')).toHaveLength(lines);
       expect(!!screen.queryByTestId('institution-answer')).toBe(!!lines);
+      if (institutionId === 'shenkar') {
+        expect(container.querySelectorAll('a[href="/programs/shenkar_softwareeng"]')).toHaveLength(
+          1,
+        );
+        expect(container.querySelector('[data-program="shenkar_engineering"]')).toBeNull();
+        expect(
+          container.querySelector('a[href="/programs/shenkar_engineering"]')?.textContent,
+        ).toBe('הנדסה וטכנולוגיה');
+      }
+      if (institutionId === 'david_yellin') {
+        const line = container.querySelector(
+          '[data-program="david_yellin_non_formal_education"] [data-route-line]',
+        )?.textContent;
+        expect(line).toContain('ריאיון אישי');
+        expect(line).not.toMatch(/92|95|540/);
+      }
       expect(container.querySelectorAll('main a[href="/calculator"]')).toHaveLength(1);
       const faq = screen.queryByTestId('institution-faq');
       const graph = JSON.parse(
@@ -62,7 +78,7 @@ describe('InstitutionPage', () => {
         })),
       );
       expect(!!faq?.querySelector('a[href="/without-psychometric"]')).toBe(
-        ['mta', 'reichman', 'david_yellin'].includes(institutionId),
+        ['mta', 'reichman', 'david_yellin', 'shenkar'].includes(institutionId),
       );
     },
   );
@@ -108,6 +124,28 @@ describe('InstitutionPage', () => {
       ).toBeGreaterThanOrEqual(40);
     },
   );
+
+  it('offers only clearly labelled postgraduate and certificate outbound choices for Schechter', async () => {
+    const { container } = render(
+      await InstitutionPage({ params: Promise.resolve({ institutionId: 'schechter' }) }),
+    );
+    const main = within(screen.getByRole('main'));
+    expect(main.getByRole('link', { name: 'מסלולי תואר שני (M.A.)' }).getAttribute('href')).toBe(
+      'https://schechter.ac.il/tracks/',
+    );
+    expect(main.getByRole('link', { name: 'לימודי תעודה' }).getAttribute('href')).toBe(
+      'https://schechter.ac.il/diplomas/',
+    );
+    expect(main.queryByRole('link', { name: 'מחשבון קבלה' })).toBeNull();
+    expect(container.querySelectorAll('main a[href^="/programs/"]')).toHaveLength(0);
+  });
+
+  it('links the Shenkar degree once and keeps the B.Sc. punctuation left-to-right', async () => {
+    render(await InstitutionPage({ params: Promise.resolve({ institutionId: 'shenkar' }) }));
+    const link = screen.getByRole('link', { name: /הנדסת תוכנה/ });
+    expect(link.getAttribute('href')).toBe('/programs/shenkar_softwareeng');
+    expect(link.querySelector('bdi[dir="ltr"]')?.textContent).toBe('(B.Sc.)');
+  });
 
   it('renders public institution content and links into app routes', async () => {
     const institution = getStaticCatalogueInstitutions().find((entry) => entry.id === 'haifa')!;

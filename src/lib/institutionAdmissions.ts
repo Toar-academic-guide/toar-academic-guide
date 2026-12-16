@@ -23,7 +23,7 @@ export function institutionListings({
   programs,
   categoryPages = [],
 }: PublicInstitutionPageData) {
-  // These two legacy links are the only local destinations for the pilot engineering listings.
+  // Keep the legacy software link only where there is no dedicated programme.
   const linked = categoryPages.filter(linkedEngineeringName);
   return [...programs, ...linked].map((program) => ({
     program,
@@ -43,7 +43,10 @@ function trimRoute(text: string) {
 function routeLine(id: string, requirements: string[]) {
   // Some teaching and degree pages introduce the qualification before the actual conditions.
   const bullets = requirements.filter(
-    (text) => !/^(המסלול משלב|המסלול מעניק|התואר משלב|התואר הוא|מסלול תלת־שנתי)/.test(text),
+    (text) =>
+      !/^(המסלול משלב|המסלול מעניק|התואר משלב|התואר הוא|מסלול תלת־שנתי|בשלוש שנים מקבלים|כדאי לברר עם המכללה|סף בגרות או פסיכומטרי: לא פורסם)/.test(
+        text,
+      ),
   );
   const first = bullets[0]?.replace(/^לפי עמוד המסלול: /, '');
   if (!first || (placeholder.test(first) && !/[0-9]/.test(first))) return '';
@@ -63,7 +66,8 @@ function routeLine(id: string, requirements: string[]) {
 // Only explicit alternatives count. A minimum Bagrut grade alongside a required
 // psychometric score, a transfer route, or a language exemption is insufficient.
 function bagrutRoute(id: string, requirements: string[]) {
-  const route = requirements.find(
+  if (id === 'david_yellin_non_formal_education') return false;
+  return requirements.some(
     (text) =>
       !text.includes('אפיק מעבר') &&
       (/(?:ללא|בלי) פסיכומטרי[^.]*בגרות|קבלה (?:על סמך|לפי) בגרות(?: עם מקצוע מדעי מוגבר)?:|מסלול בגרות:|במסלול בגרות נדרש|אפיק בגרות בממוצע|בגרות[^.]*פוטר/.test(
@@ -75,21 +79,13 @@ function bagrutRoute(id: string, requirements: string[]) {
         ) ||
         /^בגרות \d+ (?:לפחות; או בגרות|ומתמטיקה)/.test(text) ||
         /או (?:ממוצע )?בגרות \d+(?: ומעלה| עם מתמטיקה|$)/.test(text) ||
-        (id.startsWith('david_yellin_') && text.includes('בגרות או מכינה בממוצע')) ||
+        (id.startsWith('david_yellin_') &&
+          /בגרות או מכינה בממוצע|ממוצע \d+ לפחות בבגרות או במכינה/.test(text)) ||
         (id === 'beit_berl_art_teaching' && text.startsWith('ממוצע בגרות'))),
   );
-  if (!route) return '';
-  const clause = route
-    .split('חלופה ללא פסיכומטרי: ')
-    .at(-1)!
-    .replace(/^(?:לפי עמוד המסלול|ללא פסיכומטרי): /, '')
-    .split(
-      /\. (?:חלופות:|לחלופין|אפיק נוסף:)|; או תואר ראשון|,? או (?:ציון קבלה משולב|פסיכומטרי) /,
-    )[0];
-  return trimRoute(clause);
 }
 
-type Row = { id: string; name: string; line: string; bagrut: string; requirements: string[] };
+type Row = { id: string; name: string; line: string; bagrut: boolean; requirements: string[] };
 
 function pilotCopy(id: string, rows: Row[]) {
   const copy = institutionPilotCopy[id];
@@ -181,18 +177,11 @@ function overview(name: string, rows: Row[], covered: Row[], topics: string) {
 
 function questions(name: string, rows: Row[], limit: number) {
   const faq: InstitutionFaq[] = [];
-  const groups = new Map<string, string[]>();
-  for (const { name, bagrut } of rows) {
-    if (bagrut) groups.set(bagrut, [...(groups.get(bagrut) ?? []), name]);
-  }
-  if (groups.size) {
-    const routes = Array.from(
-      groups,
-      ([route, names]) => list.format(names) + ' – ' + route.replace(/\.$/, ''),
-    ).join('. ');
+  const routes = rows.filter((row) => row.bagrut).map((row) => row.name);
+  if (routes.length) {
     faq.push({
       question: `אפשר להתקבל ל${name.replace(/^ה/, '')} בלי פסיכומטרי?`,
-      answer: `כן. ${routes}. לעוד מסלולים, עברו לעמוד לימודים בלי פסיכומטרי.`,
+      answer: `כן. אפשר להגיש מועמדות למסלולים הבאים: ${list.format(routes)}. לעוד מסלולים, עברו לעמוד לימודים בלי פסיכומטרי.`,
     });
   }
   for (const row of rows.slice(0, Math.min(2, limit - faq.length))) {
@@ -231,7 +220,7 @@ export async function institutionAdmissions(data: PublicInstitutionPageData) {
       name,
       line,
       requirements,
-      bagrut: line ? bagrutRoute(program.id, requirements) : '',
+      bagrut: !!line && bagrutRoute(program.id, requirements),
     };
   });
   const covered = rows.filter((row) => row.line);
@@ -269,13 +258,16 @@ export async function institutionAdmissions(data: PublicInstitutionPageData) {
   const davidYellin =
     id === 'david_yellin' &&
     rows.length === 5 &&
-    rows.every((r) => r.line.includes('540') && r.requirements.join(' ').includes('ריאיון אישי')) &&
-    rows.every((r) =>
-      r.line.includes(
-        ['david_yellin_early_childhood', 'david_yellin_primary_education'].includes(r.id)
-          ? 'ממוצע 92'
-          : 'ממוצע 95',
-      ),
+    rows.every((r) => r.requirements.join(' ').includes('ריאיון אישי')) &&
+    rows.every(
+      (r) =>
+        r.id === 'david_yellin_non_formal_education' ||
+        (r.line.includes('540') &&
+          r.line.includes(
+            ['david_yellin_early_childhood', 'david_yellin_primary_education'].includes(r.id)
+              ? 'ממוצע 92'
+              : 'ממוצע 95',
+          )),
     );
   if (davidYellin)
     return {
@@ -296,7 +288,10 @@ export async function institutionAdmissions(data: PublicInstitutionPageData) {
     description,
     supported,
     sekhem,
-    answer: pilot?.answer ?? overview(name, rows, covered, topics),
-    faq: [...extra, ...(pilot?.faq ?? questions(name, covered, 3 - extra.length))],
+    answer: pilot?.answer ?? overview(id === 'shenkar' ? shortName : name, rows, covered, topics),
+    faq: [
+      ...extra,
+      ...(pilot?.faq ?? questions(id === 'shenkar' ? shortName : name, covered, 3 - extra.length)),
+    ],
   };
 }

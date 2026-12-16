@@ -52,53 +52,36 @@
   margin-top: 14px;
   line-height: 1.7;
 }
-.stamp {
-  font-size: 13px;
-  color: #56627b;
-  margin-top: 10px;
-}
-.stamp a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  min-width: 44px;
-}
 .tool {
   background: white;
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 18px 45px #b5c9e030;
-  padding: 8px 28px 24px;
+  padding: 8px 14px;
 }
 .tool table {
   width: 100%;
   border-collapse: collapse;
   color: #12234a;
   font-variant-numeric: tabular-nums;
-  table-layout: fixed;
+  font-size: 15px;
 }
 .tool thead th {
   font-size: 14px;
   font-weight: 400;
   color: #56627b;
-  padding: 12px 16px;
+  padding: 12px 10px;
   border-bottom: 1px solid #c9d3e6;
 }
 .tool th,
 .tool td {
   text-align: right;
-  padding: 10px 16px;
+  padding: 12px 10px;
+  vertical-align: top;
   border-bottom: 1px solid var(--border);
 }
 .tool tbody th {
   font-weight: 600;
-}
-.tool tbody a {
-  min-height: 44px;
-  min-width: 44px;
-  display: inline-flex;
-  align-items: center;
-  color: #12234a;
 }
 .next {
   background: #eef2ff;
@@ -124,6 +107,10 @@
   color: #4d5690;
 }
 .ctaArea {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
   padding-top: 20px;
 }
 .main .primary {
@@ -166,44 +153,26 @@
   min-height: 44px;
   min-width: 44px;
 }
-.extra {
-  margin-top: 16px;
+.faq {
+  margin-top: 40px;
 }
-.extra summary {
-  min-height: 44px;
-  padding: 10px 4px;
-  color: #55449a;
-  cursor: pointer;
-  font-size: 14px;
-}
-.extra summary:hover {
-  text-decoration: underline;
-}
-.detailsContent {
-  padding: 12px 4px 20px;
-  line-height: 1.75;
-  font-size: 14px;
-}
-.detailsContent h2 {
+.faq h3 {
   color: #12234a;
   font-size: 18px;
-  line-height: 1.4;
   font-weight: 600;
-  margin-bottom: 12px;
+  margin: 16px 0 4px;
 }
-.detailsContent p + p {
-  margin-top: 12px;
+.faq p {
+  line-height: 1.8;
 }
-.detailsContent ul {
-  list-style: disc;
-  margin: 0 0 16px;
-  padding-inline-start: 22px;
-}
-.detailsContent a {
-  min-height: 44px;
-  min-width: 44px;
+.faq a,
+.ctaArea a {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
+}
+.faq a {
+  margin-block: -7px;
 }
 .srOnly {
   position: absolute;
@@ -218,7 +187,8 @@
   margin-top: 40px;
   scroll-margin-top: 24px;
 }
-.semesters h2 {
+.semesters h2,
+.faq h2 {
   color: #12234a;
   font-size: 26px;
   font-weight: 600;
@@ -277,7 +247,8 @@
 }
 
 @media (max-width: 760px) {
-  .semesters h2 {
+  .semesters h2,
+  .faq h2 {
     font-size: 23px;
   }
   .semesterTable {
@@ -339,24 +310,61 @@
   .intro {
     margin-bottom: 18px;
   }
-  .stamp {
-    font-size: 12px;
-    margin-top: 6px;
-  }
-  .stamp a {
-    display: flex;
-  }
   .tool {
-    padding: 4px 12px 18px;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
   }
-  .tool thead th {
-    font-size: 13px;
-    padding: 12px 8px;
-  }
+  .tool table,
+  .tool tbody,
+  .tool tr,
   .tool th,
   .tool td {
-    padding: 8px;
-    font-size: 15px;
+    display: block;
+  }
+  .tool thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tool tr {
+    padding: 12px 16px;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #d8dfeb;
+    margin-bottom: 12px;
+  }
+  .tool .next {
+    background: #eef2ff;
+    border-color: #a6b6ec;
+  }
+  .tool tbody th {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0 8px;
+    font-size: 17px;
+  }
+  .tool td {
+    padding: 8px 0 0;
+    border: 0;
+    display: grid;
+    grid-template-columns: 32% 1fr;
+    gap: 0 12px;
+  }
+  .tool td::before {
+    content: attr(data-label);
+    color: #56627b;
+    font-size: 14px;
+  }
+  .tool td:empty {
+    display: none;
+  }
+  .tool .statusBadge {
+    grid-column: 2;
   }
   .ctaArea {
     padding-top: 14px;
