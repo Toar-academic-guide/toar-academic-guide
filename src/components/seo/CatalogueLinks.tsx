@@ -76,16 +76,19 @@ export function RelatedPrograms({
       </h2>{' '}
       {hubLink && (
         <Link
-          className={`${linkStyle} mb-4 inline-block font-semibold`}
+          className={`${linkStyle} mb-2 inline-flex min-h-11 items-center font-semibold`}
           href={`/programs/${encodeURIComponent(hub.id)}`}
         >
           <ProgramName name={hub.name} />{' '}
         </Link>
       )}
-      <ul className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+      <ul className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
         {programs.map((program) => (
           <li key={program.id}>
-            <Link className={linkStyle} href={`/programs/${encodeURIComponent(program.id)}`}>
+            <Link
+              className={`${linkStyle} inline-flex min-h-11 items-center`}
+              href={`/programs/${encodeURIComponent(program.id)}`}
+            >
               {institutions.find((institution) => institution.id === program.institutionId)?.name ??
                 program.institution}{' '}
             </Link>

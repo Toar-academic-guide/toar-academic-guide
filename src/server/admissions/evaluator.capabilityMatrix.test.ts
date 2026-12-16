@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { getStaticCatalogueInstitutions, getStaticCataloguePrograms } from '@/lib/catalogueStatic';
+import { fineArtsProgrammes } from '@/data/degrees/fineArtsProgrammes';
 import { collegeProgrammes } from '@/data/degrees/collegeProgrammes';
 import type {
   AdmissionsCapabilityEntry,
@@ -523,13 +524,15 @@ function comparePairs(a: MatrixRow, b: MatrixRow): number {
 
 it('preserves the pre-college capability matrix except approved medicine and duplicate-ID corrections', async () => {
   capture.rows.length = 0;
-  // This frozen matrix predates the 25 new college routes and Ono's
-  // behavioural-sciences route. Their no-formula behavior is checked separately.
+  // This frozen matrix predates the sourced college routes and Ono's
+  // behavioural-sciences route and the three fine-arts programmes. Their
+  // no-formula behavior is checked separately, including exact programme IDs.
   const newCollegeIds = new Set([
     ...collegeProgrammes.map((program) => program.id),
+    ...fineArtsProgrammes.map((program) => program.id),
     'ono_psychology',
   ]);
-  expect(newCollegeIds.size).toBe(26);
+  expect(newCollegeIds.size).toBe(34);
   const staticPrograms = getStaticCataloguePrograms().filter(
     (program) => !newCollegeIds.has(program.id),
   );
@@ -715,6 +718,11 @@ it('keeps each sourced college route at requirements-only with no admissions dec
     david_yellin_secondary_education: ['manual_gate', 'requirements_only', 'unknown'],
     david_yellin_special_education: ['manual_gate', 'requirements_only', 'unknown'],
     david_yellin_non_formal_education: ['manual_gate', 'requirements_only', 'unknown'],
+    shenkar_softwareeng: ['manual_gate', 'requirements_only', 'unknown'],
+    ruppin_industrial_eng: ['manual_gate', 'requirements_only', 'unknown'],
+    hit_industrial_eng: ['manual_gate', 'requirements_only', 'unknown'],
+    shenkar_industrial_eng: ['manual_gate', 'requirements_only', 'unknown'],
+    sce_industrial_eng: ['manual_gate', 'requirements_only', 'unknown'],
   } as const;
   const expectedRouteIds = Object.keys(expectedRouteResults);
   expect(collegeProgrammes.map((program) => program.id)).toEqual(expectedRouteIds);
@@ -745,13 +753,14 @@ it('keeps each sourced college route at requirements-only with no admissions dec
       expect(report.results[0].explanation, program.id).not.toContain(inheritedClaim);
     }
     if (program.id === 'beit_berl_ai_education') {
-      expect(report.results[0].explanation).toContain('תנאי הקבלה למסלול אינם מפורטים');
+      expect(report.results[0].explanation).toContain('הענקת התואר מותנית');
     }
     if (program.id === 'david_yellin_non_formal_education') {
-      expect(report.results[0].explanation).toContain('תנאים ייחודיים לחוג אינם מפורטים');
+      expect(report.results[0].explanation).toContain('ועדת קבלה וריאיון אישי');
+      expect(report.results[0].explanation).not.toMatch(/92|95|540|110/);
     }
   }
-  expect(capture.rows).toHaveLength(25);
+  expect(capture.rows).toHaveLength(expectedRouteIds.length);
   for (const row of capture.rows) {
     expect(row[3], row[0]).toBe(
       expectedRouteResults[row[0] as keyof typeof expectedRouteResults][0],
@@ -759,3 +768,31 @@ it('keeps each sourced college route at requirements-only with no admissions dec
     expect(row[6], row[0]).toBeNull();
   }
 });
+
+it.each([
+  [560, 5, 71, 'below'],
+  [561, 5, 70, 'below'],
+  [561, 4, 80, 'below'],
+  [561, 5, 71, 'pending'],
+  [561, 4, 81, 'pending'],
+] as const)(
+  'checks strict SCE psychometric and maths limits (%i, %i units, %i)',
+  async (psychometric, mathUnits, mathGrade, decision) => {
+    const program = getStaticCataloguePrograms().find((row) => row.id === 'sce_industrial_eng')!;
+    const report = await evaluateAdmissionsForProgram({
+      program,
+      institutions: getStaticCatalogueInstitutions(),
+      input: {
+        degreeId: program.id,
+        bagrut: 100,
+        psychometric,
+        extraInputs: { mathUnits, mathGrade },
+      },
+      freshnessStatesBySourceId: new Map(),
+    });
+    expect(report.results[0]).toMatchObject({
+      decision,
+      scoreAssessment: decision === 'below' ? 'below_threshold' : 'meets_threshold',
+    });
+  },
+);

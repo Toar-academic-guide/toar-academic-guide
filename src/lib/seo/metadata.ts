@@ -1,7 +1,10 @@
+import { institutionAdmissions } from '@/lib/institutionAdmissions';
+import fineArtsGuide from '@/data/fineArtsGuide.json';
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import {
   loadPublicCatalogue,
+  dataScienceProgramTitle,
   getPublicInstitutionPageData,
   getPublicProgramPageData,
   type PublicProgramPageData,
@@ -9,10 +12,14 @@ import {
 import { buildSubjectHubs, getPublicSubjectHub } from '@/lib/publicCatalogueLinks';
 import { educationHubs } from '@/data/educationHubs';
 import { isIndexableInstitution, isIndexableProgram } from './indexability';
+import { socialHumanitiesDescription } from './socialHumanities';
 import { SITE_NAME } from '@/lib/site';
+import { industrialPrograms, industrialRows } from '@/data/industrialEngineering';
 import { withBet } from '@/lib/hebrew';
 import { canonicalProgramId, canonicalProgramPath } from './programAliases';
+import { shareCards, siteShareImage, socialImage } from './shareCards';
 import { institutionProgramName } from '@/lib/institutionProgramName';
+import { accountingDescription } from '@/lib/accountingComparison';
 import {
   canLinkToSekhemCalculator,
   loadSekhemCalculatorOfferings,
@@ -70,7 +77,7 @@ function programIdentity({
   const singleProvider = !isGeneral && institutions.length === 1;
   return {
     name: singleProvider
-      ? institutionProgramName(program, institutions[0])
+      ? institutionProgramName(dataScienceProgramTitle(program), institutions[0])
       : `לימודי ${program.name}`,
     provider: singleProvider ? institutions[0].name : undefined,
     category: program.category,
@@ -187,6 +194,7 @@ function pageMetadata(
   description: string,
   path: string,
   indexable: boolean,
+  image = siteShareImage,
 ): Metadata {
   return {
     title,
@@ -199,7 +207,9 @@ function pageMetadata(
       type: 'website',
       locale: 'he_IL',
       siteName: SITE_NAME,
+      images: [image],
     },
+    twitter: { card: 'summary_large_image', images: [image] },
     ...(!indexable ? { robots: { index: false, follow: true } } : {}),
   };
 }
@@ -207,33 +217,33 @@ function pageMetadata(
 export async function buildInstitutionMetadata(id: string): Promise<Metadata> {
   const data = await getPublicInstitutionPageData(id);
   if (!data) return {};
-  const { institution, programs, officialProgrammes = [] } = data;
-  const count = programs.length + officialProgrammes.length;
-  const possibleCalculatorPrograms = programs.filter((program) =>
-    canLinkToSekhemCalculator(program, institution.id),
-  );
-  const offerings = possibleCalculatorPrograms.length ? await loadSekhemCalculatorOfferings() : [];
-  const hasCalculator = possibleCalculatorPrograms.some((program) =>
-    canLinkToSekhemCalculator(program, institution.id, offerings),
-  );
-  const scope =
-    count === 0
-      ? 'מידע על מסלולי הלימוד'
-      : count === 1
-        ? 'מסלול לימוד אחד'
-        : `${count} מסלולי לימוד`;
+  const { institution } = data;
+  const admissions = await institutionAdmissions(data);
   const title =
     (await buildUniqueTitles()).get(`institution:${id}`) ?? titleCandidates(institution.name)[0];
   return pageMetadata(
-    titleForCalculatorSupport(title, hasCalculator),
-    descriptionFor(`${scope} של ${institution.name}`, hasCalculator),
+    admissions.title &&
+      institution.name.startsWith(admissions.title.split(':')[0]) &&
+      admissions.title.length <= TITLE_BUDGET
+      ? admissions.title
+      : titleForCalculatorSupport(title, admissions.supported),
+    admissions.description,
     `/institutions/${encodeURIComponent(id)}`,
     await isIndexableInstitution(id),
+    socialImage(shareCards.institutions),
   );
 }
 
 export async function buildProgramMetadata(id: string): Promise<Metadata> {
   const data = await getPublicProgramPageData(id);
+  if (id === 'fine_arts' && (data || (await getPublicSubjectHub(id)))) {
+    return pageMetadata(
+      fineArtsGuide.title,
+      fineArtsGuide.description,
+      '/programs/fine_arts',
+      true,
+    );
+  }
   if (!data) {
     const subject = await getPublicSubjectHub(id);
     if (!subject) return {};
@@ -246,17 +256,44 @@ export async function buildProgramMetadata(id: string): Promise<Metadata> {
         subject.hub.programLinks > 0,
       );
     }
+    if (id === 'social_humanities') {
+      return pageMetadata(
+        'תואר רב תחומי (B.A.) — תנאי קבלה ומוסדות',
+        socialHumanitiesDescription(subject),
+        '/programs/social_humanities',
+        subject.hub.programLinks > 0,
+      );
+    }
+    if (id === 'engineering') {
+      return pageMetadata(
+        'לימודי הנדסה: תנאי קבלה לפי תחום ומוסד 2027',
+        'בוחרים תואר בהנדסה? השוו תנאי קבלה בהנדסת חשמל, תעשייה וניהול, אזרחית, ביורפואית, תוכנה וכימית, ובדקו את הסיכויים שלכם במחשבון MyWay.',
+        '/programs/engineering',
+        true,
+      );
+    }
     const title =
       (await buildUniqueTitles()).get(`program:${id}`) ??
       titleCandidates(`לימודי ${subject.hub.name}`)[0];
+    const scope =
+      subject.hub.programLinks === 1
+        ? 'במסלול לימוד אחד'
+        : `ב-${subject.hub.programLinks} מסלולי לימוד`;
     return pageMetadata(
       titleForCalculatorSupport(title, false),
-      descriptionFor(
-        `לימודי ${subject.hub.name} ב-${subject.hub.programLinks} מסלולי לימוד`,
-        false,
-      ),
+      id === 'industrial'
+        ? `הנדסת תעשייה וניהול ב-${industrialRows(subject.hub.programs).length} מוסדות לימוד: סכם וסף קבלה, דרישות מתמטיקה ובדיקת סיכויי קבלה בחינם ב-MyWay.`
+        : descriptionFor(`לימודי ${subject.hub.name} ${scope}`, false),
       `/programs/${encodeURIComponent(subject.hub.id)}`,
       subject.hub.programLinks > 0,
+    );
+  }
+  if (id === 'accounting' && data.isGeneral) {
+    return pageMetadata(
+      'לימודי חשבונאות: תנאי קבלה והשוואה בין מוסדות',
+      accountingDescription(Object.values(data.institutionProgramPaths)),
+      canonicalProgramPath(id),
+      await isIndexableProgram(id),
     );
   }
   const identity = programIdentity(data);
@@ -271,6 +308,17 @@ export async function buildProgramMetadata(id: string): Promise<Metadata> {
     data.institutions.length === 1
       ? `${name} ${withBet(data.institutions[0].name)}`
       : `${name} ב-${data.institutions.length} מוסדות לימוד`;
+  const industrial = industrialPrograms.find((row) => row.id === id);
+  if (industrial) {
+    return pageMetadata(
+      industrial.titleName
+        ? `${name} – ${industrial.titleName}: תנאי קבלה`
+        : titleForCalculatorSupport(title, false),
+      `${offering}: תנאי קבלה ודרישות מתמטיקה ב-MyWay.`,
+      canonicalProgramPath(id),
+      await isIndexableProgram(id),
+    );
+  }
   const catalogue = await loadPublicCatalogue();
   const hasCollision = catalogue.programs.some(
     (program) =>
@@ -299,10 +347,12 @@ export async function buildProgramMetadata(id: string): Promise<Metadata> {
     );
   return pageMetadata(
     titleForCalculatorSupport(title, hasCalculator),
-    descriptionFor(
-      `${offering}${hasCollision ? `, מסלול ${withBet(data.program.category)}` : ''}`,
-      hasCalculator,
-    ),
+    id === 'business'
+      ? `מנהל עסקים ב-${data.institutions.length} מוסדות לימוד: תנאי קבלה לפי בגרות ופסיכומטרי, מסלולים לבני 30+ ובדיקת סיכויי קבלה בחינם ב-MyWay.`
+      : descriptionFor(
+          `${offering}${hasCollision ? `, מסלול ${withBet(data.program.category)}` : ''}`,
+          hasCalculator,
+        ),
     canonicalProgramPath(id),
     await isIndexableProgram(canonicalProgramId(id)),
   );
