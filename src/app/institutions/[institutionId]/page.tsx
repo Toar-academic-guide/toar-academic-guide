@@ -165,12 +165,12 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
               <p data-testid="institution-sekhem-answer" className="mt-3 leading-7 text-slate-700">
                 <AdmissionText text={sekhem.answer} />
               </p>{' '}
-              <Link
-                href={`/sekhem-calculator?program=${sekhem.program}`}
+              <a
+                href={`/sekhem-calculator?institution=${institution.id}`}
                 className="mt-3 inline-flex min-h-11 items-center font-bold text-cyan-800 underline underline-offset-4"
               >
                 {sekhem.cta}
-              </Link>
+              </a>
             </section>
           )}{' '}
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">

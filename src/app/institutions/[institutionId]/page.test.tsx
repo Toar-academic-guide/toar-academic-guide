@@ -127,6 +127,24 @@ describe('InstitutionPage', () => {
     },
   );
 
+  it('keeps the Technion degree name without counting the subject as another degree', async () => {
+    const { container } = render(
+      await InstitutionPage({ params: Promise.resolve({ institutionId: 'technion' }) }),
+    );
+    const degree = container.querySelectorAll('[data-program="technion_datascience"] a');
+    expect(degree).toHaveLength(1);
+    expect(degree[0].textContent).toBe('הנדסת נתונים ומידע');
+    expect(container.querySelector('[data-program="datascience"]')).toBeNull();
+  });
+
+  it('makes it clear that Danon courses welcome beginners', async () => {
+    render(await InstitutionPage({ params: Promise.resolve({ institutionId: 'danon' }) }));
+    const answer = screen.getByTestId('institution-answer').textContent!;
+    expect(answer).toContain('בלי ניסיון קודם');
+    expect(answer).toContain('קונדיטוריה מקצועית');
+    expect(answer).not.toContain('בעמוד של כל מסלול תוכלו');
+  });
+
   it('uses the same engineering label as the Kinneret page and skips its placeholder', async () => {
     const { container } = render(
       await InstitutionPage({ params: Promise.resolve({ institutionId: 'kinneret' }) }),
@@ -152,17 +170,17 @@ describe('InstitutionPage', () => {
     expect(screen.getByTestId('institution-answer').textContent).toContain('מבגרות 96');
   });
 
-  it.each(['tau_cs', 'bgu_psychology', 'haifa_cs', 'huji_medicine'])(
+  it.each(['tau', 'bgu', 'haifa', 'huji'])(
     'links to the supported %s calculator',
-    async (program) => {
+    async (institutionId) => {
       render(
         await InstitutionPage({
-          params: Promise.resolve({ institutionId: program.split('_')[0] }),
+          params: Promise.resolve({ institutionId }),
         }),
       );
       expect(
         screen.getByTestId('institution-sekhem').querySelector('a')?.getAttribute('href'),
-      ).toBe('/sekhem-calculator?program=' + program);
+      ).toBe('/sekhem-calculator?institution=' + institutionId);
       expect(
         screen.getByTestId('institution-sekhem-answer').textContent!.split(/\s+/).length,
       ).toBeGreaterThanOrEqual(40);

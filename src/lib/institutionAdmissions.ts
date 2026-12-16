@@ -1,3 +1,4 @@
+import { DANON_BEGINNER_REQUIREMENT } from '@/data/admissions/danon';
 import {
   institutionPilotCopy,
   institutionSekhem,
@@ -8,6 +9,7 @@ import { withBet } from './hebrew';
 import { institutionProgramName } from './institutionProgramName';
 import { prepRow } from './prepGuide';
 import {
+  dataScienceProgramTitle,
   linkedEngineeringName,
   loadPublicCatalogue,
   programRequirementSources,
@@ -27,7 +29,9 @@ export function institutionListings({
   const linked = categoryPages.filter(linkedEngineeringName);
   return [...programs, ...linked].map((program) => ({
     program,
-    name: linkedEngineeringName(program) ?? institutionProgramName(program, institution),
+    name:
+      linkedEngineeringName(program) ??
+      institutionProgramName(dataScienceProgramTitle(program), institution),
   }));
 }
 
@@ -130,8 +134,13 @@ function pilotCopy(id: string, rows: Row[]) {
 }
 
 const list = new Intl.ListFormat('he');
-function admissionTopics(lines: string) {
-  const normalized = lines.replaceAll('ראיון', 'ריאיון');
+function admissionTopics(covered: Row[]) {
+  if (covered.length && covered.every((row) => row.line === DANON_BEGINNER_REQUIREMENT))
+    return 'ללא ניסיון קודם';
+  const normalized = covered
+    .map((row) => row.line)
+    .join(' ')
+    .replaceAll('ראיון', 'ריאיון');
   const topics = [
     'ממוצע בגרות',
     'פסיכומטרי',
@@ -159,22 +168,66 @@ function atInstitution(name: string) {
   return /^[a-z]/i.test(name) ? 'ב-' + name : withBet(name);
 }
 
+function exampleName(row: Row) {
+  return row.name.split(' - ')[0].replace(/ \(B\.[A-Za-z.]+\)$/, '');
+}
+
 function overview(name: string, rows: Row[], covered: Row[], topics: string) {
   if (!covered.length) return;
-  const total = rows.length === 1 ? 'מסלול לימוד אחד' : rows.length + ' מסלולי לימוד';
+  const total =
+    rows.length === 1 ? `מסלול לימוד אחד: ${exampleName(rows[0])}` : rows.length + ' מסלולי לימוד';
   const count =
     covered.length === rows.length
       ? ''
       : covered.length === 1
         ? ' תנאי הקבלה מפורטים למסלול אחד.'
         : ` תנאי הקבלה מפורטים ל־${covered.length} מהם.`;
-  const focus = topics
-    ? `כדאי לשים לב במיוחד לנושאים הבאים בתנאי הקבלה: ${topics}.`
-    : 'לפני ההרשמה כדאי להכיר את דרישות הקבלה של המסלול שמעניין אתכם.';
-  const start = `${atInstitution(name)} תמצאו ב-MyWay ${total}.${count} ${focus}`;
-  if (rows.length === 1)
-    return `${start} פתחו את עמוד המסלול כדי לקרוא מה נדרש מכם לפני תחילת הלימודים. אם אתם עדיין מתלבטים לגבי תחום הלימודים, תוכלו להיעזר בשאלון ההתאמה כדי לבחון אפשרויות נוספות.`;
-  return `${start} בחרו את המסלולים שמעניינים אתכם והשוו את הדרישות בכל אחד מהם לנתונים שלכם. בעמוד של כל מסלול תוכלו לקרוא על תנאי הקבלה ולראות איך להתכונן להרשמה.`;
+  const start = `${atInstitution(name)} תמצאו ב-MyWay ${total}.${count}`;
+  if (topics === 'ללא ניסיון קודם') {
+    const courses = list.format(covered.map((row) => row.name));
+    return `${start} גם אם זו הפעם הראשונה שלכם במטבח מקצועי, תוכלו להתחיל בלי ניסיון קודם. המסלולים שמתאימים למתחילים הם ${courses}. כדי לבחור ביניהם, חשבו מה תרצו ללמוד להכין ובאיזה סוג מטבח תרצו לעבוד בהמשך.`;
+  }
+  if (covered.length === 1 && covered[0].line.startsWith('קבלה פתוחה')) {
+    return `${start} הקבלה למסלול פתוחה. לפני שאתם בוחרים קורסים לסמסטר הראשון, חשבו כמה שעות בשבוע תוכלו להקדיש ללימודים. בדקו מה לומדים בכל קורס, איזה ידע קודם יעזור לכם ואיך לשלב בין הקורסים שבחרתם.`;
+  }
+  const tip = admissionTip(covered, rows.length === 1);
+  if (rows.length === 1) {
+    const conditions = covered[0].line
+      .split(' · ')
+      .map((part) => (part.endsWith('.') ? part : part + '.'));
+    const summary = [start, ...conditions].join(' ');
+    const words = summary.split(/\s+/).length;
+    if (words >= 40 && words <= 60) return summary;
+    if (words < 40 && words + tip.split(/\s+/).length <= 60) return `${summary} ${tip}`;
+    if (conditions.length > 1) return [start, conditions[0], tip].join(' ');
+  }
+  const checks = topics ? `בין תנאי הקבלה שכדאי להשוות: ${topics}.` : '';
+  return [start, checks, tip].filter(Boolean).join(' ');
+}
+
+function admissionTip(covered: Row[], single: boolean) {
+  const course = (row: Row) => (single ? 'במסלול הזה' : 'במסלול ' + exampleName(row));
+  const portfolio = covered.find((row) => row.line.includes('תיק עבודות'));
+  if (portfolio)
+    return `${course(portfolio)} תיק העבודות הוא חלק מתהליך המיון. כשאתם בוחרים עבודות לתיק, חשבו מה כל עבודה מספרת על הרעיון שלכם ועל הדרך שבה פיתחתם אותו.`;
+  const audition = covered.find((row) => /אודישן|מונולוג/.test(row.line));
+  if (audition)
+    return `למיון ${course(audition)} בדקו אילו קטעים להכין מראש ומה האורך של כל קטע. אם יש כמה שלבי מיון, שימו לב מה צריך להכין כבר למפגש הראשון.`;
+  const math = covered.find(
+    (row) => row.line.includes('מתמטיקה') && /יחידות|יח["״]ל/.test(row.line),
+  );
+  if (math)
+    return `${course(math)} בדקו כמה יחידות לימוד נדרשות במתמטיקה. אם מופיע גם ציון מינימום, השוו את הציון בתעודה שלכם לסף שמתאים למספר היחידות שלמדתם, גם אם ממוצע הבגרות שלכם גבוה.`;
+  if (covered.some((row) => row.line.includes('פסיכומטרי') && /כמותי|אנגלית/.test(row.line)))
+    return 'הכינו את דוח הציונים שלכם. לצד הציון הכללי בפסיכומטרי, חפשו דרישות לציון בתחום מסוים. השוו כל ציון לסף שלו, גם אם הציון הכללי שלכם גבוה מסף הקבלה.';
+  const interview = covered.find((row) => /רי?איון/.test(row.line));
+  if (interview)
+    return `אם הוזמנתם לפגישת קבלה ${course(interview)}, חשבו למה בחרתם בתחום ומה תרצו ללמוד בו. כדאי להכין דוגמה מהלימודים, מהעבודה או מפרויקט אישי שתוכלו לספר עליה במפגש עם צוות הקבלה.`;
+  if (covered[0].line.startsWith('קבלה ישירה: ממוצע') && covered[0].line.includes('בתעודת הנדסאי'))
+    return 'חשבו לפי איזו תעודה כדאי לכם להגיש מועמדות. אם יש לכם גם תעודת בגרות וגם תעודת הנדסאי, השוו את הממוצע בכל אחת מהן לסף הקבלה למסלול שבחרתם.';
+  if (covered[0].line.includes('בתנאי שנה א׳'))
+    return 'השוו את הממוצע שלכם לסף הקבלה הרגילה ולטווח הציונים שמאפשר קבלה על תנאי. אם אתם בטווח הזה, שימו לב למגבלת המקומות ולתנאים שתצטרכו לעמוד בהם בשנה הראשונה.';
+  return 'כשיש כמה אפיקי קבלה לאותו מסלול, השוו את הציונים שלכם לכל אפיק בנפרד. אם חסרות לכם נקודות באפיק אחד, בדקו אם אתם עומדים בכל הדרישות של אפיק אחר.';
 }
 
 function questions(name: string, rows: Row[], limit: number) {
@@ -227,7 +280,7 @@ export async function institutionAdmissions(data: PublicInstitutionPageData) {
   });
   const covered = rows.filter((row) => row.line);
   const numeric = covered.filter((row) => /\d/.test(row.line)).length;
-  const topics = admissionTopics(covered.map((r) => r.line).join(' '));
+  const topics = admissionTopics(covered);
   const pilot = pilotCopy(id, rows);
   const possible = data.programs.filter((p) => canLinkToSekhemCalculator(p, id));
   const offerings = possible.length ? await loadSekhemCalculatorOfferings() : [];
