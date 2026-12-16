@@ -55,6 +55,36 @@ function paths(markup: string): string[] {
 }
 
 describe('server-rendered crawl paths', () => {
+  it('shows Shenkar admission routes on the software engineering hub and degree page', async () => {
+    const hub = await ssr(
+      await ProgramPage({ params: Promise.resolve({ programId: 'softwareeng' }) }),
+    );
+    const degree = await ssr(
+      await ProgramPage({ params: Promise.resolve({ programId: 'shenkar_softwareeng' }) }),
+    );
+    expect(paths(hub)).toContain('/programs/afeka_softwareeng');
+    expect(paths(hub)).toContain('/programs/shenkar_softwareeng');
+    expect(degree).toContain('B.Sc.');
+    expect(paths(degree)).toContain('/institutions/shenkar');
+    expect(paths(degree).some((path) => path.includes('calculator'))).toBe(false);
+    for (const page of [hub, degree]) {
+      const text = page.replace(/<[^>]*>/g, '');
+      expect(text).toContain('4 או 5 יחידות במתמטיקה');
+      expect(text).toContain('ממוצע 80 לפחות ופסיכומטרי 580 לפחות');
+      expect(text).toContain('ללא פסיכומטרי: בגרות מלאה בממוצע 90 לפחות');
+      expect(text).toContain('ממוצע דיפלומה 80 לפחות בבחינות החיצוניות');
+      expect(text).toContain('פרויקט גמר');
+      expect(text).toContain('ממוצע שנתי 75 לפחות וממוצע בגרות 70 לפחות');
+      expect(text).toContain('סיווג במתמטיקה ובפיזיקה');
+      expect(text).toContain('רמה 0');
+      expect(text).toContain('ציון 65 לפחות');
+      expect(text).toContain('שליטה בעברית');
+      expect(text).toContain('ועדת חריגים');
+      expect(text).not.toMatch(/מקור|נבדק|עודכן לאחרונה/);
+      expect(paths(page).some((path) => path.includes('shenkar.ac.il'))).toBe(false);
+    }
+  });
+
   it('includes the prep answer and seven-row comparison in initial HTML', async () => {
     const html = await ssr(await ProgramPage({ params: Promise.resolve({ programId: 'prep' }) }));
     expect(html).toContain('מכינה קדם־אקדמית יכולה לפתוח דרך לתואר');
@@ -76,6 +106,7 @@ describe('server-rendered crawl paths', () => {
 
   it.each([
     ['achva', 'achva_psychology', 'psychology'],
+    ['shenkar', 'shenkar_softwareeng', 'softwareeng'],
     ['beit_berl', 'beit_berl_early_childhood', 'early_childhood'],
     ['david_yellin', 'david_yellin_early_childhood', 'early_childhood'],
   ])(
