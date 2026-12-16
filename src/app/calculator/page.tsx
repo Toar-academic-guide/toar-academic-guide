@@ -1,13 +1,18 @@
 import type { Metadata } from 'next';
+import CalculatorExamples from '@/components/CalculatorExamples';
+import { loadCalculatorExamples } from '@/server/admissions/calculatorExamples';
+
 import Link from 'next/link';
 import WayPageShell from '@/components/WayPageShell';
 import JsonLd from '@/components/seo/JsonLd';
 import { breadcrumbLd } from '@/lib/seo/jsonLd';
 import { absoluteUrl, SITE_NAME } from '@/lib/site';
 
+export const dynamic = 'force-dynamic';
+
 const title = 'לאן אני מתקבל/ת? מחשבון סיכויי קבלה לתואר | MyWay';
 const description =
-  'מזינים בגרות ופסיכומטרי ורואים באילו תוכניות אתם עומדים בתנאי הקבלה, מה עוד חסר ואיפה יש מסלול נוסף. חינם, בלי הרשמה, מול תנאי הקבלה שהמוסדות מפרסמים.';
+  'לאן אפשר להתקבל עם פסיכומטרי 650? דוגמאות מחושבות לפי ציוני בגרות מלאים, השוואה ל־670 ותנאי המסלולים. הזינו את הציונים שלכם ובדקו בחינם, בלי הרשמה.';
 const canonical = absoluteUrl('/calculator');
 const steps = [
   {
@@ -97,7 +102,8 @@ export const metadata: Metadata = {
   twitter: { card: 'summary', title, description },
 };
 
-export default function CalculatorLandingPage() {
+export default async function CalculatorLandingPage() {
+  const examples = await loadCalculatorExamples();
   const breadcrumb = breadcrumbLd([
     { name: 'דף הבית', path: '/' },
     { name: 'מחשבון סיכויי קבלה', path: '/calculator' },
@@ -136,14 +142,21 @@ export default function CalculatorLandingPage() {
             {
               '@type': 'FAQPage',
               '@id': `${canonical}#faq`,
-              mainEntity: faq.map(({ question, answer }) => ({
-                '@type': 'Question',
-                name: question,
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: answer.map(({ text }) => text).join(''),
-                },
-              })),
+              mainEntity: [
+                ...faq.map(({ question, answer }) => ({
+                  '@type': 'Question',
+                  name: question,
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: answer.map(({ text }) => text).join(''),
+                  },
+                })),
+                ...examples.faq.map(({ question, answer }) => ({
+                  '@type': 'Question',
+                  name: question,
+                  acceptedAnswer: { '@type': 'Answer', text: answer },
+                })),
+              ],
             },
           ]}
         />
@@ -182,6 +195,8 @@ export default function CalculatorLandingPage() {
             </Link>
           </div>
         </header>
+
+        <CalculatorExamples data={examples} />
 
         <section className="mt-20" aria-labelledby="how-it-works">
           <h2 id="how-it-works" className="text-3xl font-semibold">

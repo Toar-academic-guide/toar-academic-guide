@@ -1,5 +1,6 @@
 'use client';
 
+import { consumeCalculatorExample } from '@/lib/calculatorExamplePrefill';
 import { ISSUE_370_UNREVIEWED_CALCULATOR_PAIRS } from '@/data/admissions/unreviewedCalculatorPairs';
 import { savedAcademicRevision } from '@/lib/sekhemProfile';
 import { resultCalculatorHref } from '@/lib/resultCalculatorLink';
@@ -495,6 +496,17 @@ export default function StudyJourney({
     auth.user,
     draft.academicRevision,
   ]);
+  useEffect(() => {
+    if (!ready || !hydrated || initialProfileStatus !== 'ready') return;
+    if (!consumeCalculatorExample()) return;
+    setDraft((current) => ({
+      ...current,
+      scores: { ...current.scores, psychometric: { overall: 650 } },
+      psyMode: 'score',
+      target: undefined,
+    }));
+  }, [ready, hydrated, initialProfileStatus]);
+
   useIsomorphicLayoutEffect(() => {
     if (!ready) return;
     try {
