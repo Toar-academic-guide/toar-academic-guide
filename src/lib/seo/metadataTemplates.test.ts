@@ -33,9 +33,14 @@ function assertLimits(metadata: Metadata, canonical: string) {
   expect(`${metadata.title} | MyWay`.length).toBeLessThanOrEqual(62);
   expect(metadata.description).toBeTruthy();
   expect(metadata.description!.length).toBeLessThanOrEqual(160);
+  const economicsComparison =
+    canonical === '/programs/economics' &&
+    metadata.title === 'לימודי כלכלה 2027: תנאי קבלה, סכם והשוואה בין מוסדות';
   for (const text of [metadata.title, metadata.description]) {
     expect(text).not.toMatch(/מתואם|מצרף|composite/i);
-    if (canonical === '/programs/industrial' && text === metadata.description) {
+    if (economicsComparison) {
+      expect(text).toMatch(/סכם/);
+    } else if (canonical === '/programs/industrial' && text === metadata.description) {
       expect(text).toMatch(/^הנדסת תעשייה וניהול ב-8 מוסדות לימוד: סכם וסף קבלה,/);
     } else {
       expect(text).not.toMatch(/סכם/);
@@ -44,7 +49,7 @@ function assertLimits(metadata: Metadata, canonical: string) {
   }
   expect(metadata.alternates).toEqual({ canonical });
   expect(metadata.openGraph).toMatchObject({
-    title: metadata.title,
+    title: economicsComparison ? `${metadata.title} | MyWay` : metadata.title,
     description: metadata.description,
     url: canonical,
   });

@@ -46,6 +46,7 @@ import { csAnswer, csComparisonRows, csFaq, csOfficialUrls } from '@/data/csComp
 import * as publicCataloguePages from '@/lib/publicCataloguePages';
 import * as institutionLinks from '@/lib/institutionLinks';
 import { datascienceReferences } from '@/data/datascienceReferences';
+import { economicsComparison, economicsFaq } from '@/data/economicsComparison';
 import { psychologyComparisonRows, psychologyFaq } from '@/data/psychologyComparison';
 import { haifaPsychologyOfekUrl } from '@/components/seo/HaifaPsychologyOfek';
 import { prepFundingUrl } from '@/components/seo/PrepGuide';
@@ -390,6 +391,62 @@ describe('ProgramPage', () => {
       expect(hub.getAttribute('href')).toBe('/programs/nursing');
     },
   );
+
+  it('compares the current economics programmes and mirrors the visible FAQ in structured data', async () => {
+    const params = Promise.resolve({ programId: 'economics' });
+    const { container } = render(await ProgramPage({ params }));
+    const main = screen.getByRole('main');
+    const rows = [...main.querySelectorAll('tbody tr')];
+    expect(rows).toHaveLength(8);
+    for (const row of rows) {
+      const path = row.querySelector('th a')!.getAttribute('href')!;
+      const entry = economicsComparison[path];
+      expect(entry.sourceUrl).toMatch(/^https:\/\//);
+      expect(entry.checkedAt).toMatch(/^2026-\d\d-\d\d$/);
+      expect([...row.querySelectorAll('td')].map((cell) => cell.textContent)).toEqual(entry.cells);
+    }
+    expect(main.querySelector('table bdi[dir=ltr]')?.textContent).toBe('640–659');
+    expect(main.textContent).not.toMatch(/מקור|לא פורסם|מובטח|לאתר המוסד|נבדק/);
+    expect(main.querySelectorAll('a[href="/sekhem-calculator"]')).toHaveLength(2);
+    const metadata = await generateMetadata({ params });
+    expect(metadata.description).toContain(`ב-${rows.length} מוסדות`);
+    const graph = JSON.parse(
+      container.querySelector('script[type="application/ld+json"]')!.textContent!,
+    )['@graph'];
+    expect(graph).toContainEqual(
+      expect.objectContaining({
+        '@type': 'WebPage',
+        name: `${metadata.title} | MyWay`,
+        dateModified: '2026-12-10',
+      }),
+    );
+    const faq = graph.filter((node: { '@type': string }) => node['@type'] === 'FAQPage');
+    expect(faq).toHaveLength(1);
+    expect(faq[0].mainEntity).toEqual(
+      economicsFaq.map(({ question, answer }) => ({
+        '@type': 'Question',
+        name: question,
+        acceptedAnswer: { '@type': 'Answer', text: answer },
+      })),
+    );
+    expect([...main.querySelectorAll('dt, dd')].map((node) => node.textContent)).toEqual(
+      economicsFaq.flatMap(({ question, answer }) => [question, answer]),
+    );
+  });
+
+  it('keeps the BGU economics alternative and conditional math exemption on both pages', async () => {
+    for (const programId of ['economics', 'bgu_economics']) {
+      const page = render(await ProgramPage({ params: Promise.resolve({ programId }) }));
+      const text = page.container.querySelector('main')!.textContent;
+      expect(text).toContain('סכם כמותי 640 ופסיכומטרי 570');
+      expect(text).toContain('ממוצע בגרות 107 ומתמטיקה 5 יחידות בציון 75 או 4 יחידות בציון 85');
+      expect(text).toContain(
+        '130 בפרק הכמותי מחליף את דרישת המתמטיקה בתנאי שיש ציון עובר ב-4 או 5 יחידות',
+      );
+      expect(text).not.toContain('מתמטיקה — מומלץ');
+      page.unmount();
+    }
+  });
 
   it('renders the sourced nine-row psychology comparison and matching visible FAQ schema', async () => {
     const { container } = render(

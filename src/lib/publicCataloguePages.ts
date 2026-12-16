@@ -21,11 +21,16 @@ import { getStaticCatalogueInstitutions, getStaticCataloguePrograms } from '@/li
 import { catalogueAdmissionRequirements } from '@/lib/catalogueDisplayText';
 import { officialUrl } from '@/lib/studyJourney';
 import { canonicalProgramId } from '@/lib/seo/programAliases';
-import { getRequirementsChecked, type RequirementsChecked } from '@/lib/requirementsChecked';
+import {
+  formatRequirementsCheckedDate,
+  getRequirementsChecked,
+  type RequirementsChecked,
+} from '@/lib/requirementsChecked';
 import { getCodeReviewedTechnionWinterVerification } from '@/data/admissions/technionProgramVerification';
 import { listCatalogueInstitutions, listCataloguePrograms } from '@/server/catalogue/queries';
 import type { CatalogueInstitution, CatalogueProgram } from '@/types/catalogue';
 import { lawBarOutcomes } from '@/data/lawBarOutcomes';
+import { bguEconomics } from '@/data/economicsComparison';
 import { eePublicPrograms, eeRequirements, eeRows } from '@/data/eeComparison';
 
 const PUBLIC_PROGRAMS = [...getStaticCataloguePrograms(), ...eePublicPrograms];
@@ -345,6 +350,13 @@ export async function getPublicProgramRequirementSources({
           ? eeRequirements(sourceProgram.id, sourceRequirements)
           : [`בחורף תשפ"ז: סכם ${winterCutoff}`, ...sourceRequirements];
     const prep = prepRow(sourceProgram.id);
+    // Display the reviewed routes until the guarded BGU note update is published.
+    // Leave newer catalogue copy, thresholds and calculator inputs alone.
+    const showBguEconomics =
+      institution.id === 'bgu' &&
+      (program.id === 'bgu_economics' || program.id === 'economics') &&
+      displayRequirements.length === 1 &&
+      displayRequirements[0] === '4 יח"ל מתמטיקה — מומלץ';
     institutionRequirementSources[institution.id] = {
       program: sourceProgram,
       sourceProgramId: sourceProgram.id,
@@ -375,6 +387,14 @@ export async function getPublicProgramRequirementSources({
         institution,
         sourceDetail?.specificAdmissionNotes,
       ),
+      ...(showBguEconomics && {
+        requirements: bguEconomics.notes,
+        officialUrl: officialUrl(bguEconomics.sourceUrl, institution.id),
+        checked: {
+          date: formatRequirementsCheckedDate(bguEconomics.checkedAt)!,
+          sourceUrl: bguEconomics.sourceUrl,
+        },
+      }),
     };
   }
   return institutionRequirementSources;
