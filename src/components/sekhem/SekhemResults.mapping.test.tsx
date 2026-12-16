@@ -304,7 +304,7 @@ describe('real evaluator → batch POST → calculator result rows', () => {
       const formattedGap = formatSekhemNumber(Number(gap.toPrecision(12)), profile.institutionId);
       const belowLabel =
         Number.isFinite(gap) && gap > 0 && Number(formattedGap) > 0
-          ? `חסרות לכם ${formattedGap} נקודות ב${result.scoreLabel || 'ציון הקבלה'} לסף (${formatSekhemNumber(result.score!, profile.institutionId)} לעומת ${formatSekhemNumber(result.threshold!, profile.institutionId)})`
+          ? `חסרות לכם ${formattedGap} נקודות ב${result.scoreLabel || 'ציון הקבלה'} (${formatSekhemNumber(result.score!, profile.institutionId)} לעומת סף של ${formatSekhemNumber(result.threshold!, profile.institutionId)})`
           : 'עוד לא בסף. בואו נמצא דרך.';
       const expectedVerdict =
         profile.institutionId === 'biu'

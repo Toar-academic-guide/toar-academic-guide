@@ -40,7 +40,7 @@ describe('approved student result copy', () => {
         expect(
           resultLabel(result({ score: Number(score), threshold: Number(threshold), ...state })),
         ).toEqual({
-          label: `חסרות לכם ${gap} נקודות בציון הקבלה לסף (${shownScore} לעומת ${shownThreshold})`,
+          label: `חסרות לכם ${gap} נקודות בציון הקבלה (${shownScore} לעומת סף של ${shownThreshold})`,
           group: 'improve',
         });
       }
@@ -71,7 +71,7 @@ describe('approved student result copy', () => {
           threshold: 650,
         }),
       ).label,
-    ).toBe('חסרות לכם 15 נקודות בציון הקבלה לסף (635 לעומת 650)');
+    ).toBe('חסרות לכם 15 נקודות בציון הקבלה (635 לעומת סף של 650)');
     // Approved copy update, Amit via Jorje 2026-10-29 (sales-copy rows 7)
     expect(resultLabel(result({ linkedInstitutionId: 'reichman', score: 635.7968 })).label).toBe(
       'הסכם שלכם: 636',

@@ -81,7 +81,7 @@ for (const width of [390, 1440]) {
       // Approved copy update, Amit via Jorje 2026-10-29 (sales-copy rows 2)
       page
         .getByRole('main')
-        .getByText('חסרות לכם 15 נקודות בממוצע בגרות משוקלל — מסלול בגרות לסף (70 לעומת 85)', {
+        .getByText('חסרות לכם 15 נקודות בממוצע בגרות משוקלל — מסלול בגרות (70 לעומת סף של 85)', {
           exact: true,
         }),
     ).toBeVisible();

@@ -15,6 +15,6 @@ export function admissionScoreGap(
   // Remove subtraction noise (22.5 - 21.12), preserving the returned scale.
   const displayed = format(Number(gap.toPrecision(12)));
   return /[1-9]/.test(displayed)
-    ? `חסרות לכם ${displayed} נקודות ב${result.scoreLabel || 'ציון הקבלה'} לסף (${score} לעומת ${threshold})`
+    ? `חסרות לכם ${displayed} נקודות ב${result.scoreLabel || 'ציון הקבלה'} (${score} לעומת סף של ${threshold})`
     : undefined;
 }
