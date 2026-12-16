@@ -748,6 +748,72 @@ describe('ProgramPage', () => {
     expect(screen.queryByText('savedProgramIds')).toBeNull();
   });
 
+  const educationTracks = [
+    'early_childhood',
+    'special_early_childhood',
+    'primary_education',
+    'secondary_education',
+    'special_education',
+    'non_formal_education',
+    'english_teaching',
+    'art_teaching',
+    'art_education',
+  ];
+
+  it('explains teaching degrees, links every education track and publishes the visible FAQ', async () => {
+    const params = Promise.resolve({ programId: 'education' });
+    const { container } = render(await ProgramPage({ params }));
+    const metadata = await generateMetadata({ params });
+    expect(metadata.title).toBe('מה זה תואר B.Ed.? מסלולי חינוך והוראה ותנאי קבלה');
+    expect(metadata.openGraph?.title).toBe(metadata.title);
+    expect(metadata.alternates?.canonical).toBe('/programs/education');
+    const main = screen.getByRole('main');
+    expect(main.querySelector('h1')?.textContent).toBe('לימודי חינוך והוראה: B.Ed. ו-B.A.');
+    const headings = [...main.querySelectorAll('h2')];
+    expect(headings.map((heading) => heading.textContent?.trim())).toEqual([
+      'מה זה תואר B.Ed.?',
+      'בחרו מסלול לפי גיל',
+      'מוסדות לימוד',
+      'שאלות נפוצות על לימודי הוראה',
+    ]);
+    const answer = headings[0].nextElementSibling!.textContent!;
+    expect(answer).toMatch(/B\.Ed\..*תעודת הוראה.*B\.A\./);
+    const count = answer.trim().split(/\s+/).length;
+    expect(count).toBeGreaterThanOrEqual(40);
+    expect(count).toBeLessThanOrEqual(60);
+    const tracks = within(main).getByRole('navigation', { name: 'בחרו מסלול לפי גיל' });
+    expect([...tracks.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual(
+      educationTracks.map((id) => '/programs/' + id),
+    );
+    expect(main.querySelector('a[href="/without-psychometric"]')).not.toBeNull();
+    expect(main.querySelector('a[href^="http"]')).toBeNull();
+    expect(main.textContent).not.toMatch(/מקור|נבדק|עודכן|מינימום ארצי|רישיון/);
+    const graph = JSON.parse(
+      container.querySelector('script[type="application/ld+json"]')!.textContent!,
+    )['@graph'];
+    expect(graph.map((node: { '@type': string }) => node['@type'])).toEqual(
+      expect.arrayContaining(['BreadcrumbList', 'EducationalOccupationalProgram']),
+    );
+    const questions = [...headings[3].parentElement!.querySelectorAll('h3')];
+    expect(questions).toHaveLength(3);
+    const faq = graph.filter((node: { '@type': string }) => node['@type'] === 'FAQPage');
+    expect(faq).toHaveLength(1);
+    expect(faq[0].mainEntity).toEqual(
+      questions.map((question) => ({
+        '@type': 'Question',
+        name: question.textContent,
+        acceptedAnswer: { '@type': 'Answer', text: question.nextElementSibling!.textContent },
+      })),
+    );
+  });
+
+  it.each(educationTracks)('links %s back to the education guide once', async (programId) => {
+    render(await ProgramPage({ params: Promise.resolve({ programId }) }));
+    const links = screen.getByRole('main').querySelectorAll('a[href="/programs/education"]');
+    expect(links).toHaveLength(1);
+    expect(links[0].textContent).toBe('כל מסלולי החינוך וההוראה');
+  });
+
   it('renders the approved data science comparison before institution cards with its metadata', async () => {
     const { container } = render(
       await ProgramPage({ params: Promise.resolve({ programId: 'datascience' }) }),
