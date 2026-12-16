@@ -668,7 +668,8 @@ describe('public catalogue page data', () => {
         achva: ['psychology', 'education'],
         technion: ['datascience'],
         beit_berl: ['criminology'],
-        // Both institutions retain their own programme instead of a second generic card.
+        // These institutions keep their own programme in place of the generic card.
+        ono: ['business'],
         peres: ['business'],
         netanya: ['business'],
       });
