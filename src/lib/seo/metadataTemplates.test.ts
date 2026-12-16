@@ -36,6 +36,9 @@ function assertLimits(metadata: Metadata, canonical: string) {
   const economicsComparison =
     canonical === '/programs/economics' &&
     metadata.title === 'לימודי כלכלה 2027: תנאי קבלה, סכם והשוואה בין מוסדות';
+  const politicalScienceComparison =
+    canonical === '/programs/political_science' &&
+    metadata.title === 'לימודי מדע המדינה וממשל: תנאי קבלה וסיכויי קבלה';
   for (const text of [metadata.title, metadata.description]) {
     if (canonical.startsWith('/institutions/')) {
       expect(text).not.toMatch(/מצרף|composite/i);
@@ -53,7 +56,10 @@ function assertLimits(metadata: Metadata, canonical: string) {
   }
   expect(metadata.alternates).toEqual({ canonical });
   expect(metadata.openGraph).toMatchObject({
-    title: economicsComparison ? `${metadata.title} | MyWay` : metadata.title,
+    title:
+      economicsComparison || politicalScienceComparison
+        ? `${metadata.title} | MyWay`
+        : metadata.title,
     description: metadata.description,
     url: canonical,
   });

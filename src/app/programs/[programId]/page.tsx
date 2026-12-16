@@ -81,6 +81,11 @@ import PrepGuide, { prepFaqLd } from '@/components/seo/PrepGuide';
 import SocialHumanitiesGuide from '@/components/seo/SocialHumanitiesGuide';
 import { prepRow } from '@/lib/prepGuide';
 import ThresholdAlertCta from '@/components/ThresholdAlertCta';
+import { politicalScienceAnswer, politicalScienceCards } from '@/data/politicalScience';
+import {
+  PoliticalScienceComparison,
+  politicalScienceList,
+} from '@/components/seo/PoliticalScienceComparison';
 import {
   AccountingComparison,
   AccountingFaq,
@@ -143,6 +148,16 @@ export async function generateMetadata({ params }: ProgramPageProps) {
     };
   }
   const metadata = await buildProgramMetadata(programId);
+  if (programId === 'political_science') {
+    const title = 'לימודי מדע המדינה וממשל: תנאי קבלה וסיכויי קבלה';
+    const description = `מדע המדינה וממשל ב-${politicalScienceCards().length} מוסדות לימוד: תנאי קבלה, ממוצע בגרות בלי פסיכומטרי ובדיקת סיכויי קבלה בחינם ב-MyWay.`;
+    return {
+      ...metadata,
+      title,
+      description,
+      openGraph: { ...metadata.openGraph, title: `${title} | MyWay`, description },
+    };
+  }
   if (programId === 'economics') {
     const data = await getPublicProgramPageData(programId);
     if (!data?.isGeneral) return metadata;
@@ -432,6 +447,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
   const isEeHub = isGeneral && program.id === 'ee';
   const eeRow = eeRows.find((row) => row.id === program.id);
   const isPsychologyHub = isGeneral && program.id === 'psychology';
+  const isPoliticalScience = program.id === 'political_science';
   const isFineArtsProgramme = [
     'bezalel_fine_arts',
     'minshar_fine_arts',
@@ -446,7 +462,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
       <JsonLd
         data={[
           await programLd(data),
-          programBreadcrumbLd(data),
+          isPoliticalScience ? politicalScienceList(data) : programBreadcrumbLd(data),
           ...(isEeHub ? [eeItemList] : []),
           ...(isCsHub ? [csFaqLd()] : []),
           ...(isDataScienceHub ? [dataScienceFaqLd] : []),
@@ -464,7 +480,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
         className={`px-4 py-10 text-right text-slate-900 sm:px-6 ${isSourcedCollegeProgrammeId(program.id) || isFineArtsProgramme || industrial || economicsPage || isEeHub || eeRow ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:max-w-full' : ''} ${isSourcedCollegeProgrammeId(program.id) ? '[&_a]:gap-1 [&_summary]:min-h-11' : ''}`}
       >
         <section
-          className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub || isEconomicsHub || isEeHub || isAccountingHub || isDataScienceHub ? 'max-w-6xl' : 'max-w-4xl'} ${isDataScience || isAccountingHub || programId === 'huji_accounting' ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center' : ''} ${isDataScience ? '[&_summary]:min-h-11' : ''}`}
+          className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub || isEconomicsHub || isEeHub || isAccountingHub || isDataScienceHub || isPoliticalScience ? 'max-w-6xl' : 'max-w-4xl'} ${isDataScience || isPoliticalScience || isAccountingHub || programId === 'huji_accounting' ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center' : ''} ${isDataScience ? '[&_summary]:min-h-11' : ''}`}
         >
           <Link
             href={ROUTES.home}
@@ -525,6 +541,9 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
               <p className="mt-4 max-w-3xl leading-7 text-slate-700">{dataScienceAnswer}</p>
             )}
             {isNursingHub && <NursingAnswer />}
+            {isPoliticalScience && (
+              <p className="mt-4 max-w-3xl leading-7 text-slate-700">{politicalScienceAnswer}</p>
+            )}
             <div className="mt-6 flex flex-wrap gap-3">
               {hasCalculator && !hasUnreviewedHubRoute && (
                 <ProgramTrackedLink
@@ -691,6 +710,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             </section>
           )}
           {isPsychologyHub && <PsychologyComparison />}
+          {isPoliticalScience && <PoliticalScienceComparison {...data} />}
           {isNursingHub && (
             <>
               <NursingInstitutionsTable
@@ -801,7 +821,8 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                     ['tau', 'huji', 'technion'].includes(institution.id)
                       ? `${currentSourceUrl}${currentSourceUrl.includes('?') ? '&' : '?'}utm_source=myway&utm_medium=referral`
                       : currentSourceUrl;
-                  const officialLink = !isDataScience &&
+                  const officialLink = !isPoliticalScience &&
+                    !isDataScience &&
                     !isFineArtsProgramme &&
                     !industrial &&
                     !isEconomicsHub &&
