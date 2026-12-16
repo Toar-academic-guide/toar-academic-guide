@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import Link from 'next/link';
 import ProgramName from '@/components/ProgramName';
 import { notFound } from 'next/navigation';
@@ -69,21 +70,24 @@ function ProgramCards({ programs }: { programs: { id: string; name: string; line
   return (
     <ul className="mt-4 divide-y divide-slate-200">
       {programs.map(({ id, name, line }) => (
-        <li key={id} data-program={id} className="py-2">
-          <Link
-            href={`/programs/${encodeURIComponent(id)}`}
-            className="inline-flex min-h-11 items-center font-bold text-cyan-800 underline underline-offset-4 hover:text-slate-900"
-          >
-            <span>
-              <ProgramName name={name} />
-            </span>
-          </Link>
-          {line && (
-            <p data-route-line="" className="pb-2 leading-7 text-slate-700">
-              <AdmissionText text={line} />
-            </p>
-          )}
-        </li>
+        <Fragment key={id}>
+          <li data-program={id} className="py-2">
+            <Link
+              href={`/programs/${encodeURIComponent(id)}`}
+              className="inline-flex min-h-11 items-center font-bold text-cyan-800 underline underline-offset-4 hover:text-slate-900"
+            >
+              <span>
+                <ProgramName name={name} />
+              </span>
+            </Link>
+            {line && ' '}
+            {line && (
+              <p data-route-line="" className="pb-2 leading-7 text-slate-700">
+                <AdmissionText text={line} />
+              </p>
+            )}
+          </li>{' '}
+        </Fragment>
       ))}
     </ul>
   );
@@ -131,24 +135,24 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
             className="flex min-h-11 items-center text-sm font-semibold text-slate-600 hover:text-slate-900"
           >
             חזרה לדף הבית
-          </Link>
+          </Link>{' '}
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
             <h1 className="text-3xl font-black leading-tight sm:text-4xl">
               {institution.name}
               {answer && ': תנאי קבלה'}
-            </h1>
+            </h1>{' '}
             {answer && (
               <p data-testid="institution-answer" className="mt-4 leading-7 text-slate-700">
                 <AdmissionText text={answer} />
               </p>
-            )}
+            )}{' '}
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
               <Link
                 href={ROUTES.assessment}
                 className="inline-flex min-h-11 items-center rounded-full border border-slate-300 px-5 text-sm font-semibold hover:border-slate-900"
               >
                 שאלון התאמה
-              </Link>
+              </Link>{' '}
               <ThresholdAlertCta surface="institution_page" institutionId={institution.id} />
             </div>
           </div>
@@ -157,10 +161,10 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
               data-testid="institution-sekhem"
               className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8"
             >
-              <h2 className="text-xl font-bold">{sekhem.heading}</h2>
+              <h2 className="text-xl font-bold">{sekhem.heading}</h2>{' '}
               <p data-testid="institution-sekhem-answer" className="mt-3 leading-7 text-slate-700">
                 <AdmissionText text={sekhem.answer} />
-              </p>
+              </p>{' '}
               <Link
                 href={`/sekhem-calculator?program=${sekhem.program}`}
                 className="mt-3 inline-flex min-h-11 items-center font-bold text-cyan-800 underline underline-offset-4"
@@ -168,11 +172,11 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
                 {sekhem.cta}
               </Link>
             </section>
-          )}
+          )}{' '}
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
             {(rows.length > 0 || otherProgrammes.length > 0) && (
               <h2 className="text-xl font-bold">מסלולי לימוד</h2>
-            )}
+            )}{' '}
             {institution.id === 'schechter' && (
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <a
@@ -182,7 +186,7 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
                   className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 font-semibold text-cyan-800 underline underline-offset-4"
                 >
                   מסלולי תואר שני <bdi dir="ltr">(M.A.)</bdi>
-                </a>
+                </a>{' '}
                 <a
                   href="https://schechter.ac.il/diplomas/"
                   target="_blank"
@@ -192,19 +196,19 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
                   לימודי תעודה
                 </a>
               </div>
-            )}
+            )}{' '}
             {rows.length > 0 && <ProgramCards programs={rows.slice(0, 12)} />}
             {rows.length > 12 && (
               <details className="mt-4 open:mt-3 [&[open]>summary]:hidden">
                 <summary className="min-h-11 cursor-pointer py-2.5 font-semibold text-cyan-700">
                   {rows.length === 13 ? 'הצגת מסלול נוסף' : `הצגת עוד ${rows.length - 12} מסלולים`}
-                </summary>
+                </summary>{' '}
                 <ProgramCards programs={rows.slice(12)} />
               </details>
             )}
             {otherProgrammes.map((p) => (
               <p key={p.id} className="mt-4 font-semibold">
-                {p.name}
+                {p.name}{' '}
               </p>
             ))}
             <Link
@@ -213,14 +217,14 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
             >
               בדקו את הסיכויים שלכם במחשבון הקבלה
             </Link>
-          </section>
+          </section>{' '}
           {faq.length > 0 && (
             <section
               id="faq"
               data-testid="institution-faq"
               className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8"
             >
-              <h2 className="text-xl font-bold">שאלות נפוצות</h2>
+              <h2 className="text-xl font-bold">שאלות נפוצות</h2>{' '}
               {faq.map(({ question, answer }) => {
                 const label = 'לימודים בלי פסיכומטרי';
                 const [before, after] = answer.split(label);
@@ -228,7 +232,7 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
                   <div key={question} className="mt-5">
                     <h3 className="font-bold">
                       <ProgramName name={question} />
-                    </h3>
+                    </h3>{' '}
                     <p className="mt-1 leading-7 text-slate-700">
                       <AdmissionText text={before} />
                       {after !== undefined && (
@@ -242,7 +246,7 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
                           {after}
                         </>
                       )}
-                    </p>
+                    </p>{' '}
                   </div>
                 );
               })}
@@ -250,15 +254,16 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
           )}
           {categories.length > 0 && (
             <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-              <h2 className="text-xl font-bold">תחומי לימוד</h2>
+              <h2 className="text-xl font-bold">תחומי לימוד</h2>{' '}
               {categories.map((p) => (
-                <Link
-                  key={p.id}
-                  href={`/programs/${encodeURIComponent(p.id)}`}
-                  className="mt-3 flex min-h-11 items-center font-semibold text-cyan-800 underline underline-offset-4"
-                >
-                  <span>{institutionProgramName(p, institution)}</span>
-                </Link>
+                <Fragment key={p.id}>
+                  <Link
+                    href={`/programs/${encodeURIComponent(p.id)}`}
+                    className="mt-3 flex min-h-11 items-center font-semibold text-cyan-800 underline underline-offset-4"
+                  >
+                    <span>{institutionProgramName(p, institution)}</span>
+                  </Link>{' '}
+                </Fragment>
               ))}
             </section>
           )}
