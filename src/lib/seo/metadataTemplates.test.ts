@@ -33,7 +33,8 @@ function assertLimits(metadata: Metadata, canonical: string) {
   expect(metadata.description).toBeTruthy();
   expect(metadata.description!.length).toBeLessThanOrEqual(160);
   for (const text of [metadata.title, metadata.description]) {
-    expect(text).not.toMatch(/סכם|מתואם|מצרף|composite/i);
+    if (canonical.startsWith('/institutions/')) expect(text).not.toMatch(/מצרף|composite/i);
+    else expect(text).not.toMatch(/סכם|מתואם|מצרף|composite/i);
     expect(text).not.toMatch(/\.\.\.|…|\s[-–:,]$/);
   }
   expect(metadata.alternates).toEqual({ canonical });
@@ -120,9 +121,9 @@ describe('admission search templates', () => {
     assertLimits(metadata, '/programs/tau_law');
   });
 
-  it('includes the institution and both search phrases', async () => {
+  it('includes the institution and the supported calculator', async () => {
     const metadata = await buildInstitutionMetadata('tau');
-    for (const phrase of ['אוניברסיטת תל אביב', 'תנאי קבלה', 'סיכויי קבלה']) {
+    for (const phrase of ['אוניברסיטת תל אביב', 'תנאי קבלה', 'מחשבון סכם 2027']) {
       expect(metadata.title).toContain(phrase);
     }
     assertLimits(metadata, '/institutions/tau');

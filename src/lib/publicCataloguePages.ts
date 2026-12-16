@@ -183,6 +183,22 @@ export interface PublicInstitutionPageData {
   categoryPages?: CatalogueProgram[];
 }
 
+// The two institution pages link their reviewed software engineering listing
+// through a legacy engineering URL. This is a display name only.
+export function linkedEngineeringName(program: CatalogueProgram) {
+  const provider = program.institutionId;
+  if (
+    !provider ||
+    !['kinneret', 'shenkar'].includes(provider) ||
+    program.id !== provider + '_engineering' ||
+    !isInstitutionCategory(program)
+  )
+    return;
+  return officialInstitutionProgrammes(provider, new Set()).find(
+    (p) => p.id === provider + '_softwareeng',
+  )?.name;
+}
+
 export async function getPublicProgramPageData(
   programId: string,
 ): Promise<PublicProgramPageData | null> {
@@ -217,8 +233,9 @@ export async function getPublicProgramPageData(
       ? `/programs/${encodeURIComponent(specific.id)}`
       : `/institutions/${encodeURIComponent(institution.id)}`;
   }
+  const displayName = linkedEngineeringName(program);
   return {
-    program,
+    program: displayName ? { ...program, name: displayName } : program,
     institutions,
     isGeneral,
     institutionProgramPaths,
@@ -226,13 +243,14 @@ export async function getPublicProgramPageData(
 }
 
 /** Presentation-only summaries; metadata and JSON-LD need only the page's relations. */
-export async function getPublicProgramRequirementSources({
-  program,
-  institutions,
-  isGeneral,
-  institutionProgramPaths,
-}: PublicProgramPageData): Promise<Record<string, PublicProgramRequirementSource>> {
-  const catalogue = await loadPublicCatalogue();
+export async function getPublicProgramRequirementSources(data: PublicProgramPageData) {
+  return programRequirementSources(data, await loadPublicCatalogue());
+}
+
+export function programRequirementSources(
+  { program, institutions, isGeneral, institutionProgramPaths }: PublicProgramPageData,
+  catalogue: Awaited<ReturnType<typeof loadPublicCatalogue>>,
+) {
   const institutionRequirementSources: Record<string, PublicProgramRequirementSource> = {};
   const genericRequirement = catalogueAdmissionRequirements()[0];
   const hasRequirements = (items: string[]) =>

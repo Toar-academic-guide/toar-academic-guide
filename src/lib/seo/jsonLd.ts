@@ -1,3 +1,4 @@
+import { institutionListings } from '@/lib/institutionAdmissions';
 import type { PublicInstitutionPageData, PublicProgramPageData } from '@/lib/publicCataloguePages';
 import { getPublicInstitutionPageData } from '@/lib/publicCataloguePages';
 import { absoluteUrl, SITE_ALT_NAMES, SITE_NAME } from '@/lib/site';
@@ -61,22 +62,26 @@ function officialHttpsUrl(value: string | undefined): string | undefined {
   }
 }
 
-export function institutionLd({
-  institution,
-  programs,
-  officialProgrammes = [],
-}: PublicInstitutionPageData) {
-  const offerings = [
-    ...programs.map((p) => ({ name: p.name, url: absoluteUrl(canonicalProgramPath(p.id)) })),
-    ...officialProgrammes.map((p) => ({ name: p.name, url: p.url })),
-  ];
+export function institutionLd(data: PublicInstitutionPageData) {
+  const { institution, programs, officialProgrammes = [] } = data;
+  const id = absoluteUrl(`/institutions/${encodeURIComponent(institution.id)}#institution`);
+  const offerings = institutionListings(data).map(({ program, name }) => {
+    const url = absoluteUrl(canonicalProgramPath(program.id));
+    return {
+      '@type': 'EducationalOccupationalProgram',
+      '@id': url + '#program',
+      name,
+      url,
+      provider: { '@id': id },
+    };
+  });
   const academic =
     Boolean(institution.universityId) ||
     [...programs, ...officialProgrammes].some((program) => program.type === 'academic');
   const sameAs = officialHttpsUrl(institution.programUrl) ?? officialHttpsUrl(institution.domain);
   return {
     '@type': academic ? 'CollegeOrUniversity' : 'EducationalOrganization',
-    '@id': absoluteUrl(`/institutions/${encodeURIComponent(institution.id)}#institution`),
+    '@id': id,
     name: institution.name,
     url: absoluteUrl(`/institutions/${encodeURIComponent(institution.id)}`),
     hasOfferCatalog: {
@@ -86,8 +91,7 @@ export function institutionLd({
       itemListElement: offerings.map((program, index) => ({
         '@type': 'ListItem',
         position: index + 1,
-        name: program.name,
-        url: program.url,
+        item: program,
       })),
     },
     ...(sameAs ? { sameAs } : {}),
