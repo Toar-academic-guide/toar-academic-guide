@@ -8,6 +8,7 @@ import {
   nursingRetrainingCount,
   nursingTrackLabels,
 } from '@/data/nursingInstitutions';
+import { nursingCampuses, nursingRegionIntro, nursingRegionLabels } from '@/data/nursingRegions';
 import { absoluteUrl } from '@/lib/site';
 
 const linkClass =
@@ -95,9 +96,72 @@ export function NursingInstitutionsTable({
           })}
         </tbody>
       </table>
-      <p className="mt-3 text-sm leading-6 text-slate-700">
-        תנאי הקבלה המחייבים מופיעים באתר כל מוסד.
-      </p>
+    </section>
+  );
+}
+
+export function NursingRegionsTable() {
+  return (
+    <section
+      id="by-region"
+      aria-labelledby="nursing-regions"
+      className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8"
+    >
+      <h2 id="nursing-regions" className="text-xl font-bold">
+        איפה לומדים סיעוד לפי אזור
+      </h2>
+      <p className="mt-3 max-w-3xl leading-7 text-slate-700">{nursingRegionIntro}</p>
+      <table
+        aria-labelledby="nursing-regions"
+        className="mt-5 block w-full text-right text-sm leading-6 sm:table"
+      >
+        <thead className="hidden bg-slate-50 sm:table-header-group">
+          <tr>
+            {['אזור', 'מוסד', 'איפה הקמפוס', 'בתי חולים להכשרה', 'לפרטים'].map((label) => (
+              <th key={label} scope="col" className={cellClass}>
+                {label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="block space-y-3 sm:table-row-group sm:space-y-0">
+          {nursingCampuses.map(
+            ({ region, institution, campus, hospitals, href, anchor }, index) => (
+              <tr
+                key={institution}
+                id={nursingCampuses[index - 1]?.region === region ? undefined : region}
+                className="grid scroll-mt-24 gap-1 rounded-xl border border-slate-200 px-4 py-3 sm:table-row sm:rounded-none sm:border-0 sm:p-0"
+              >
+                <td className={`font-semibold text-slate-600 ${cellClass}`}>
+                  {nursingRegionLabels[region]}
+                </td>
+                <th scope="row" className={`text-right text-base sm:text-sm ${cellClass}`}>
+                  {institution}
+                </th>
+                <td className={cellClass}>
+                  <span className="font-medium sm:hidden">קמפוס: </span>
+                  {campus}
+                </td>
+                <td className={cellClass}>
+                  <span className="font-medium sm:hidden">בתי חולים להכשרה: </span>
+                  {hospitals ?? '—'}
+                </td>
+                <td className={cellClass}>
+                  {href ? (
+                    <Link href={href} className={linkClass}>
+                      {anchor}
+                    </Link>
+                  ) : (
+                    <>
+                      <span className="font-medium sm:hidden">לפרטים: </span>—
+                    </>
+                  )}
+                </td>
+              </tr>
+            ),
+          )}
+        </tbody>
+      </table>
     </section>
   );
 }

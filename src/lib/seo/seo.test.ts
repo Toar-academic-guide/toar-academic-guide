@@ -300,7 +300,8 @@ describe('crawl policy', () => {
     expect(urls).toContain(`${SITE_URL}/programs/ono_nursing`);
     expect(urls).toContain(`${SITE_URL}/atuda`);
     expect(urls.filter((url) => url.endsWith('_engineering'))).toEqual([]);
-    expect(urls).toHaveLength(421);
+    expect(urls).toContain(`${SITE_URL}/programs/shenkar_softwareeng`);
+    expect(urls).toHaveLength(422);
     for (const retired of [
       'institutions/broshim',
       'programs/broshim_homeopathy',
@@ -316,7 +317,7 @@ describe('crawl policy', () => {
     });
     expect(entries.find((entry) => entry.url === `${SITE_URL}/psychometric-dates`)).toMatchObject({
       url: `${SITE_URL}/psychometric-dates`,
-      lastModified: '2026-11-19',
+      lastModified: '2026-12-16',
       changeFrequency: 'weekly',
     });
     const subjectIndex = entries.find((entry) => entry.url === `${SITE_URL}/programs`)!;
