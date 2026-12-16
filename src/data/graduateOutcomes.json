@@ -1,0 +1,498 @@
+{
+  "cs": {
+    "field_id": "930",
+    "source_url": "https://avodata.labor.gov.il/Academic/930",
+    "publisher": "משרד העבודה – עבודאטה, על בסיס נתוני הלמ\"ס",
+    "data_year": {
+      "salary_5_6y_ils": "2023",
+      "employment_3_4y_pct": "2023",
+      "admitted_avg_bagrut": "2024",
+      "admitted_avg_psychometric": "2024",
+      "on_time_completion_pct": "2023"
+    },
+    "checked": "2026-11-28",
+    "order": "as listed by the source",
+    "rows": [
+      {
+        "institution_avodata": "האונ' העברית בירושלים",
+        "myway_url": "https://findmyway.co.il/programs/huji_cs",
+        "salary_5_6y_ils": 40100,
+        "employment_3_4y_pct": 89,
+        "admitted_avg_psychometric": 670,
+        "admitted_avg_bagrut": 107,
+        "on_time_completion_pct": 70,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/101"
+      },
+      {
+        "institution_avodata": "אונ' אריאל בשומרון",
+        "myway_url": "https://findmyway.co.il/programs/ariel_cs",
+        "salary_5_6y_ils": 32500,
+        "employment_3_4y_pct": 90,
+        "admitted_avg_psychometric": 590,
+        "admitted_avg_bagrut": 101,
+        "on_time_completion_pct": 55,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/102"
+      },
+      {
+        "institution_avodata": "הטכניון",
+        "myway_url": "https://findmyway.co.il/programs/technion_cs",
+        "salary_5_6y_ils": 43600,
+        "employment_3_4y_pct": 91,
+        "admitted_avg_psychometric": 710,
+        "admitted_avg_bagrut": 111,
+        "on_time_completion_pct": 25,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/103"
+      },
+      {
+        "institution_avodata": "אונ' רייכמן",
+        "myway_url": "https://findmyway.co.il/programs/reichman_cs",
+        "salary_5_6y_ils": 41600,
+        "employment_3_4y_pct": null,
+        "admitted_avg_psychometric": 660,
+        "admitted_avg_bagrut": 104,
+        "on_time_completion_pct": null,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/104",
+        "withheld_due_to_source_conflict": ["employment_3_4y_pct"]
+      },
+      {
+        "institution_avodata": "אונ' תל אביב",
+        "myway_url": "https://findmyway.co.il/programs/tau_cs",
+        "salary_5_6y_ils": 43800,
+        "employment_3_4y_pct": 81,
+        "admitted_avg_psychometric": 690,
+        "admitted_avg_bagrut": 108,
+        "on_time_completion_pct": 40,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/105"
+      },
+      {
+        "institution_avodata": "אונ' בר-אילן",
+        "myway_url": "https://findmyway.co.il/programs/biu_cs",
+        "salary_5_6y_ils": 39100,
+        "employment_3_4y_pct": 84,
+        "admitted_avg_psychometric": 670,
+        "admitted_avg_bagrut": 104,
+        "on_time_completion_pct": 85,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/106"
+      },
+      {
+        "institution_avodata": "אונ' חיפה",
+        "myway_url": "https://findmyway.co.il/programs/haifa_cs",
+        "salary_5_6y_ils": 35500,
+        "employment_3_4y_pct": 79,
+        "admitted_avg_psychometric": 660,
+        "admitted_avg_bagrut": 106,
+        "on_time_completion_pct": 55,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/107"
+      },
+      {
+        "institution_avodata": "אונ' בן-גוריון",
+        "myway_url": "https://findmyway.co.il/programs/bgu_cs",
+        "salary_5_6y_ils": 40800,
+        "employment_3_4y_pct": 95,
+        "admitted_avg_psychometric": 690,
+        "admitted_avg_bagrut": 106,
+        "on_time_completion_pct": 25,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/108"
+      },
+      {
+        "institution_avodata": "האונ' הפתוחה",
+        "myway_url": "https://findmyway.co.il/programs/open_university_cs",
+        "salary_5_6y_ils": 45900,
+        "employment_3_4y_pct": 86,
+        "admitted_avg_psychometric": null,
+        "admitted_avg_bagrut": null,
+        "on_time_completion_pct": null,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/110"
+      },
+      {
+        "institution_avodata": "רופין",
+        "myway_url": null,
+        "salary_5_6y_ils": null,
+        "employment_3_4y_pct": null,
+        "admitted_avg_psychometric": 560,
+        "admitted_avg_bagrut": 96,
+        "on_time_completion_pct": null,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/201"
+      },
+      {
+        "institution_avodata": "המרכז האקדמי לב",
+        "myway_url": null,
+        "salary_5_6y_ils": 26400,
+        "employment_3_4y_pct": 84,
+        "admitted_avg_psychometric": 590,
+        "admitted_avg_bagrut": 104,
+        "on_time_completion_pct": 50,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/205"
+      },
+      {
+        "institution_avodata": "המכללה למנהל",
+        "myway_url": "https://findmyway.co.il/programs/colmgmt_cs",
+        "salary_5_6y_ils": 41000,
+        "employment_3_4y_pct": 90,
+        "admitted_avg_psychometric": 600,
+        "admitted_avg_bagrut": 102,
+        "on_time_completion_pct": 70,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/206"
+      },
+      {
+        "institution_avodata": "מכון טכנולוגי חולון",
+        "myway_url": null,
+        "salary_5_6y_ils": 32900,
+        "employment_3_4y_pct": 92,
+        "admitted_avg_psychometric": 550,
+        "admitted_avg_bagrut": 95,
+        "on_time_completion_pct": 75,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/207"
+      },
+      {
+        "institution_avodata": "האקדמית תל אביב-יפו",
+        "myway_url": "https://findmyway.co.il/programs/tlvyaffo_cs",
+        "salary_5_6y_ils": 39700,
+        "employment_3_4y_pct": 94,
+        "admitted_avg_psychometric": 620,
+        "admitted_avg_bagrut": 99,
+        "on_time_completion_pct": 45,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/209"
+      },
+      {
+        "institution_avodata": "המרכז האקדמי הרב תחומי ירושלים",
+        "myway_url": null,
+        "salary_5_6y_ils": 28000,
+        "employment_3_4y_pct": 97,
+        "admitted_avg_psychometric": 540,
+        "admitted_avg_bagrut": 98,
+        "on_time_completion_pct": 30,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/210"
+      },
+      {
+        "institution_avodata": "המכללה האקדמית נתניה",
+        "myway_url": null,
+        "salary_5_6y_ils": 32300,
+        "employment_3_4y_pct": 75,
+        "admitted_avg_psychometric": 460,
+        "admitted_avg_bagrut": 90,
+        "on_time_completion_pct": 60,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/214"
+      },
+      {
+        "institution_avodata": "מכללת תל-חי",
+        "myway_url": "https://findmyway.co.il/programs/telhai_cs",
+        "salary_5_6y_ils": 29000,
+        "employment_3_4y_pct": 95,
+        "admitted_avg_psychometric": 550,
+        "admitted_avg_bagrut": 97,
+        "on_time_completion_pct": 45,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/216"
+      },
+      {
+        "institution_avodata": "מכללת ספיר",
+        "myway_url": null,
+        "salary_5_6y_ils": 24100,
+        "employment_3_4y_pct": 92,
+        "admitted_avg_psychometric": 500,
+        "admitted_avg_bagrut": 93,
+        "on_time_completion_pct": 70,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/218"
+      },
+      {
+        "institution_avodata": "אפקה",
+        "myway_url": "https://findmyway.co.il/programs/afeka_cs",
+        "salary_5_6y_ils": null,
+        "employment_3_4y_pct": null,
+        "admitted_avg_psychometric": 580,
+        "admitted_avg_bagrut": 96,
+        "on_time_completion_pct": null,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/219"
+      },
+      {
+        "institution_avodata": "מכללת סמי שמעון",
+        "myway_url": null,
+        "salary_5_6y_ils": null,
+        "employment_3_4y_pct": null,
+        "admitted_avg_psychometric": 520,
+        "admitted_avg_bagrut": 93,
+        "on_time_completion_pct": null,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/221"
+      },
+      {
+        "institution_avodata": "המרכז האקדמי למשפט ולעסקים",
+        "myway_url": null,
+        "salary_5_6y_ils": null,
+        "employment_3_4y_pct": null,
+        "admitted_avg_psychometric": 550,
+        "admitted_avg_bagrut": 91,
+        "on_time_completion_pct": null,
+        "small_sample": ["admitted_avg_psychometric", "admitted_avg_bagrut"],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/223"
+      },
+      {
+        "institution_avodata": "מכלללת עזריאלי",
+        "myway_url": null,
+        "salary_5_6y_ils": null,
+        "employment_3_4y_pct": null,
+        "admitted_avg_psychometric": 600,
+        "admitted_avg_bagrut": 93,
+        "on_time_completion_pct": null,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/224"
+      },
+      {
+        "institution_avodata": "הקריה האקדמית אונו",
+        "myway_url": "https://findmyway.co.il/programs/ono_cs",
+        "salary_5_6y_ils": null,
+        "employment_3_4y_pct": null,
+        "admitted_avg_psychometric": 520,
+        "admitted_avg_bagrut": 92,
+        "on_time_completion_pct": null,
+        "small_sample": ["admitted_avg_psychometric", "admitted_avg_bagrut"],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/225"
+      },
+      {
+        "institution_avodata": "המכללה האקדמית אשקלון",
+        "myway_url": null,
+        "salary_5_6y_ils": 26000,
+        "employment_3_4y_pct": 92,
+        "admitted_avg_psychometric": 520,
+        "admitted_avg_bagrut": 95,
+        "on_time_completion_pct": 75,
+        "small_sample": ["salary_5_6y_ils"],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/227"
+      },
+      {
+        "institution_avodata": "מכללת אחוה",
+        "myway_url": null,
+        "salary_5_6y_ils": null,
+        "employment_3_4y_pct": null,
+        "admitted_avg_psychometric": 530,
+        "admitted_avg_bagrut": 99,
+        "on_time_completion_pct": null,
+        "small_sample": ["admitted_avg_psychometric", "admitted_avg_bagrut"],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/233"
+      },
+      {
+        "institution_avodata": "האקדמית רמת גן",
+        "myway_url": null,
+        "salary_5_6y_ils": null,
+        "employment_3_4y_pct": null,
+        "admitted_avg_psychometric": 460,
+        "admitted_avg_bagrut": 89,
+        "on_time_completion_pct": null,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/930/238"
+      }
+    ]
+  },
+  "psychology": {
+    "field_id": "430",
+    "source_url": "https://avodata.labor.gov.il/Academic/430",
+    "publisher": "משרד העבודה – עבודאטה, על בסיס נתוני הלמ\"ס",
+    "data_year": {
+      "salary_5_6y_ils": "2023",
+      "employment_3_4y_pct": "2023",
+      "admitted_avg_bagrut": "2024",
+      "admitted_avg_psychometric": "2024",
+      "on_time_completion_pct": "2023"
+    },
+    "checked": "2026-11-28",
+    "order": "as listed by the source",
+    "rows": [
+      {
+        "institution_avodata": "האונ' העברית בירושלים",
+        "myway_url": "https://findmyway.co.il/programs/huji_psychology",
+        "salary_5_6y_ils": 14000,
+        "employment_3_4y_pct": null,
+        "admitted_avg_psychometric": 670,
+        "admitted_avg_bagrut": 107,
+        "on_time_completion_pct": null,
+        "small_sample": ["admitted_avg_psychometric", "admitted_avg_bagrut"],
+        "source_url": "https://avodata.labor.gov.il/Academic/430/101"
+      },
+      {
+        "institution_avodata": "אונ' אריאל בשומרון",
+        "myway_url": "https://findmyway.co.il/programs/ariel_psychology",
+        "salary_5_6y_ils": 11400,
+        "employment_3_4y_pct": 88,
+        "admitted_avg_psychometric": 510,
+        "admitted_avg_bagrut": 97,
+        "on_time_completion_pct": 80,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/430/102"
+      },
+      {
+        "institution_avodata": "אונ' רייכמן",
+        "myway_url": "https://findmyway.co.il/programs/reichman_psychology",
+        "salary_5_6y_ils": 15400,
+        "employment_3_4y_pct": null,
+        "admitted_avg_psychometric": 580,
+        "admitted_avg_bagrut": 99,
+        "on_time_completion_pct": null,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/430/104",
+        "withheld_due_to_source_conflict": ["employment_3_4y_pct"]
+      },
+      {
+        "institution_avodata": "אונ' תל אביב",
+        "myway_url": "https://findmyway.co.il/programs/tau_psychology",
+        "salary_5_6y_ils": 23400,
+        "employment_3_4y_pct": 92,
+        "admitted_avg_psychometric": 670,
+        "admitted_avg_bagrut": 105,
+        "on_time_completion_pct": 65,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/430/105"
+      },
+      {
+        "institution_avodata": "אונ' בר-אילן",
+        "myway_url": "https://findmyway.co.il/programs/biu_psychology",
+        "salary_5_6y_ils": 15300,
+        "employment_3_4y_pct": 87,
+        "admitted_avg_psychometric": 600,
+        "admitted_avg_bagrut": 103,
+        "on_time_completion_pct": 90,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/430/106"
+      },
+      {
+        "institution_avodata": "אונ' חיפה",
+        "myway_url": "https://findmyway.co.il/programs/haifa_psychology",
+        "salary_5_6y_ils": 10300,
+        "employment_3_4y_pct": null,
+        "admitted_avg_psychometric": 620,
+        "admitted_avg_bagrut": 102,
+        "on_time_completion_pct": null,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/430/107"
+      },
+      {
+        "institution_avodata": "אונ' בן-גוריון",
+        "myway_url": "https://findmyway.co.il/programs/bgu_psychology",
+        "salary_5_6y_ils": 16100,
+        "employment_3_4y_pct": 92,
+        "admitted_avg_psychometric": 650,
+        "admitted_avg_bagrut": 101,
+        "on_time_completion_pct": 75,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/430/108"
+      },
+      {
+        "institution_avodata": "האונ' הפתוחה",
+        "myway_url": null,
+        "salary_5_6y_ils": 15100,
+        "employment_3_4y_pct": 86,
+        "admitted_avg_psychometric": null,
+        "admitted_avg_bagrut": null,
+        "on_time_completion_pct": null,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/430/110"
+      },
+      {
+        "institution_avodata": "רופין",
+        "myway_url": null,
+        "salary_5_6y_ils": null,
+        "employment_3_4y_pct": null,
+        "admitted_avg_psychometric": 520,
+        "admitted_avg_bagrut": 97,
+        "on_time_completion_pct": null,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/430/201"
+      },
+      {
+        "institution_avodata": "המכללה למנהל",
+        "myway_url": null,
+        "salary_5_6y_ils": 11300,
+        "employment_3_4y_pct": null,
+        "admitted_avg_psychometric": 510,
+        "admitted_avg_bagrut": 94,
+        "on_time_completion_pct": null,
+        "small_sample": ["salary_5_6y_ils"],
+        "source_url": "https://avodata.labor.gov.il/Academic/430/206"
+      },
+      {
+        "institution_avodata": "מכללת תל-חי",
+        "myway_url": null,
+        "salary_5_6y_ils": 10900,
+        "employment_3_4y_pct": 89,
+        "admitted_avg_psychometric": 580,
+        "admitted_avg_bagrut": 97,
+        "on_time_completion_pct": 75,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/430/216"
+      },
+      {
+        "institution_avodata": "האקדמית עמק יזרעאל",
+        "myway_url": null,
+        "salary_5_6y_ils": 12300,
+        "employment_3_4y_pct": 94,
+        "admitted_avg_psychometric": 470,
+        "admitted_avg_bagrut": 95,
+        "on_time_completion_pct": null,
+        "small_sample": ["salary_5_6y_ils"],
+        "source_url": "https://avodata.labor.gov.il/Academic/430/217"
+      },
+      {
+        "institution_avodata": "המרכז האקדמי למשפט ולעסקים",
+        "myway_url": null,
+        "salary_5_6y_ils": null,
+        "employment_3_4y_pct": null,
+        "admitted_avg_psychometric": 410,
+        "admitted_avg_bagrut": 90,
+        "on_time_completion_pct": null,
+        "small_sample": ["admitted_avg_psychometric", "admitted_avg_bagrut"],
+        "source_url": "https://avodata.labor.gov.il/Academic/430/223"
+      },
+      {
+        "institution_avodata": "המכללה האקדמית אשקלון",
+        "myway_url": null,
+        "salary_5_6y_ils": null,
+        "employment_3_4y_pct": null,
+        "admitted_avg_psychometric": 490,
+        "admitted_avg_bagrut": 96,
+        "on_time_completion_pct": null,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/430/227"
+      },
+      {
+        "institution_avodata": "האקדמית כנרת",
+        "myway_url": null,
+        "salary_5_6y_ils": null,
+        "employment_3_4y_pct": null,
+        "admitted_avg_psychometric": 440,
+        "admitted_avg_bagrut": 91,
+        "on_time_completion_pct": null,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/430/228"
+      },
+      {
+        "institution_avodata": "מכללת אחוה",
+        "myway_url": "https://findmyway.co.il/programs/achva_psychology",
+        "salary_5_6y_ils": 12500,
+        "employment_3_4y_pct": null,
+        "admitted_avg_psychometric": 470,
+        "admitted_avg_bagrut": 91,
+        "on_time_completion_pct": null,
+        "small_sample": [],
+        "source_url": "https://avodata.labor.gov.il/Academic/430/233"
+      }
+    ]
+  }
+}
