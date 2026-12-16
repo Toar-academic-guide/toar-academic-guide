@@ -31,8 +31,9 @@ import { listCatalogueInstitutions, listCataloguePrograms } from '@/server/catal
 import type { CatalogueInstitution, CatalogueProgram } from '@/types/catalogue';
 import { lawBarOutcomes } from '@/data/lawBarOutcomes';
 import { bguEconomics } from '@/data/economicsComparison';
+import { eePublicPrograms, eeRequirements, eeRows } from '@/data/eeComparison';
 
-const PUBLIC_PROGRAMS = getStaticCataloguePrograms();
+const PUBLIC_PROGRAMS = [...getStaticCataloguePrograms(), ...eePublicPrograms];
 const PUBLIC_INSTITUTIONS = getStaticCatalogueInstitutions();
 const STATIC_PROGRAM_BY_ID = new Map(PUBLIC_PROGRAMS.map((program) => [program.id, program]));
 
@@ -335,10 +336,19 @@ export async function getPublicProgramRequirementSources({
     const winterCutoff = getCodeReviewedTechnionWinterVerification(
       `${sourceProgram.id}__${institution.id}`,
     )?.contract.calculation.cutoff?.acceptance;
+    const ee = eeRows.find(
+      (row) => row.id === sourceProgram.id && row.institutionId === institution.id,
+    );
+    // #529, winter תשפ"ז, https://admissions.technion.ac.il/sechem-for-admission/
     const displayRequirements =
-      winterCutoff == null
-        ? sourceRequirements
-        : [`בחורף תשפ"ז: סכם ${winterCutoff}`, ...sourceRequirements];
+      sourceProgram.id === 'technion_industrial' && institution.id === 'technion'
+        ? [
+            'סכם 89 (סולם הטכניון), תנאי הקבלה הראשוניים לחורף תשפ"ז; תנאי תשפ"ח יפורסמו בינואר 2027',
+            ...sourceRequirements,
+          ]
+        : winterCutoff == null
+          ? eeRequirements(sourceProgram.id, sourceRequirements)
+          : [`בחורף תשפ"ז: סכם ${winterCutoff}`, ...sourceRequirements];
     const prep = prepRow(sourceProgram.id);
     // Display the reviewed routes until the guarded BGU note update is published.
     // Leave newer catalogue copy, thresholds and calculator inputs alone.
@@ -358,7 +368,7 @@ export async function getPublicProgramRequirementSources({
         ? officialUrl(prep.officialUrl, institution.id, {
             fallbackToWebsite: false,
           })
-        : officialUrl(sourceDetail?.programUrl, institution.id),
+        : (ee?.officialUrl ?? officialUrl(sourceDetail?.programUrl, institution.id)),
       ...([
         'tlvyaffo_cs',
         'mta_cs',

@@ -21,10 +21,13 @@ vi.mock('@/lib/sekhemCalculatorSupport', () => ({
 
 import Page, { metadata } from './page';
 import sitemap from '@/app/sitemap';
+import alternatives from '@/data/admissionAlternatives.json';
 
 it('renders official sourced routes in numeric order, preserving cycle and conditional requirements', async () => {
   render(await Page());
-  const rows = screen.getAllByRole('row').slice(1);
+  const rows = within(screen.getByRole('region', { name: 'מסלולים לפי ממוצע בגרות' }))
+    .getAllByRole('row')
+    .slice(1);
   const averages = rows.map((row) => row.querySelector('td')?.textContent ?? '');
   const numbers = averages.map((average) =>
     Number(average.match(/\d+(?:\.\d+)?/)?.[0] ?? Infinity),
@@ -42,7 +45,8 @@ it('renders official sourced routes in numeric order, preserving cycle and condi
   expect(psychology.textContent).toContain('113');
   expect(within(psychology).queryByRole('link', { name: 'בדקו במחשבון' })).toBeNull();
   const haifa = rows.find((row) => row.textContent?.includes('מדעי המחשב — מסלול אופק'))!;
-  expect(haifa.textContent).toContain('הקבלה אינה מובטחת');
+  expect(haifa.textContent).toContain('מסלול מותנה החל מתשפ״ז');
+  expect(haifa.textContent).toContain('מספר המקומות מוגבל והקבלה נתונה לשיקול ועדה');
   expect(within(haifa).queryByRole('link', { name: 'בדקו במחשבון' })).toBeNull();
   const jmc = rows.filter((row) => row.textContent?.includes('המרכז האקדמי הרב־תחומי ירושלים'));
   expect(jmc).toHaveLength(2);
@@ -86,5 +90,88 @@ it('publishes a self-canonical indexable route in the sitemap', async () => {
   expect(metadata.robots).toBeUndefined();
   const entries = (await sitemap()).filter((entry) => entry.url === metadata.alternates?.canonical);
   expect(entries).toHaveLength(1);
-  expect(entries[0].lastModified).toBe('2026-11-19');
+  expect(entries[0].lastModified).toBe('2026-12-16');
+});
+
+it('links the five exemption routes, accommodations and calculator before the prep comparison', async () => {
+  render(await Page());
+  expect(metadata.title).toEqual({
+    absolute: 'לימודים בלי פסיכומטרי ופטור מפסיכומטרי: כל המסלולים | MyWay',
+  });
+  expect(metadata.description).toBe(
+    'כל הדרכים לפטור מפסיכומטרי במקום אחד: קבלה לפי ממוצע בגרות, מכינה, SAT, הנדסאי, תואר קודם ומסלולים ייעודיים. בדקו לאן הבגרות שלכם כבר מספיקה.',
+  );
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('לימודים בלי פסיכומטרי');
+  const map = screen.getByRole('region', { name: 'פטור מפסיכומטרי: כל הדרכים להתקבל בלי המבחן' });
+  expect(map.getAttribute('aria-labelledby')).toBe('exemption-heading');
+  expect(map.nextElementSibling?.getAttribute('aria-labelledby')).toBe('prep-choice-heading');
+  expect(map.textContent).not.toMatch(/\d|האוניברסיטה הפתוחה|מקור|נבדק/);
+  expect(
+    within(map)
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href')),
+  ).toEqual([
+    '#routes-heading',
+    '/programs/prep',
+    '#sat-heading',
+    '/institutions/haifa',
+    '/institutions/tau',
+    '/psychometric-accommodations',
+    '/calculator',
+  ]);
+  for (const hash of ['#routes-heading', '#sat-heading']) {
+    expect(document.querySelector(hash)?.tagName).toBe('H2');
+  }
+});
+
+it('renders all five SAT rows with the approved exclusions and one matching eight-item FAQ', async () => {
+  const { container } = render(await Page());
+  const sat = screen.getByRole('table', { name: alternatives.sat.title });
+  const rows = within(sat).getAllByRole('row').slice(1);
+  expect(rows).toHaveLength(5);
+  for (const [index, expected] of alternatives.sat.rows.entries()) {
+    expect([...rows[index].querySelectorAll('th,td')].map((cell) => cell.textContent)).toEqual(
+      Object.values(expected),
+    );
+  }
+  expect(rows[1].textContent).not.toContain('תשפ״ה');
+  expect(rows[4].textContent).toContain('רק למועמדים עם תעודת בגרות או תעודת תיכון מחו״ל');
+  expect(sat.querySelectorAll('a,input')).toHaveLength(0);
+  const nodes = [...container.querySelectorAll('main script[type="application/ld+json"]')].flatMap(
+    (script) => JSON.parse(script.textContent!)['@graph'],
+  );
+  const faq = nodes.filter((node) => node['@type'] === 'FAQPage');
+  expect(faq).toHaveLength(1);
+  const questions = [
+    ...alternatives.prep.faq,
+    ...alternatives.sat.faq,
+    ...alternatives.exemption.faq,
+  ];
+  expect(questions).toHaveLength(8);
+  const section = screen.getByRole('region', { name: 'שאלות נפוצות' });
+  expect(
+    within(section)
+      .getAllByRole('heading', { level: 3 })
+      .slice(-2)
+      .map((h) => h.textContent),
+  ).toEqual(['מי פטור מפסיכומטרי?', 'יש פטור מפסיכומטרי ללקויי למידה?']);
+  expect(
+    within(section).getByRole('link', { name: 'התאמות בפסיכומטרי' }).getAttribute('href'),
+  ).toBe('/psychometric-accommodations');
+  expect(faq[0].mainEntity).toEqual(
+    questions.map(({ question, answer }) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
+  );
+  for (const { question, answer } of questions)
+    expect(screen.getByRole('heading', { name: question }).nextElementSibling?.textContent).toBe(
+      answer,
+    );
+  const prep = screen.getByRole('region', { name: alternatives.prep.title });
+  expect(prep.textContent).toContain('באוניברסיטת חיפה, לדוגמה');
+  expect(within(prep).getByRole('link', { name: 'מכינה קדם־אקדמית' }).getAttribute('href')).toBe(
+    '/programs/prep',
+  );
 });

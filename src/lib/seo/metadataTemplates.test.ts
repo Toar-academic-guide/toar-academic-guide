@@ -50,6 +50,15 @@ function assertLimits(metadata: Metadata, canonical: string) {
 }
 
 describe('admission search templates', () => {
+  it('keeps a share image on institution, subject and programme pages', async () => {
+    const institution = await buildInstitutionMetadata('bgu');
+    expect(institution.openGraph?.images).toMatchObject([{ url: '/institutions/opengraph-image' }]);
+    for (const programId of ['law', 'tau_cs']) {
+      const metadata = await generateMetadata({ params: Promise.resolve({ programId }) });
+      expect(metadata.openGraph?.images).toMatchObject([{ url: '/opengraph-image.png' }]);
+    }
+  });
+
   it('keeps the institution on every indexable programme and alias whenever a provider variant fits', async () => {
     const programs = getStaticCataloguePrograms();
     const aliases = Object.entries(PROGRAM_CANONICAL_ALIASES).flatMap(([alias, keeper]) => {

@@ -935,6 +935,7 @@ export default function AppExperience({
     return renderStep(
       <>
         <AcademicProfileForm
+          beforeAssessment={!isComputerScienceAlertContinuation}
           initialScores={profile.academicScores}
           initialDocuments={profile.uploadedDocuments}
           isAuthenticated={isAuthenticated}
