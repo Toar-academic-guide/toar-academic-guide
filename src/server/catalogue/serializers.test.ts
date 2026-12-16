@@ -1091,12 +1091,18 @@ it('D already serves the canonical name for the shortened legacy Braude institut
 it('keeps all sourced college routes unknown after database row serialization', async () => {
   const seed = buildCatalogueSeed();
   const institutionsById = new Map(seed.institutions.map((row) => [row.id, row as InstitutionRow]));
-  const institutions = ['achva', 'beit_berl', 'david_yellin', 'shenkar'].map((id) =>
-    serializeInstitutionRow(institutionsById.get(id)!),
-  );
+  const institutions = [
+    'achva',
+    'beit_berl',
+    'david_yellin',
+    'ruppin',
+    'hit',
+    'shenkar',
+    'sce',
+  ].map((id) => serializeInstitutionRow(institutionsById.get(id)!));
   const fetcher = vi.fn<typeof fetch>().mockRejectedValue(new Error('Unexpected fetch'));
 
-  expect(collegeProgrammes).toHaveLength(26);
+  expect(collegeProgrammes).toHaveLength(30);
   for (const source of collegeProgrammes) {
     const id = source.id;
     const program = serializeProgramRow({

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import WayPageShell from '@/components/WayPageShell';
+import { siteShareImage } from '@/lib/seo/shareCards';
 import { absoluteUrl, SITE_NAME } from '@/lib/site';
 import styles from './page.module.css';
 
@@ -20,8 +21,9 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'he_IL',
     siteName: SITE_NAME,
+    images: [siteShareImage],
   },
-  twitter: { card: 'summary', title, description },
+  twitter: { card: 'summary_large_image', title, description, images: [siteShareImage] },
 };
 
 export default function TransferPage() {

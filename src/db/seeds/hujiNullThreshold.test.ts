@@ -2,7 +2,7 @@ import { allPrograms } from '@/data/degrees';
 import { buildCatalogueSeed } from '@/db/seeds/catalogueSeed';
 import { admissionThresholds } from '@/db/schema';
 
-describe('HUJI biology NULL threshold seed gate', () => {
+describe('HUJI NULL threshold seed gate', () => {
   it('builds a present nullable threshold row when the static cutoff is null', () => {
     const biology = allPrograms.find((program) => program.id === 'huji_biology')!;
     const seed = buildCatalogueSeed([{ ...biology, thresholds: { huji: null } }]);
@@ -18,11 +18,13 @@ describe('HUJI biology NULL threshold seed gate', () => {
     expect(admissionThresholds.thresholdValue.notNull).toBe(false);
   });
 
-  it('seeds the canonical HUJI biology cutoff as null', () => {
-    expect(
-      buildCatalogueSeed().admissionThresholds.find(
-        (row) => row.id === 'huji_biology:huji:huji:sekhem',
-      )?.thresholdValue,
-    ).toBeNull();
+  it('keeps the HUJI biology and economics rows without a legacy cutoff', () => {
+    const seed = buildCatalogueSeed();
+    for (const id of ['huji_biology', 'huji_economics', 'economics']) {
+      expect(
+        seed.admissionThresholds.find((row) => row.id === `${id}:huji:huji:sekhem`)?.thresholdValue,
+        id,
+      ).toBeNull();
+    }
   });
 });
