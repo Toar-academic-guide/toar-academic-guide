@@ -178,6 +178,9 @@ it('renders the approved dates, derived answer, completed sitting, next label an
   ).toBeNull();
   for (const date of main.querySelectorAll('bdi')) expect(date.getAttribute('dir')).toBe('ltr');
   expect(main.textContent).toContain('ציוני מועד דצמבר 2026 צפויים ב־20.1.2027');
+  const scores = within(main).getByRole('link', { name: 'איזה ציון נחשב בכל אוניברסיטה' });
+  expect(scores.getAttribute('href')).toBe('/psychometric-two-domain#admissions');
+  expect(scores.closest('p')?.textContent).toContain('20.1.2027. איזה ציון נחשב');
   expect(main.textContent).toContain('מחיר ההרשמה: 495 ₪.');
 });
 

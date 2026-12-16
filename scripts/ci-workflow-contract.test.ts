@@ -160,7 +160,7 @@ describe('CI minutes and gate contracts', () => {
 
   it('disables disposable Postgres only on positively classified docs PRs', () => {
     expect(ci.jobs['db-migrations-and-seed'].services?.postgres.image).toBe(
-      `\${{ (${fullGuard}) && 'postgres:16' || '' }}`,
+      `\${{ (${fullGuard}) && 'public.ecr.aws/docker/library/postgres:16' || '' }}`,
     );
     expect(ci.jobs['production-sensitive-paths'].outputs?.docs_only).toBe(
       '${{ steps.classify.outputs.docs_only }}',

@@ -329,6 +329,11 @@ export function resultLabel(
       : formatJourneyScore(value);
   if (failed) return { label: 'החישוב לא נטען', group: 'explore' };
   if (loading) return { label: 'החישוב מתבצע…', group: 'explore' };
+  if (result?.psychometricRequirement)
+    return {
+      label: result.explanation,
+      group: result.decision === 'below' ? 'improve' : 'explore',
+    };
   if (isTechnionMedicineScore(result, programId))
     return { label: 'קבלה דרך מבחני מו"ר', group: 'explore' };
   const asScreening = (status: { label: string; group: JourneyResultGroup }) =>
