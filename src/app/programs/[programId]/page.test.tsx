@@ -258,6 +258,71 @@ describe('ProgramPage', () => {
     });
   });
 
+  const educationSubjects = ['special_education', 'early_childhood', 'non_formal_education'];
+  it.each([
+    [
+      'special_education',
+      5,
+      [/דוד ילין.*95.*540/, /אוניברסיטת חיפה.*B\.A\..*לא.*95.*600.*570–599/],
+    ],
+    ['early_childhood', 7, [/דוד ילין.*92.*540/, /אורנים.*92.*525/, /לוינסקי.*92.*540.*550/]],
+    ['non_formal_education', 4, [/חמדת.*92.*525/, /דוד ילין.*רביעית.*לא פורסם.*ועדת קבלה/]],
+  ] as const)(
+    'renders the %s admissions comparison and matching structured data',
+    async (programId, count, conditions) => {
+      const params = Promise.resolve({ programId });
+      const { container } = render(await ProgramPage({ params }));
+      const main = screen.getByRole('main');
+      const rows = [...main.querySelectorAll('tbody tr')];
+      expect(rows).toHaveLength(count);
+      for (const pattern of [...conditions, /בית ברל.*85/, /סמינר הקיבוצים.*85.*524/]) {
+        expect(
+          rows.some((row) => pattern.test(row.textContent!)),
+          String(pattern),
+        ).toBe(true);
+      }
+      if (programId === 'special_education')
+        expect((await generateMetadata({ params })).title).toMatch(/B\.Ed\..*B\.A\./);
+      if (programId === 'non_formal_education') {
+        expect(rows.find((row) => row.textContent?.includes('דוד ילין'))?.textContent).not.toMatch(
+          /92|95|540/,
+        );
+      }
+      const words = main.querySelector('p')!.textContent!.trim().split(/\s+/).length;
+      expect(words).toBeGreaterThanOrEqual(40);
+      expect(words).toBeLessThanOrEqual(60);
+      expect(main.textContent).not.toMatch(/מקור|נבדק|מינימום ארצי|Mario/);
+      for (const id of ['education', ...educationSubjects.filter((id) => id !== programId)]) {
+        expect(main.querySelector(`a[href="/programs/${id}"]`)).toBeTruthy();
+      }
+      expect(main.querySelector('a[href="/without-psychometric"]')).toBeTruthy();
+      const graph = JSON.parse(
+        container.querySelector('script[type="application/ld+json"]')!.textContent!,
+      )['@graph'];
+      const schema = (type: string) =>
+        graph.find((item: { '@type': string }) => item['@type'] === type);
+      const questions = [...main.querySelectorAll('h3')];
+      expect(questions).toHaveLength(3);
+      expect(schema('FAQPage').mainEntity).toEqual(
+        questions.map((question) => ({
+          '@type': 'Question',
+          name: question.textContent,
+          acceptedAnswer: { '@type': 'Answer', text: question.nextElementSibling!.textContent },
+        })),
+      );
+      expect(
+        schema('BreadcrumbList').itemListElement.map(
+          ({ item }: { item: string }) => new URL(item).pathname,
+        ),
+      ).toEqual(['/', '/programs/education', `/programs/${programId}`]);
+      const links = [...main.querySelectorAll('tbody a')];
+      expect(links).toHaveLength(programId === 'early_childhood' ? 3 : 2);
+      expect(
+        schema('ItemList').itemListElement.map(({ url }: { url: string }) => new URL(url).pathname),
+      ).toEqual(links.map((link) => link.getAttribute('href')));
+    },
+  );
+
   it('renders the sourced nursing hub with 15 programme rows and matching FAQ schema', async () => {
     const params = Promise.resolve({ programId: 'nursing' });
     const { container } = render(await ProgramPage({ params }));

@@ -57,11 +57,10 @@ describe('authored sitemap content dates', () => {
     expect(await sitemap()).toEqual(before);
   });
   it('preserves newer database content and propagates it to hubs and indexes', async () => {
+    const updatedAt = '2031-04-01T12:00:00Z';
     vi.mocked(listCataloguePrograms).mockResolvedValue({
       data: getStaticCataloguePrograms().map((program) =>
-        program.id === 'haifa_nursing'
-          ? { ...program, updatedAt: '2026-12-01T12:00:00Z' }
-          : program,
+        program.id === 'haifa_nursing' ? { ...program, updatedAt } : program,
       ),
       meta: { catalogueSource: 'database' },
     });
@@ -76,7 +75,7 @@ describe('authored sitemap content dates', () => {
       expect(
         entries.find((entry) => new URL(entry.url).pathname === path)?.lastModified,
         path,
-      ).toBe('2026-12-01T12:00:00Z');
+      ).toBe(updatedAt);
     }
   });
 });

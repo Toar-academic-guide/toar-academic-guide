@@ -7,6 +7,7 @@ import {
   type PublicProgramPageData,
 } from '@/lib/publicCataloguePages';
 import { buildSubjectHubs, getPublicSubjectHub } from '@/lib/publicCatalogueLinks';
+import { educationHubs } from '@/data/educationHubs';
 import { isIndexableInstitution, isIndexableProgram } from './indexability';
 import { SITE_NAME } from '@/lib/site';
 import { withBet } from '@/lib/hebrew';
@@ -236,6 +237,15 @@ export async function buildProgramMetadata(id: string): Promise<Metadata> {
   if (!data) {
     const subject = await getPublicSubjectHub(id);
     if (!subject) return {};
+    const education = educationHubs.get(id);
+    if (education) {
+      return pageMetadata(
+        education.title,
+        education.description,
+        `/programs/${id}`,
+        subject.hub.programLinks > 0,
+      );
+    }
     const title =
       (await buildUniqueTitles()).get(`program:${id}`) ??
       titleCandidates(`לימודי ${subject.hub.name}`)[0];
