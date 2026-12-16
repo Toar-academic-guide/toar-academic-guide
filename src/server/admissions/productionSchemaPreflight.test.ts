@@ -84,34 +84,37 @@ describe('production admissions schema preflight', () => {
     expect(assessProductionSchema(snapshot)).toMatchObject({ status: 'current', issues: [] });
   });
 
-  it(// Approved test update, Jorje 2026-10-26
-  'tracks guarded SQL through 0044 separately from the Supabase journal', () => {
-    expect(GUARDED_PRODUCTION_MIGRATIONS.map(({ id }) => id)).toEqual([
-      '0037',
-      '0038',
-      '0039',
-      '0040',
-      '0041',
-      '0042',
-      '0043',
-      '0044', // Approved test update, Jorje 2026-10-26
-      '0045',
-      '0046',
-    ]);
-    for (const { repositoryPath } of GUARDED_PRODUCTION_MIGRATIONS) {
-      expect(readFileSync(repositoryPath, 'utf8').trim()).not.toBe('');
-    }
-    const snapshot = makeSnapshot();
-    expect(snapshot.migrationHistory).toHaveLength(
-      BASELINE_PRODUCTION_MIGRATIONS.length + FORWARD_PRODUCTION_MIGRATIONS.length,
-    );
-    expect(assessProductionSchema(snapshot)).toMatchObject({
-      status: 'current',
-      appliedThrough: '0036',
-      pendingMigrations: [],
-      issues: [],
-    });
-  });
+  it(
+    // Approved test update, Jorje 2026-10-26
+    'tracks guarded SQL through 0044 separately from the Supabase journal',
+    () => {
+      expect(GUARDED_PRODUCTION_MIGRATIONS.map(({ id }) => id)).toEqual([
+        '0037',
+        '0038',
+        '0039',
+        '0040',
+        '0041',
+        '0042',
+        '0043',
+        '0044', // Approved test update, Jorje 2026-10-26
+        '0045',
+        '0046',
+      ]);
+      for (const { repositoryPath } of GUARDED_PRODUCTION_MIGRATIONS) {
+        expect(readFileSync(repositoryPath, 'utf8').trim()).not.toBe('');
+      }
+      const snapshot = makeSnapshot();
+      expect(snapshot.migrationHistory).toHaveLength(
+        BASELINE_PRODUCTION_MIGRATIONS.length + FORWARD_PRODUCTION_MIGRATIONS.length,
+      );
+      expect(assessProductionSchema(snapshot)).toMatchObject({
+        status: 'current',
+        appliedThrough: '0036',
+        pendingMigrations: [],
+        issues: [],
+      });
+    },
+  );
 
   it.each([
     ['user_profiles', 'bagrut_weighted_average', 'integer'],
