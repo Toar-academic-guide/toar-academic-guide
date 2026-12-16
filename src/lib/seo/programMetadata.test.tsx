@@ -18,6 +18,14 @@ vi.mock('@/server/catalogue/queries', () => ({
 
 // Metadata identities and JSON-LD hashes are preserved from main (a4d84ae).
 // Unsupported calculator descriptions now state the available admissions information.
+const expectedShareImage = {
+  url: '/opengraph-image.png',
+  type: 'image/png',
+  width: 1200,
+  height: 630,
+  alt: 'MyWay — הדרך ללימודים שלכם מתחילה כאן.',
+};
+
 const unchangedPrograms = [
   {
     id: 'bgu_psychology',
@@ -149,7 +157,9 @@ describe('program institution attribution', () => {
         type: 'website',
         locale: 'he_IL',
         siteName: 'MyWay',
+        images: [expectedShareImage],
       },
+      twitter: { card: 'summary_large_image', images: [expectedShareImage] },
     });
     const ld = await programLd(page);
     // Freeze the complete JSON-LD, including nested provider catalogues.

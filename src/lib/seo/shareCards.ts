@@ -1,5 +1,12 @@
 export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 } as const;
 
+export const siteShareImage = {
+  url: '/opengraph-image.png',
+  ...SHARE_IMAGE_SIZE,
+  type: 'image/png' as const,
+  alt: 'MyWay — הדרך ללימודים שלכם מתחילה כאן.',
+};
+
 export type ShareCardId =
   'admission' | 'sekhem' | 'institutions' | 'psychometricTwoDomain' | 'openDays';
 

@@ -163,8 +163,8 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/psychometric-accommodations': '2026-11-19',
   '/psychometric-dates': '2026-12-16',
   '/psychometric-two-domain': '2026-11-19',
-  '/sekhem-calculator': '2026-11-19',
+  '/sekhem-calculator': '2026-12-16',
   '/threshold-alerts': '2026-11-23',
   '/transfer': '2026-11-19',
-  '/without-psychometric': '2026-11-19',
+  '/without-psychometric': '2026-12-16',
 };
