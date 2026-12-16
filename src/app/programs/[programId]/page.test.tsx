@@ -650,6 +650,31 @@ describe('ProgramPage', () => {
     });
   });
 
+  it.each([
+    [
+      'tlvyaffo_cs',
+      'מחפשים מדעי המחשב באוניברסיטת תל אביב? זה עמוד אחר.',
+      'לתנאי הקבלה באוניברסיטת תל אביב ←',
+      '/programs/tau_cs',
+    ],
+    [
+      'tau_cs',
+      'מחפשים מדעי המחשב באקדמית תל אביב-יפו?',
+      'לתנאי הקבלה באקדמית תל אביב-יפו ←',
+      '/programs/tlvyaffo_cs',
+    ],
+  ])(
+    'links to the other Tel Aviv CS programme directly below the %s heading',
+    async (programId, prompt, name, href) => {
+      render(await ProgramPage({ params: Promise.resolve({ programId }) }));
+      const line = screen.getByRole('heading', { level: 1 }).nextElementSibling;
+      expect(line?.textContent).toBe(`${prompt} ${name}`);
+      const link = screen.getByRole('link', { name });
+      expect(line?.contains(link)).toBe(true);
+      expect(link.getAttribute('href')).toBe(href);
+    },
+  );
+
   it('renders the sourced CS table, preserves 15 cards, and matches visible FAQ to JSON-LD', async () => {
     const { container } = render(
       await ProgramPage({ params: Promise.resolve({ programId: 'cs' }) }),

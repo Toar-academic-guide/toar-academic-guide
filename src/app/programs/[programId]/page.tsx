@@ -321,6 +321,28 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             <h1 className="mt-2 text-3xl font-black sm:text-4xl">
               <ProgramName name={program.name} />
             </h1>{' '}
+            {programId === 'tlvyaffo_cs' && (
+              <p className="mt-3 text-sm leading-6 text-slate-700">
+                מחפשים מדעי המחשב באוניברסיטת תל אביב? זה עמוד אחר.{' '}
+                <Link
+                  href="/programs/tau_cs"
+                  className="inline-flex min-h-11 items-center font-semibold text-[#6554b8] underline underline-offset-2"
+                >
+                  לתנאי הקבלה באוניברסיטת תל אביב ←
+                </Link>
+              </p>
+            )}{' '}
+            {programId === 'tau_cs' && (
+              <p className="mt-3 text-sm leading-6 text-slate-700">
+                מחפשים מדעי המחשב באקדמית תל אביב-יפו?{' '}
+                <Link
+                  href="/programs/tlvyaffo_cs"
+                  className="inline-flex min-h-11 items-center font-semibold text-[#6554b8] underline underline-offset-2"
+                >
+                  לתנאי הקבלה באקדמית תל אביב-יפו ←
+                </Link>
+              </p>
+            )}{' '}
             {isCsHub && <p className="mt-4 max-w-3xl leading-7 text-slate-700">{csAnswer}</p>}
             {isNursingHub && <NursingAnswer />}
             <div className="mt-6 flex flex-wrap gap-3">
