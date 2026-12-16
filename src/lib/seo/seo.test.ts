@@ -195,6 +195,7 @@ describe('crawl policy', () => {
     for (const program of programs) {
       expect(await isIndexableProgram(program.id)).toBe(
         !Object.hasOwn(PROGRAM_RETIREMENT_REDIRECTS, program.id) &&
+          !program.id.endsWith('_engineering') &&
           canonicalProgramId(program.id) === program.id &&
           !program.id.startsWith('mon_') &&
           program.isListed !== false &&
@@ -221,6 +222,7 @@ describe('crawl policy', () => {
         .filter(
           (p) =>
             !Object.hasOwn(PROGRAM_RETIREMENT_REDIRECTS, p.id) &&
+            !p.id.endsWith('_engineering') &&
             canonicalProgramId(p.id) === p.id &&
             !p.id.startsWith('mon_') &&
             p.isListed !== false &&
@@ -267,7 +269,9 @@ describe('crawl policy', () => {
       ...generatedHubIds.map((id) => `${SITE_URL}/programs/${encodeURIComponent(id)}`),
     ]);
     expect(generatedHubIds).toContain('engineering');
-    expect(generatedHubIds).toHaveLength(74);
+    expect(generatedHubIds).toContain('civil');
+    expect(generatedHubIds).not.toContain('civil_eng');
+    expect(generatedHubIds).toHaveLength(73);
     expect(urls.filter((url) => url.endsWith('_subject'))).toEqual([]);
     expect(urls).toContain(`${SITE_URL}/institutions/tau`);
     expect(urls).toContain(`${SITE_URL}/programs/tau_cs`);
@@ -300,7 +304,9 @@ describe('crawl policy', () => {
     for (const id of ['huji_ee', 'hit_ee', 'braude_ee', 'sce_ee', 'jct_ee']) {
       expect(urls).toContain(`${SITE_URL}/programs/${id}`);
     }
-    expect(urls).toHaveLength(449);
+    expect(urls.filter((url) => url.endsWith('_engineering'))).toEqual([]);
+    expect(urls).toContain(`${SITE_URL}/programs/shenkar_softwareeng`);
+    expect(urls).toHaveLength(428);
     for (const retired of [
       'institutions/broshim',
       'programs/broshim_homeopathy',
@@ -316,7 +322,7 @@ describe('crawl policy', () => {
     });
     expect(entries.find((entry) => entry.url === `${SITE_URL}/psychometric-dates`)).toMatchObject({
       url: `${SITE_URL}/psychometric-dates`,
-      lastModified: '2026-11-19',
+      lastModified: '2026-12-16',
       changeFrequency: 'weekly',
     });
     const subjectIndex = entries.find((entry) => entry.url === `${SITE_URL}/programs`)!;

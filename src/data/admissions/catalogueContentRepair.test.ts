@@ -9,6 +9,29 @@ import { ISSUE_370_CORRECTIONS, ISSUE_370_REPAIR_IDS } from './issue370Correctio
 import { BGU_QUANTITATIVE_PROGRAMMES } from '@/server/admissions/bguQuantitativeRoutesPolicy';
 
 describe('verified catalogue content repair', () => {
+  it('presents the specific Bezalel degree without unrelated departmental rules or a fake calculator', () => {
+    const program = allPrograms.find((row) => row.id === 'bezalel_graphic_design')!;
+    expect(program).toMatchObject({
+      name: 'תקשורת חזותית (B.Des.)',
+      type: 'academic',
+      awardedCredential: 'B.Des.',
+      institutionId: 'bezalel',
+    });
+    const detail = program.institutionDetails![0];
+    expect(detail).toMatchObject({
+      durationYears: 4,
+      programUrl: 'https://www.bezalel.ac.il/academics/bachelor_degree/viscom',
+      officialCalculatorUrl: '',
+    });
+    expect(detail.calculatorUrl).toBeUndefined();
+    expect(detail.programDescription).toBeUndefined();
+    expect(detail.specificAdmissionNotes.join(' ')).toContain('5–10');
+    expect(detail.specificAdmissionNotes.join(' ')).not.toMatch(
+      /אדריכלות|תרבות חזותית|ממוצע בגרות 85/,
+    );
+    expect(program.thresholds).toBeUndefined();
+  });
+
   it('keeps the Hadassah computer science route under the current institution', () => {
     const program = allPrograms.find((row) => row.id === 'mon_12220685569_cs')!;
     const reviewed = repair.requirements.find((row) => row.programId === program.id)!;
@@ -437,7 +460,7 @@ describe('verified catalogue content repair', () => {
 
   it('preserves every existing numeric rule, fact and alternative path across the content overlay', () => {
     for (const before of programsWithLegacyAdmissionFacts) {
-      if (ISSUE_370_REPAIR_IDS.has(before.id)) continue;
+      if (ISSUE_370_REPAIR_IDS.has(before.id) || before.id === 'bezalel_graphic_design') continue;
       const after = applyCatalogueContentRepair(before);
       expect(after.thresholds).toEqual(before.thresholds);
       expect(after.minimumBagrut).toBe(before.minimumBagrut);

@@ -34,7 +34,7 @@ export interface BucketEntry {
  * returns a `BucketEntry[]` — one entry per resolved program ID.
  *
  * Unknown IDs are silently skipped so stale saved data never throws.
- * TAU engineering bonuses are not applied (conservative baseline).
+ * The legacy TAU conversion is not comparable with admissions cutoffs.
  */
 export function analyzeBucketList(
   savedProgramIds: string[],
@@ -73,6 +73,12 @@ export function analyzeBucketList(
       ? (program.thresholds?.[calculatorInstitutionId] ?? null)
       : null;
 
+    // A missing legacy score is not a missing applicant profile.
+    if (userScores && (university?.id === 'tau' || university?.id === 'huji')) {
+      entries.push({ program, status: 'no-data', sekhem: null });
+      continue;
+    }
+
     if (!university || threshold === null) {
       entries.push({ program, status: 'no-data' });
       continue;
@@ -107,7 +113,6 @@ export function analyzeBucketList(
     }
 
     // ── Calculate and compare ────────────────────────────────────────────────
-    // Engineering bonuses are skipped for a conservative baseline estimate.
     const raw = calculateSekhem(university, userScores, program, {
       hasMath5: false,
       hasPhysics5: false,

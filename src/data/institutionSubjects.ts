@@ -118,9 +118,11 @@ const VERIFIED_SUBJECT_NAMES: Readonly<Record<string, string>> = {
   sce_ee: 'הנדסת חשמל',
   jct_ee: 'הנדסת חשמל',
   biu_medicine: 'רפואה',
+  bezalel_graphic_design: 'תקשורת חזותית',
   rubin_classical: 'מוזיקה',
   jerusalem_academy_dance: 'מחול',
   achva_education: 'חינוך והוראה',
+  shenkar_softwareeng: 'הנדסת תוכנה',
   beit_berl_criminology: 'קרימינולוגיה',
 };
 

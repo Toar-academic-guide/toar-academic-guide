@@ -11,6 +11,7 @@ import { isIndexableInstitution, isIndexableProgram } from './indexability';
 import { SITE_NAME } from '@/lib/site';
 import { withBet } from '@/lib/hebrew';
 import { canonicalProgramId, canonicalProgramPath } from './programAliases';
+import { shareCards, siteShareImage, socialImage } from './shareCards';
 import { institutionProgramName } from '@/lib/institutionProgramName';
 import {
   canLinkToSekhemCalculator,
@@ -186,6 +187,7 @@ function pageMetadata(
   description: string,
   path: string,
   indexable: boolean,
+  image = siteShareImage,
 ): Metadata {
   return {
     title,
@@ -198,7 +200,9 @@ function pageMetadata(
       type: 'website',
       locale: 'he_IL',
       siteName: SITE_NAME,
+      images: [image],
     },
+    twitter: { card: 'summary_large_image', images: [image] },
     ...(!indexable ? { robots: { index: false, follow: true } } : {}),
   };
 }
@@ -228,6 +232,7 @@ export async function buildInstitutionMetadata(id: string): Promise<Metadata> {
     descriptionFor(`${scope} של ${institution.name}`, hasCalculator),
     `/institutions/${encodeURIComponent(id)}`,
     await isIndexableInstitution(id),
+    socialImage(shareCards.institutions),
   );
 }
 
@@ -236,15 +241,24 @@ export async function buildProgramMetadata(id: string): Promise<Metadata> {
   if (!data) {
     const subject = await getPublicSubjectHub(id);
     if (!subject) return {};
+    if (id === 'engineering') {
+      return pageMetadata(
+        'לימודי הנדסה: תנאי קבלה לפי תחום ומוסד 2027',
+        'בוחרים תואר בהנדסה? השוו תנאי קבלה בהנדסת חשמל, תעשייה וניהול, אזרחית, ביורפואית, תוכנה וכימית, ובדקו את הסיכויים שלכם במחשבון MyWay.',
+        '/programs/engineering',
+        true,
+      );
+    }
     const title =
       (await buildUniqueTitles()).get(`program:${id}`) ??
       titleCandidates(`לימודי ${subject.hub.name}`)[0];
+    const scope =
+      subject.hub.programLinks === 1
+        ? 'במסלול לימוד אחד'
+        : `ב-${subject.hub.programLinks} מסלולי לימוד`;
     return pageMetadata(
       titleForCalculatorSupport(title, false),
-      descriptionFor(
-        `לימודי ${subject.hub.name} ב-${subject.hub.programLinks} מסלולי לימוד`,
-        false,
-      ),
+      descriptionFor(`לימודי ${subject.hub.name} ${scope}`, false),
       `/programs/${encodeURIComponent(subject.hub.id)}`,
       subject.hub.programLinks > 0,
     );
