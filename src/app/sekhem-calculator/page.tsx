@@ -5,6 +5,7 @@ import ProfileSekhemCalculator from '@/components/sekhem/ProfileSekhemCalculator
 import SekhemCalculator from '@/components/sekhem/SekhemCalculator';
 import JsonLd from '@/components/seo/JsonLd';
 import AdmissionGuidanceText from '@/components/seo/AdmissionGuidanceText';
+import { institutionSekhem } from '@/data/institutionAdmissionsCopy';
 import alternatives from '@/data/admissionAlternatives.json';
 import { sekhemAverageSources } from '@/data/sekhemAverageSources';
 import { loadSekhemCalculatorOfferings } from '@/lib/sekhemCalculatorSupport';
@@ -20,7 +21,11 @@ const description =
   'חשבו סכם וממוצע בגרות לפי המוסד בתוכניות הנתמכות, מציוני המקצועות והפסיכומטרי שלכם. השוו לסף הקבלה.';
 const canonical = absoluteUrl('/sekhem-calculator');
 
-const faq = [
+const faq: {
+  question: string;
+  answer: string;
+  link?: { label: string; href: string; suffix?: string };
+}[] = [
   {
     question: 'איך שיפור בפסיכומטרי משפיע על הסכם?',
     answer:
@@ -30,6 +35,12 @@ const faq = [
     question: 'איך ארבע יחידות במתמטיקה נכנסות לחישוב?',
     answer:
       'כל מוסד מחשב בונוסים לפי הכללים שלו. מזינים את מספר היחידות ואת הציון כפי שהם בתעודה, ואנחנו מחשבים לפי הכללים שהמוסד פרסם לתוכנית שנבחרה.',
+  },
+  {
+    question: 'נבחנתי בפסיכומטרי במתכונת החדשה. איזה ציון להזין?',
+    answer:
+      'במתכונת החדשה מאל״ו מדווח שלושה ציונים כלליים: דו־תחומי, בדגש כמותי ובדגש מילולי. כל מוסד, ולפעמים כל חוג, קובע באיזה מהם משתמשים. בטכניון מחשבים ציון רב־תחומי שכולל גם את ציון האנגלית מאמירנט או מפסיכומטרי קודם. את הכלל של כל אוניברסיטה תמצאו בטבלה',
+    link: { label: 'איזה ציון נחשב', href: '/psychometric-two-domain#admissions', suffix: '.' },
   },
   {
     question: 'מהו ציון סכם?',
@@ -48,8 +59,9 @@ const faq = [
   },
   {
     question: 'באילו תוכניות אפשר לבדוק את הסכם?',
+    link: { label: 'למחשבון סיכויי הקבלה', href: '/calculator' },
     answer:
-      'פתחו את ״בחירת תחום לימודים״ בטופס כדי לראות את התוכניות שאפשר לבדוק. רוצים לראות לאן מתקבלים בתוכניות שבחרתם? למחשבון סיכויי הקבלה',
+      'פתחו את ״בחירת תחום לימודים״ בטופס כדי לראות את התוכניות שאפשר לבדוק. רוצים לראות לאן מתקבלים בתוכניות שבחרתם?',
   },
   ...alternatives.thresholds.faq,
 ];
@@ -65,7 +77,7 @@ export const metadata: Metadata = {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ program?: string; from?: string }>;
+  searchParams: Promise<{ program?: string; institution?: string; from?: string }>;
 }) {
   const [offerings, params] = await Promise.all([loadSekhemCalculatorOfferings(), searchParams]);
   const coveredAverageSources = sekhemAverageSources.filter((source) =>
@@ -75,8 +87,16 @@ export default async function Page({
         (source.id !== 'huji' || isMedicineAcademicPair(offering.programId, 'huji')),
     ),
   );
-  const requestedId = params.program ? canonicalProgramId(params.program) : undefined;
-  const initialProgramId = offerings.some((row) => row.programId === requestedId)
+  const institution =
+    !params.program && typeof params.institution === 'string' ? params.institution : undefined;
+  const requestedId = params.program
+    ? canonicalProgramId(params.program)
+    : institution && Object.hasOwn(institutionSekhem, institution)
+      ? institutionSekhem[institution]?.program
+      : undefined;
+  const initialProgramId = offerings.some(
+    (row) => row.programId === requestedId && (!institution || row.institutionId === institution),
+  )
     ? requestedId
     : undefined;
   const unavailable = !!requestedId && !initialProgramId;
@@ -98,10 +118,13 @@ export default async function Page({
             {
               '@type': 'FAQPage',
               '@id': `${canonical}#faq`,
-              mainEntity: faq.map(({ question, answer }) => ({
+              mainEntity: faq.map(({ question, answer, link }) => ({
                 '@type': 'Question',
                 name: question,
-                acceptedAnswer: { '@type': 'Answer', text: answer },
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: link ? `${answer} ${link.label}${link.suffix ?? ''}` : answer,
+                },
               })),
             },
           ]}
@@ -142,7 +165,11 @@ export default async function Page({
         ) : params.from === 'results' && initialProgramId ? (
           <ProfileSekhemCalculator offerings={offerings} initialProgramId={initialProgramId} />
         ) : (
-          <SekhemCalculator offerings={offerings} initialProgramId={initialProgramId} />
+          <SekhemCalculator
+            offerings={offerings}
+            initialProgramId={initialProgramId}
+            showProgramPicker={Boolean(institution && initialProgramId)}
+          />
         )}
         <section className="mt-10 space-y-4 leading-7" aria-labelledby="threshold-timing-title">
           <h2 id="threshold-timing-title" className="text-xl font-semibold">
@@ -220,22 +247,22 @@ export default async function Page({
           <h2 id="sekhem-faq-title" className="sr-only">
             שאלות על מחשבון הסכם
           </h2>
-          {faq.map(({ question, answer }) => (
+          {faq.map(({ question, answer, link }) => (
             <div key={question}>
               <h2 className="text-xl font-semibold">{question}</h2>
               <p className="mt-2 text-(--text-body)">
-                {question === 'באילו תוכניות אפשר לבדוק את הסכם?' ? (
+                <AdmissionGuidanceText text={answer} />
+                {link && (
                   <>
-                    {answer.slice(0, -'למחשבון סיכויי הקבלה'.length)}
+                    {' '}
                     <Link
-                      href="/calculator"
+                      href={link.href}
                       className="inline-flex min-h-11 items-center underline underline-offset-4"
                     >
-                      למחשבון סיכויי הקבלה
+                      {link.label}
                     </Link>
+                    {link.suffix}
                   </>
-                ) : (
-                  <AdmissionGuidanceText text={answer} />
                 )}
               </p>
             </div>
