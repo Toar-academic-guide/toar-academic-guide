@@ -4,6 +4,8 @@ import WayPageShell from '@/components/WayPageShell';
 import ProfileSekhemCalculator from '@/components/sekhem/ProfileSekhemCalculator';
 import SekhemCalculator from '@/components/sekhem/SekhemCalculator';
 import JsonLd from '@/components/seo/JsonLd';
+import AdmissionGuidanceText from '@/components/seo/AdmissionGuidanceText';
+import alternatives from '@/data/admissionAlternatives.json';
 import { sekhemAverageSources } from '@/data/sekhemAverageSources';
 import { loadSekhemCalculatorOfferings } from '@/lib/sekhemCalculatorSupport';
 import { getPublicProgramPageData } from '@/lib/publicCataloguePages';
@@ -26,7 +28,7 @@ const faq: {
   {
     question: 'איך שיפור בפסיכומטרי משפיע על הסכם?',
     answer:
-      'הסכם מחושב לפי הנוסחה של המוסד שבחרתם. אחרי שמזינים את הציון החדש, רואים את הסכם העדכני לאותה תוכנית. שיפור בציון אינו מבטיח קבלה.',
+      'הסכם מחושב לפי הנוסחה של המוסד שבחרתם. אחרי שמזינים את הציון החדש, רואים את הסכם העדכני לאותה תוכנית.',
   },
   {
     question: 'איך ארבע יחידות במתמטיקה נכנסות לחישוב?',
@@ -60,6 +62,7 @@ const faq: {
     answer:
       'פתחו את ״בחירת תחום לימודים״ בטופס כדי לראות את התוכניות שאפשר לבדוק. רוצים לראות לאן מתקבלים בתוכניות שבחרתם?',
   },
+  ...alternatives.thresholds.faq,
 ];
 
 export const dynamic = 'force-dynamic';
@@ -130,17 +133,23 @@ export default async function Page({
             <p>לתוכנית הזו: בדיקה אישית מול המוסד.</p>
             {publicProgram ? (
               <Link
-                className="block underline underline-offset-4"
+                className="flex min-h-11 items-center underline underline-offset-4"
                 href={canonicalProgramPath(publicProgram.id)}
               >
                 לתנאי הקבלה של התוכנית
               </Link>
             ) : (
-              <Link className="block underline underline-offset-4" href="/contact">
+              <Link
+                className="flex min-h-11 items-center underline underline-offset-4"
+                href="/contact"
+              >
                 יצירת קשר
               </Link>
             )}
-            <Link className="block underline underline-offset-4" href="/sekhem-calculator">
+            <Link
+              className="flex min-h-11 items-center underline underline-offset-4"
+              href="/sekhem-calculator"
+            >
               לחישוב תוכנית אחרת
             </Link>
           </section>
@@ -149,6 +158,21 @@ export default async function Page({
         ) : (
           <SekhemCalculator offerings={offerings} initialProgramId={initialProgramId} />
         )}
+        <section className="mt-10 space-y-4 leading-7" aria-labelledby="threshold-timing-title">
+          <h2 id="threshold-timing-title" className="text-xl font-semibold">
+            {alternatives.thresholds.title}
+          </h2>
+          <p>
+            <AdmissionGuidanceText text={alternatives.thresholds.answer} />
+          </p>
+          <ul className="list-disc space-y-2 ps-5">
+            {alternatives.thresholds.details.map((detail) => (
+              <li key={detail}>
+                <AdmissionGuidanceText text={detail} />
+              </li>
+            ))}
+          </ul>
+        </section>
         <section className="mt-10 space-y-4 leading-7" aria-labelledby="bagrut-average-title">
           <h2 id="bagrut-average-title" className="text-xl font-semibold">
             ממוצע הבגרות שלכם לפי כל מוסד
@@ -156,7 +180,7 @@ export default async function Page({
           <p className="text-(--text-body)">
             ממוצע הבגרות מחושב לפי משקל היחידות, וכל מוסד מוסיף בונוסים לפי הכללים שלו. לכן אותן
             בגרויות יכולות לתת ממוצע שונה ממוסד למוסד. כאן מוצג הממוצע לפי המוסד של התוכנית שבחרתם,
-            ורק במוסדות שהמחשבון באמת מכסה. אין כאן הבטחת קבלה, ואין נוסחה אחת לכולם.
+            ורק במוסדות שהמחשבון באמת מכסה. אין נוסחה אחת לכולם.
           </p>
           <table
             className="w-full table-fixed text-right text-sm leading-6"
@@ -191,7 +215,7 @@ export default async function Page({
             הסכם מחושב לפי הנוסחה של כל מוסד, מציון הבגרות המשוקלל ומהפסיכומטרי. שיפור בפסיכומטרי
             וציון בארבע יחידות מתמטיקה נכנסים לחישוב רק לפי כללי אותו מוסד, כולל הבונוס שהוא מפרסם.
             מזינים את הציונים כפי שהם בתעודה ואת הציון החדש בפסיכומטרי, ורואים איך הסכם משתנה
-            בתוכנית שבחרתם. אין כאן הבטחת קבלה.
+            בתוכנית שבחרתם.
           </p>
           <Link
             href="/without-psychometric"
@@ -208,7 +232,7 @@ export default async function Page({
             <div key={question}>
               <h2 className="text-xl font-semibold">{question}</h2>
               <p className="mt-2 text-(--text-body)">
-                {answer}
+                <AdmissionGuidanceText text={answer} />
                 {link && (
                   <>
                     {' '}

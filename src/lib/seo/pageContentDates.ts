@@ -167,5 +167,5 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/sekhem-calculator': '2026-12-16',
   '/threshold-alerts': '2026-11-23',
   '/transfer': '2026-11-19',
-  '/without-psychometric': '2026-11-19',
+  '/without-psychometric': '2026-12-16',
 };
