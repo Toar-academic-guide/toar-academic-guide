@@ -158,6 +158,9 @@ export default async function WithoutPsychometricPage() {
                         {route.status && <p className={styles.status}>{route.status}</p>}
                         <div className={styles.links}>
                           {programHref && <Link href={programHref}>עמוד התוכנית</Link>}
+                          {program?.id.endsWith('_accounting') && (
+                            <Link href="/programs/accounting">השוואת מוסדות לחשבונאות</Link>
+                          )}
                           {(route.programId === 'huji_economics' ||
                             route.programId === 'bgu_business') && (
                             <Link href="/programs/economics">השוואת מוסדות לכלכלה</Link>

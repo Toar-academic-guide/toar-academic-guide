@@ -14,6 +14,7 @@ import { withBet } from '@/lib/hebrew';
 import { canonicalProgramId, canonicalProgramPath } from './programAliases';
 import { shareCards, siteShareImage, socialImage } from './shareCards';
 import { institutionProgramName } from '@/lib/institutionProgramName';
+import { accountingDescription } from '@/lib/accountingComparison';
 import {
   canLinkToSekhemCalculator,
   loadSekhemCalculatorOfferings,
@@ -264,6 +265,14 @@ export async function buildProgramMetadata(id: string): Promise<Metadata> {
         : descriptionFor(`לימודי ${subject.hub.name} ${scope}`, false),
       `/programs/${encodeURIComponent(subject.hub.id)}`,
       subject.hub.programLinks > 0,
+    );
+  }
+  if (id === 'accounting' && data.isGeneral) {
+    return pageMetadata(
+      'לימודי חשבונאות: תנאי קבלה והשוואה בין מוסדות',
+      accountingDescription(Object.values(data.institutionProgramPaths)),
+      canonicalProgramPath(id),
+      await isIndexableProgram(id),
     );
   }
   const identity = programIdentity(data);

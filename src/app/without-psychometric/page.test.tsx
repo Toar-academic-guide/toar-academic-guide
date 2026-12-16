@@ -175,3 +175,19 @@ it('renders all five SAT rows with the approved exclusions and one matching eigh
     '/programs/prep',
   );
 });
+
+it('links all three accounting routes to the comparison and uses the HUJI scale', async () => {
+  const { container } = render(await Page());
+  const links = container.querySelectorAll('a[href="/programs/accounting"]');
+  expect(links).toHaveLength(3);
+  for (const id of ['huji', 'haifa', 'tau']) {
+    const row = container.querySelector(`a[href="/programs/${id}_accounting"]`)!.closest('tr')!;
+    expect(
+      within(row).getByRole('link', { name: 'השוואת מוסדות לחשבונאות' }).getAttribute('href'),
+    ).toBe('/programs/accounting');
+    if (id === 'huji')
+      expect(row.cells[0].textContent).toBe(
+        'ממוצע בגרות 11.00 בסולם האוניברסיטה; ראויים לקידום 10.65',
+      );
+  }
+});

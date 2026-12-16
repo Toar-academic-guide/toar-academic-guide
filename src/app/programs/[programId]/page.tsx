@@ -64,6 +64,12 @@ import { nursingInstitutionCount, nursingInstitutions } from '@/data/nursingInst
 import PrepGuide, { prepFaqLd } from '@/components/seo/PrepGuide';
 import { prepRow } from '@/lib/prepGuide';
 import ThresholdAlertCta from '@/components/ThresholdAlertCta';
+import {
+  AccountingComparison,
+  AccountingFaq,
+  accountingAnswer,
+  accountingFaqLd,
+} from '@/components/seo/AccountingComparison';
 import { industrialGuide } from '@/components/seo/IndustrialGuide';
 import { industrialPrograms } from '@/data/industrialEngineering';
 import { EeComparison, eeItemList } from '@/components/seo/EeComparison';
@@ -387,6 +393,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
   const isEeHub = isGeneral && program.id === 'ee';
   const eeRow = eeRows.find((row) => row.id === program.id);
   const isPsychologyHub = isGeneral && program.id === 'psychology';
+  const isAccountingHub = isGeneral && program.id === 'accounting';
 
   return (
     <WayPageShell>
@@ -399,6 +406,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           ...(isEconomicsHub ? economicsSchema : []),
           ...(isPsychologyHub ? [psychologyFaqLd()] : []),
           ...(isNursingHub ? [nursingFaqLd()] : []),
+          ...(isAccountingHub ? [accountingFaqLd] : []),
           ...(programId === 'law' ? lawOutcomeSchema() : []),
         ]}
       />
@@ -409,7 +417,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
         className={`px-4 py-10 text-right text-slate-900 sm:px-6 ${industrial || economicsPage || isEeHub || eeRow ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:max-w-full' : ''}`}
       >
         <section
-          className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub || isEconomicsHub || isEeHub ? 'max-w-6xl' : 'max-w-4xl'}`}
+          className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub || isEconomicsHub || isEeHub || isAccountingHub ? 'max-w-6xl' : 'max-w-4xl'} ${isAccountingHub || programId === 'huji_accounting' ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center' : ''}`}
         >
           <Link
             href={ROUTES.home}
@@ -420,8 +428,21 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
             <p className="text-sm font-semibold text-cyan-700">{program.category}</p>{' '}
             <h1 className="mt-2 text-3xl font-black sm:text-4xl">
-              <ProgramName name={isEconomicsHub ? 'לימודי כלכלה (B.A.)' : program.name} />
+              <ProgramName
+                name={
+                  isAccountingHub
+                    ? 'לימודי חשבונאות (B.A.)'
+                    : isEconomicsHub
+                      ? 'לימודי כלכלה (B.A.)'
+                      : program.name
+                }
+              />
             </h1>{' '}
+            {isAccountingHub && (
+              <p className="mt-4 max-w-3xl leading-7 text-slate-700">
+                <ProgramName name={accountingAnswer} />
+              </p>
+            )}
             {isEconomicsHub && <EconomicsAnswer />}
             {isEeHub && <p className="mt-4 max-w-3xl leading-7 text-slate-700">{eeAnswer}</p>}
             {programId === 'tlvyaffo_cs' && (
@@ -581,6 +602,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
               </Link>
             </section>
           )}
+          {isAccountingHub && <AccountingComparison sources={institutionRequirementSources} />}
           {isEeHub && (
             <EeComparison biuRequirements={institutionRequirementSources.biu.requirements} />
           )}
@@ -720,23 +742,26 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                     ['tau', 'huji', 'technion'].includes(institution.id)
                       ? `${currentSourceUrl}${currentSourceUrl.includes('?') ? '&' : '?'}utm_source=myway&utm_medium=referral`
                       : currentSourceUrl;
-                  const officialLink = !industrial && !isEconomicsHub && officialLinkHref && (
-                    <ProgramTrackedLink
-                      event="institution_site_clicked"
-                      programId={program.id}
-                      institutionId={institution.id}
-                      href={officialLinkHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={
-                        prep
-                          ? 'inline-flex min-h-11 min-w-11 items-center font-semibold text-[#6554b8] underline'
-                          : `font-semibold text-[#6554b8] underline ${isCsHub ? 'inline-flex min-h-11 items-center' : ''}`
-                      }
-                    >
-                      לאתר המוסד
-                    </ProgramTrackedLink>
-                  );
+                  const officialLink = !industrial &&
+                    !isEconomicsHub &&
+                    !isAccountingHub &&
+                    officialLinkHref && (
+                      <ProgramTrackedLink
+                        event="institution_site_clicked"
+                        programId={program.id}
+                        institutionId={institution.id}
+                        href={officialLinkHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={
+                          prep
+                            ? 'inline-flex min-h-11 min-w-11 items-center font-semibold text-[#6554b8] underline'
+                            : `font-semibold text-[#6554b8] underline ${isCsHub ? 'inline-flex min-h-11 items-center' : ''}`
+                        }
+                      >
+                        לאתר המוסד
+                      </ProgramTrackedLink>
+                    );
                   const isTauNursing = isNursingHub && institution.id === 'tau';
                   return (
                     <div
@@ -883,6 +908,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           />
           {isNursingHub && program.isListed !== false && <HaifaNursingPathways />}
           {isNursingHub && <NursingFaq />}
+          {isAccountingHub && <AccountingFaq />}
           {isNursingRelatedSubject && <NursingRelatedLink />}
         </section>
       </main>
