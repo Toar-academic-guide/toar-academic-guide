@@ -83,6 +83,50 @@ describe('InstitutionPage', () => {
     },
   );
 
+  it.each([
+    ['beit_zvi', 'beit_zvi_cs', 'ועדת קבלה וריאיון אישי', /רי?איון/g],
+    [
+      'galil_maaravi',
+      'galil_maaravi_accounting',
+      'קבלה ישירה: ממוצע 88 לפחות בבגרות',
+      /קבלה ישירה/g,
+    ],
+    [
+      'ashkelon',
+      'ashkelon_accounting',
+      'קבלה על סמך בגרות בלבד: זכאות לבגרות בממוצע 90 לפחות.',
+      /בגרות בלבד/g,
+    ],
+  ] as const)(
+    'describes the hosted admission route once in the %s overview',
+    async (institutionId, id, first, topic) => {
+      const institution = getStaticCatalogueInstitutions().find((i) => i.id === institutionId)!;
+      const example = getStaticCataloguePrograms().find(
+        (p) => p.id === (institutionId === 'beit_zvi' ? 'beit_zvi_acting' : 'accounting'),
+      )!;
+      const program = {
+        ...example,
+        id,
+        institutionId,
+        linkedInstitutionIds: [institutionId],
+        institutionDetails: [],
+        admissionRequirements: [first],
+      };
+      const programs =
+        institutionId === 'beit_zvi'
+          ? [program, getStaticCataloguePrograms().find((p) => p.id === 'beit_zvi_directing')!]
+          : [program];
+      vi.spyOn(publicCataloguePages, 'getPublicInstitutionPageData').mockResolvedValueOnce({
+        institution,
+        programs,
+      });
+      render(await InstitutionPage({ params: Promise.resolve({ institutionId }) }));
+      const answer = screen.getByTestId('institution-answer').textContent!;
+      expect(answer.match(topic)).toHaveLength(1);
+      expect(answer).not.toContain('כדאי להכיר את דרישות הקבלה');
+    },
+  );
+
   it('uses the same engineering label as the Kinneret page and skips its placeholder', async () => {
     const { container } = render(
       await InstitutionPage({ params: Promise.resolve({ institutionId: 'kinneret' }) }),

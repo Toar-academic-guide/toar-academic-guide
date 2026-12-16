@@ -131,6 +131,7 @@ function pilotCopy(id: string, rows: Row[]) {
 
 const list = new Intl.ListFormat('he');
 function admissionTopics(lines: string) {
+  const normalized = lines.replaceAll('ראיון', 'ריאיון');
   const topics = [
     'ממוצע בגרות',
     'פסיכומטרי',
@@ -142,15 +143,16 @@ function admissionTopics(lines: string) {
     'אנגלית',
     'תיק עבודות',
     'מבחן כניסה',
-    'ראיון',
     'ריאיון',
     'אודישן',
     'בגרות מלאה',
     'מבחן התאמה',
     'ניסיון קודם',
     'קבלה פתוחה',
+    'קבלה ישירה',
+    'בגרות בלבד',
   ];
-  return list.format(topics.filter((t) => lines.includes(t)).slice(0, 3));
+  return list.format(topics.filter((t) => normalized.includes(t)).slice(0, 3));
 }
 
 function atInstitution(name: string) {
