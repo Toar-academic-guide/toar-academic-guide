@@ -1781,6 +1781,8 @@ async function evaluateExactScores(args: {
       exactTarget.targetId === 'tau-economics-live' ||
       exactTarget.targetId === 'tau-economics-legacy-live'
     ) {
+      const requirementsUrl =
+        'https://go.tau.ac.il/he/management/ba/economics?v=admission-requirements';
       const psychometricEnglish = input.extraInputs?.psychometricEnglish;
       if (typeof psychometricEnglish !== 'number') {
         return requiredInputsResult(institution, ['psychometric_english']);
@@ -1789,8 +1791,7 @@ async function evaluateExactScores(args: {
         return exactGateFailureResult({
           institution,
           unmetRequirements: ['אנגלית בפסיכומטרי ברמת 100 ומעלה'],
-          requirementsUrl:
-            'https://go.tau.ac.il/he/management/ba/economics?v=admission-requirements',
+          requirementsUrl,
         });
       }
 
@@ -1803,10 +1804,31 @@ async function evaluateExactScores(args: {
         },
       });
 
-      return normalizeExactProofResult({
+      const result = normalizeExactProofResult({
         institution,
         proof: proof.normalizedPayload,
         explanationPrefix: 'אתר המוסד של אוניברסיטת תל אביב',
+      });
+      // TAU's score verdict alone does not check the main route's psychometric floor.
+      if (result.decision !== 'accepted' || input.psychometric >= 620) return result;
+
+      const { units, grade } = examSubject(input, 'mathematics');
+      const quantitative = input.extraInputs?.psychometricMath;
+      const score = result.score ?? 0;
+      const highScoreRoute = score >= 650 && input.psychometric >= 600;
+      const quantitativeRoute =
+        score >= 600 &&
+        input.psychometric >= 590 &&
+        units === 5 &&
+        grade !== undefined &&
+        quantitative !== undefined &&
+        grade + quantitative >= 215;
+      if (highScoreRoute || quantitativeRoute) return result;
+
+      return exactGateFailureResult({
+        institution,
+        unmetRequirements: ['פסיכומטרי 620 ומעלה'],
+        requirementsUrl,
       });
     }
 

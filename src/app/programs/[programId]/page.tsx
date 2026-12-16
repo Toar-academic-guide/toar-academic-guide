@@ -5,6 +5,7 @@ import {
   FineArtsHubLink,
 } from '@/components/seo/FineArtsGuide';
 import fineArtsGuide from '@/data/fineArtsGuide.json';
+import HaifaNursingPathways from '@/components/seo/HaifaNursingPathways';
 import ProgramTrackedLink from '@/components/ProgramTrackedLink';
 import ProgramName from '@/components/ProgramName';
 import { RelatedPrograms } from '@/components/seo/CatalogueLinks';
@@ -22,6 +23,7 @@ import TechnionThresholdNotice from '@/components/TechnionThresholdNotice';
 import RequirementTiles from '@/components/RequirementTiles';
 
 import {
+  CLB_BUSINESS_ID,
   getPublicProgramPageData,
   getPublicProgramRequirementSources,
 } from '@/lib/publicCataloguePages';
@@ -49,6 +51,7 @@ import {
   nursingFaqLd,
   NursingHubLink,
   NursingInstitutionsTable,
+  NursingRegionsTable,
   NursingRelatedLink,
 } from '@/components/seo/NursingGuide';
 import { nursingInstitutionCount, nursingInstitutions } from '@/data/nursingInstitutions';
@@ -57,6 +60,13 @@ import { prepRow } from '@/lib/prepGuide';
 import ThresholdAlertCta from '@/components/ThresholdAlertCta';
 
 const nursingRelatedSubjects = new Set(['medicine', 'physiotherapy', 'occupational_therapy']);
+// Link these programmes in the institution list only. The reviewed business
+// cards belong to #527; the legacy CLB requirements must not be promoted here.
+const businessLinksOnly = new Set([
+  '/programs/peres_business',
+  '/programs/netanya_business',
+  `/programs/${CLB_BUSINESS_ID}`,
+]);
 
 export const dynamic = 'force-dynamic';
 
@@ -344,6 +354,28 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             </h1>{' '}
             {isGeneral && programId === 'fine_arts' && <FineArtsIntroduction />}
             {isGeneral && programId !== 'fine_arts' && <ArtHubLinks current={programId} />}
+            {programId === 'tlvyaffo_cs' && (
+              <p className="mt-3 text-sm leading-6 text-slate-700">
+                מחפשים מדעי המחשב באוניברסיטת תל אביב? זה עמוד אחר.{' '}
+                <Link
+                  href="/programs/tau_cs"
+                  className="inline-flex min-h-11 items-center font-semibold text-[#6554b8] underline underline-offset-2"
+                >
+                  לתנאי הקבלה באוניברסיטת תל אביב ←
+                </Link>
+              </p>
+            )}{' '}
+            {programId === 'tau_cs' && (
+              <p className="mt-3 text-sm leading-6 text-slate-700">
+                מחפשים מדעי המחשב באקדמית תל אביב-יפו?{' '}
+                <Link
+                  href="/programs/tlvyaffo_cs"
+                  className="inline-flex min-h-11 items-center font-semibold text-[#6554b8] underline underline-offset-2"
+                >
+                  לתנאי הקבלה באקדמית תל אביב-יפו ←
+                </Link>
+              </p>
+            )}{' '}
             {isCsHub && <p className="mt-4 max-w-3xl leading-7 text-slate-700">{csAnswer}</p>}
             {isNursingHub && <NursingAnswer />}
             <div className="mt-6 flex flex-wrap gap-3">
@@ -357,6 +389,14 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                 >
                   {isCsHub ? 'בדקו מסלולים נתמכים' : 'בדקו אם אתם מתקבלים'}{' '}
                 </ProgramTrackedLink>
+              )}
+              {isNursingHub && (
+                <a
+                  href="#by-region"
+                  className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-[#6554b8] underline underline-offset-2"
+                >
+                  לימודי סיעוד לפי אזור
+                </a>
               )}
               {isGeneral && program.id !== 'medicine' && (
                 <Link
@@ -489,9 +529,12 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           )}
           {isPsychologyHub && <PsychologyComparison />}
           {isNursingHub && (
-            <NursingInstitutionsTable
-              programmePaths={new Set(institutions.map(({ id }) => institutionProgramPaths[id]))}
-            />
+            <>
+              <NursingInstitutionsTable
+                programmePaths={new Set(institutions.map(({ id }) => institutionProgramPaths[id]))}
+              />
+              <NursingRegionsTable />
+            </>
           )}
           {!isPsychologyHub && (
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
@@ -547,6 +590,11 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                   />
                 )}
                 {institutions.map((institution) => {
+                  if (
+                    program.id === 'business' &&
+                    businessLinksOnly.has(institutionProgramPaths[institution.id])
+                  )
+                    return null;
                   if (
                     program.id === 'law' &&
                     lawBarOutcomes.additionalHubProgramIds.some(
@@ -636,6 +684,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                             showCalculatorLink
                             institutionId={institution.id}
                             requirements={displayRequirements}
+                            haifaNursingPathways={isNursingHub && institution.id === 'haifa'}
                           />
                           {(source.fullDetailsPath ||
                             officialLink ||
@@ -737,6 +786,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             }
           />
           {isGeneral && programId === 'fine_arts' && <FineArtsFaq />}
+          {isNursingHub && program.isListed !== false && <HaifaNursingPathways />}
           {isNursingHub && <NursingFaq />}
           {isNursingRelatedSubject && <NursingRelatedLink />}
         </section>
