@@ -871,7 +871,8 @@ export default function RecommendationResults({
                 key={dim}
                 className={`rounded-full px-3 py-1 text-xs font-semibold ${DIMENSION_LABELS[dim].color}`}
               >
-                {DIMENSION_LABELS[dim].name} · {score}
+                {DIMENSION_LABELS[dim].name} ·{' '}
+                <bdi dir="ltr">{score.toLocaleString('he-IL', { maximumFractionDigits: 1 })}</bdi>
               </span>
             ))}
             {geographicPreference !== 'any' && (
@@ -969,6 +970,12 @@ export default function RecommendationResults({
           );
         })}
       </div>
+      <Link
+        href="/contact"
+        className="inline-flex min-h-11 items-center self-center rounded-md px-3 text-sm font-semibold text-indigo-700 underline underline-offset-4 hover:text-indigo-900 focus-visible:outline-2 focus-visible:outline-offset-2"
+      >
+        יש לכם הצעה לשיפור השאלון?
+      </Link>
     </div>
   );
 }

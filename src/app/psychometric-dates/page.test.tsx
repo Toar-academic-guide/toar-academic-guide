@@ -3,12 +3,12 @@ import { render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ loading: false, user: null }) }));
 vi.mock('next/navigation', () => ({ usePathname: () => '/psychometric-dates' }));
-import Page, { dynamic, metadata } from './page';
+import Page, { dynamic, generateMetadata } from './page';
 import { semesterValiditySources } from './SemesterValidity';
 
-const title = 'מועדי פסיכומטרי 2026–2027: תאריכים וסיום הרשמה | MyWay';
+const title = 'מועדי פסיכומטרי 2027: תאריכים, סיום הרשמה וציונים | MyWay';
 const description =
-  'מועדי הבחינה הפסיכומטרית לפי לוח מאל״ו: תאריכי בחינה, מועדי סיום הרשמה ושפות לכל מועד, ואיזה מועד נחשב לאיזה סמסטר.';
+  'המועד הבא: 18–19.4.2027, הרשמה עד 10.2.2027. כל מועדי הפסיכומטרי בטבלה אחת: סיום הרשמה, אזורי בחינה ושפות, ציוני דצמבר 2026 ב־20.1.2027 ואיזה מועד נחשב לאיזה סמסטר.';
 const canonical = 'https://findmyway.co.il/psychometric-dates';
 afterEach(() => vi.useRealTimers());
 
@@ -49,8 +49,8 @@ it('renders sourced semester dates without filling unpublished deadlines', async
   }
   const autumn = within(section).getByRole('table', { name: 'סמסטר א\' תשפ"ח (אוקטובר 2027)' });
   const autumnRows = within(autumn).getAllByRole('row').slice(1);
-  expect(autumnRows).toHaveLength(3);
-  expect(autumnRows[0].textContent).toContain('כלל תוקף כפי שמפורסם באתר הטכניון');
+  expect(autumnRows).toHaveLength(5);
+  expect(autumnRows[0].textContent).not.toContain('כפי שמפורסם');
   expect(
     within(autumnRows[0])
       .getAllByRole('listitem')
@@ -64,12 +64,33 @@ it('renders sourced semester dates without filling unpublished deadlines', async
     'פתיחת הרשמה: 31.1.2027. שנת הלימודים מתחילה באוקטובר 2027.',
   );
   expect(autumnRows[2].textContent).toContain('פתיחת הרשמה לשנת תשפ"ח: 01.11.2026.');
+  const huji = autumnRows[3];
+  expect(within(huji).getByRole('rowheader').textContent).toBe('האוניברסיטה העברית');
+  const sittings = within(huji)
+    .getAllByRole('listitem')
+    .map((item) => item.textContent);
+  expect(sittings[0]).toContain('אפריל 2027:');
+  expect(sittings[0]).toContain('כולל צמרת ורפואה ומחקר ביו־רפואי');
+  expect(sittings[0]).toContain('למעט עתודאים במסלול בינה ותלמידי המכינה של העברית בתשפ״ז');
+  expect(sittings[0]).toContain('לרפואה וטרינרית ולתכנית אמירים רוח');
+  expect(sittings[1]).toContain('יולי 2027:');
+  expect(sittings[1]).toContain('המכינה האוניברסיטאית של העברית בתשפ״ז (למעט רפואה)');
+  expect(sittings[1]).toContain('לעתודאים (למעט צמרת)');
+  expect(sittings[1]).toContain('ולנרשמים לשנה ב׳ ומעלה בחוגים שבהם נדרשת הבחינה');
+  expect(sittings[2]).toContain('ספטמבר 2027: תקף לתחומים שיישארו פתוחים להרשמה');
+  expect(huji.textContent).toContain('הציון הגבוה מבין הבחינות');
+  expect(huji.textContent).toContain('אוקטובר 1990 ואילך תקף');
+  expect(within(autumnRows[4]).getByRole('cell').textContent).toBe('');
+  expect(autumnRows[4].textContent).not.toMatch(/2026|2027/);
+  expect(section.textContent).not.toMatch(/מקור|https?:|נבדק|עודכן/);
   expect(within(section).queryAllByRole('link')).toHaveLength(0);
   expect(Object.values(semesterValiditySources)).toEqual([
     'https://admissions.technion.ac.il/registeration-dates/',
     'https://admissions.technion.ac.il/technion_psychometri/',
     'https://admissions.haifa.ac.il/registration-deadlines-and-entrance-exams/',
     'https://info.huji.ac.il/registration-process/calendar',
+    'https://info.huji.ac.il/reception-components/Psychometric',
+    'https://go.tau.ac.il/he/med/ba/dental?v=important-info',
     'https://www.bgu.ac.il/events/registrastion-2027-2028/',
     'https://go.tau.ac.il/he/reg-dates',
     'https://www.bgu.ac.il/welcome/contents/spring-semester/ba-spring-semester/',
@@ -99,18 +120,18 @@ it('renders sourced semester dates without filling unpublished deadlines', async
   ]);
 });
 
-it('renders the approved dates, derived answer, closed badge, next label and single CTA', async () => {
+it('renders the approved dates, derived answer, completed sitting, next label and single CTA', async () => {
   vi.useFakeTimers();
-  vi.setSystemTime('2026-10-29T12:00:00Z');
+  vi.setSystemTime('2026-12-16T12:00:00Z');
   render(await Page());
   const main = screen.getByRole('main');
   expect(
     within(main)
       .getAllByRole('heading', { level: 1 })
       .map((node) => node.textContent),
-  ).toEqual(['מועדי פסיכומטרי 2026–2027']);
+  ).toEqual(['מועדי פסיכומטרי 2027']);
   expect(main.textContent).toContain(
-    'המועד הפתוח הקרוב להרשמה: 18–19.4.2027. ההרשמה נסגרת ב־10.2.2027.',
+    'המועד הבא של הבחינה הפסיכומטרית: 18–19.4.2027, וההרשמה אליו נסגרת ב־10.2.2027. אחריו: 1.7.2027 (הרשמה עד 13.5.2027), 6–7.9.2027 (הרשמה עד 12.7.2027) ו־24,26.12.2027 (הרשמה עד 25.10.2027).',
   );
   const examTable = within(main).getByRole('table', { name: 'מועדי פסיכומטרי' });
   const rows = within(examTable).getAllByRole('row').slice(1);
@@ -118,7 +139,27 @@ it('renders the approved dates, derived answer, closed badge, next label and sin
   expect(
     rows.map((row) => within(row).getByRole('rowheader').querySelector('bdi')?.textContent),
   ).toEqual(['4,6.12.2026', '18–19.4.2027', '1.7.2027', '6–7.9.2027', '24,26.12.2027']);
-  expect(rows[0].textContent).toContain('ההרשמה נסגרה');
+  expect(rows[0].textContent).toContain('התקיים');
+  expect(
+    within(examTable)
+      .getAllByRole('columnheader')
+      .map((cell) => cell.textContent),
+  ).toEqual(['מועד הבחינה', 'סיום הרשמה', 'תחזית לדיווח ציונים', 'אזורי בחינה', 'שפות']);
+  const regions = 'דרום, ירושלים, מרכז, צפון';
+  expect(
+    rows.map((row) =>
+      within(row)
+        .getAllByRole('cell')
+        .slice(0, 3)
+        .map((cell) => cell.textContent),
+    ),
+  ).toEqual([
+    ['14.10.2026', '20.1.2027', regions],
+    ['10.2.2027', '', 'אילת, ' + regions],
+    ['13.5.2027', '', regions + ', אצבע הגליל'],
+    ['12.7.2027', '', 'אילת, ' + regions],
+    ['25.10.2027', '', regions],
+  ]);
   expect(rows[1].textContent).toContain('המועד הקרוב');
   expect(within(main).getAllByText('המועד הקרוב')).toHaveLength(1);
   // Approved copy update, Amit via Jorje 2026-10-29 (sales-copy rows 41)
@@ -136,8 +177,76 @@ it('renders the approved dates, derived answer, closed badge, next label and sin
       .querySelector('a[href="/psychometric-dates"]'),
   ).toBeNull();
   for (const date of main.querySelectorAll('bdi')) expect(date.getAttribute('dir')).toBe('ltr');
-  expect(main.textContent).toContain('תחזית הציונים למועד דצמבר 2026: 20.1.2027');
-  expect(main.textContent).toContain('מחיר הרשמה רגילה המוצג באתר מאל״ו: 495 ₪.');
+  expect(main.textContent).toContain('ציוני מועד דצמבר 2026 צפויים ב־20.1.2027');
+  expect(main.textContent).toContain('מחיר ההרשמה: 495 ₪.');
+});
+
+it('matches visible FAQs and regions in schema and omits completed exam days', async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime('2026-12-16T12:00:00Z');
+  const { container } = render(await Page());
+  const graph = JSON.parse(
+    container.querySelector('script[type="application/ld+json"]')!.textContent!,
+  )['@graph'];
+  expect(graph).toContainEqual(
+    expect.objectContaining({ '@type': 'WebPage', url: canonical, dateModified: '2026-12-16' }),
+  );
+  const faq = screen.getByRole('region', { name: 'שאלות נפוצות' });
+  const headings = within(faq).getAllByRole('heading', { level: 3 });
+  expect(headings).toHaveLength(5);
+  expect(graph.filter((node: Record<string, unknown>) => node['@type'] === 'FAQPage')).toEqual([
+    expect.objectContaining({
+      mainEntity: headings.map((h) => ({
+        '@type': 'Question',
+        name: h.textContent,
+        acceptedAnswer: { '@type': 'Answer', text: h.nextElementSibling!.textContent },
+      })),
+    }),
+  ]);
+  expect(
+    within(faq)
+      .getAllByRole('link')
+      .map((a) => [a.textContent, a.getAttribute('href')]),
+  ).toEqual([
+    ['בחינה בתנאים מותאמים', '/psychometric-accommodations'],
+    ['הבחינה הדו־תחומית', '/psychometric-two-domain'],
+    ['בחינת אמירנט', '/amirnet'],
+  ]);
+  expect(container.querySelectorAll('main a[href="/psychometric-two-domain"]')).toHaveLength(1);
+  expect(container.querySelectorAll('main a[href^="http"]')).toHaveLength(0);
+  expect(screen.getByRole('main').textContent).not.toMatch(
+    /מקור|נבדק|עודכן|לא פורסם|טרם פורסם|שפות לפי מועד/,
+  );
+  const events = graph.find(
+    (node: Record<string, unknown>) => node['@type'] === 'ItemList',
+  ).itemListElement;
+  expect(events).toHaveLength(7);
+  for (const { item } of events) {
+    expect(item.startDate).toMatch(/^2027-/);
+    const row = item.startDate.slice(5, 7);
+    const index = ['04', '07', '09', '12'].indexOf(row) + 1;
+    expect(item.location).toEqual({
+      '@type': 'Place',
+      name: container.querySelectorAll('table')[0].tBodies[0].rows[index].cells[3].textContent,
+      address: { '@type': 'PostalAddress', addressCountry: 'IL' },
+    });
+  }
+});
+
+it('rolls the answer, metadata and FAQs forward after the deadline', async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime('2027-02-10T22:00:00Z');
+  render(await Page());
+  expect(generateMetadata().description).toContain('המועד הבא: 1.7.2027, הרשמה עד 13.5.2027');
+  expect(generateMetadata().description).not.toContain('20.1.2027');
+  expect(screen.getByRole('main').textContent).not.toContain('20.1.2027');
+  expect(screen.getByRole('main').textContent).toContain(
+    'המועד הבא של הבחינה הפסיכומטרית: 1.7.2027',
+  );
+  expect(
+    screen.getByRole('heading', { name: 'עד מתי נרשמים לפסיכומטרי של יולי 2027?' }),
+  ).toBeTruthy();
+  expect(screen.getByText('ההרשמה נסגרה')).toBeTruthy();
 });
 
 it('publishes a date list of individual NITE exam dates as Event structured data', async () => {
@@ -209,7 +318,7 @@ it('omits an answer when no verified registration is open and hides past rows', 
   vi.useFakeTimers();
   vi.setSystemTime('2027-10-26T12:00:00Z');
   render(await Page());
-  expect(screen.getByRole('main').textContent).not.toContain('המועד הפתוח הקרוב להרשמה:');
+  expect(screen.getByRole('main').textContent).not.toContain('המועד הבא של הבחינה הפסיכומטרית:');
   expect(
     within(screen.getByRole('table', { name: 'מועדי פסיכומטרי' })).getAllByRole('row'),
   ).toHaveLength(2);
@@ -217,6 +326,9 @@ it('omits an answer when no verified registration is open and hides past rows', 
 });
 
 it('exports exact indexable metadata and request-time rendering', () => {
+  vi.useFakeTimers();
+  vi.setSystemTime('2026-12-16T12:00:00Z');
+  const metadata = generateMetadata();
   expect(dynamic).toBe('force-dynamic');
   expect(metadata).toMatchObject({
     title: { absolute: title },

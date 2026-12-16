@@ -523,13 +523,13 @@ function comparePairs(a: MatrixRow, b: MatrixRow): number {
 
 it('preserves the pre-college capability matrix except approved medicine and duplicate-ID corrections', async () => {
   capture.rows.length = 0;
-  // This frozen matrix predates the 29 new college routes and Ono's
+  // This frozen matrix predates the sourced college routes and Ono's
   // behavioural-sciences route. Their no-formula behavior is checked separately.
   const newCollegeIds = new Set([
     ...collegeProgrammes.map((program) => program.id),
     'ono_psychology',
   ]);
-  expect(newCollegeIds.size).toBe(30);
+  expect(newCollegeIds.size).toBe(31);
   const staticPrograms = getStaticCataloguePrograms().filter(
     (program) => !newCollegeIds.has(program.id),
   );
@@ -715,6 +715,7 @@ it('keeps each sourced college route at requirements-only with no admissions dec
     david_yellin_secondary_education: ['manual_gate', 'requirements_only', 'unknown'],
     david_yellin_special_education: ['manual_gate', 'requirements_only', 'unknown'],
     david_yellin_non_formal_education: ['manual_gate', 'requirements_only', 'unknown'],
+    shenkar_softwareeng: ['manual_gate', 'requirements_only', 'unknown'],
     ruppin_industrial_eng: ['manual_gate', 'requirements_only', 'unknown'],
     hit_industrial_eng: ['manual_gate', 'requirements_only', 'unknown'],
     shenkar_industrial_eng: ['manual_gate', 'requirements_only', 'unknown'],
@@ -755,7 +756,7 @@ it('keeps each sourced college route at requirements-only with no admissions dec
       expect(report.results[0].explanation).toContain('תנאים ייחודיים לחוג אינם מפורטים');
     }
   }
-  expect(capture.rows).toHaveLength(29);
+  expect(capture.rows).toHaveLength(expectedRouteIds.length);
   for (const row of capture.rows) {
     expect(row[3], row[0]).toBe(
       expectedRouteResults[row[0] as keyof typeof expectedRouteResults][0],
