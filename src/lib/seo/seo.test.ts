@@ -295,7 +295,8 @@ describe('crawl policy', () => {
     expect(urls).not.toContain(`${SITE_URL}/programs/ono_medicine`);
     expect(urls).toContain(`${SITE_URL}/programs/ono_nursing`);
     expect(urls).toContain(`${SITE_URL}/atuda`);
-    expect(urls).toHaveLength(443);
+    expect(urls).toContain(`${SITE_URL}/programs/shenkar_softwareeng`);
+    expect(urls).toHaveLength(444);
     for (const retired of [
       'institutions/broshim',
       'programs/broshim_homeopathy',

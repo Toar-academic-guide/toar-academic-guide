@@ -16,7 +16,7 @@ for (const width of [1280, 390]) {
     const before = new Date();
     await page.goto('/psychometric-dates');
     const main = page.getByRole('main');
-    await expect(main.getByRole('heading', { level: 1 })).toHaveText('מועדי פסיכומטרי 2026–2027');
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText('מועדי פסיכומטרי 2027');
     // Accept either side if Jerusalem midnight crossed the request; the server clock stays real.
     const statuses = getSittingStatuses(psychometricDates, before);
     const afterStatuses = getSittingStatuses(psychometricDates, new Date());
@@ -25,9 +25,12 @@ for (const width of [1280, 390]) {
     const matches = (expected: typeof statuses) =>
       expected.length === actualRows.length &&
       expected.every(
-        ({ sitting, registrationOpen, isNextOpen }, index) =>
+        ({ sitting, hasEnded, registrationOpen, isNextOpen }, index) =>
           actualRows[index].includes(sitting.displayLabel) &&
-          actualRows[index].includes('ההרשמה נסגרה') === !registrationOpen &&
+          actualRows[index].includes('התקיים') === hasEnded &&
+          actualRows[index].includes(sitting.regions.join(', ')) &&
+          actualRows[index].includes(sitting.languages.join(', ')) &&
+          actualRows[index].includes('ההרשמה נסגרה') === (!hasEnded && !registrationOpen) &&
           actualRows[index].includes('המועד הקרוב') === isNextOpen,
       );
     expect(matches(statuses) || matches(afterStatuses)).toBe(true);
@@ -37,8 +40,11 @@ for (const width of [1280, 390]) {
     ).toHaveAttribute('href', '/sekhem-calculator');
     await expect(page.locator('header nav a[href="/psychometric-dates"]')).toHaveCount(0);
     await expect(main).not.toContainText('סכם');
-    await page.getByText('שפות הבחינה, מחיר ומידע נוסף', { exact: true }).click();
-    await expect(main.getByRole('heading', { name: 'שפות לפי מועד' })).toBeVisible();
+    await expect(main.getByRole('heading', { name: 'שאלות נפוצות' })).toBeVisible();
+    await expect(main.getByRole('link', { name: 'בחינת אמירנט' })).toHaveAttribute(
+      'href',
+      '/amirnet',
+    );
     for (const target of await main.locator('a:visible, summary:visible').all()) {
       const box = await target.boundingBox();
       expect(box!.width).toBeGreaterThanOrEqual(44);

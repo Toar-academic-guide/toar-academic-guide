@@ -656,6 +656,9 @@ describe('public catalogue page data', () => {
         biu: ['medicine'],
         achva: ['education'],
         beit_berl: ['criminology'],
+        // Both institutions retain their own programme instead of a second generic card.
+        peres: ['business'],
+        netanya: ['business'],
       });
     },
   );
