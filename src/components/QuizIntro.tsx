@@ -2,7 +2,9 @@
 
 import { motion } from 'framer-motion';
 import { ArrowLeft, CheckCircle2, Lightbulb, Target, UserRound } from 'lucide-react';
+import Link from 'next/link';
 import posthog from 'posthog-js';
+import { ROUTES } from '@/lib/routes';
 import PublicNavBar from './PublicNavBar';
 import WayPageShell from './WayPageShell';
 import styles from './QuizIntro.module.css';
@@ -120,7 +122,7 @@ export default function QuizIntro({
               שמתאימים לתשובות שלכם.
             </p>
 
-            <div className="mt-9">
+            <div className="mt-8 flex flex-col items-center gap-3">
               <motion.button
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.98 }}
@@ -133,6 +135,13 @@ export default function QuizIntro({
                 להתחיל בשאלון
                 <ArrowLeft size={20} />
               </motion.button>
+              <Link
+                href={ROUTES.calculator}
+                prefetch={false}
+                className="inline-flex min-h-11 items-center rounded-md px-3 font-semibold text-[#433d9e] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                לבדוק איפה אוכל להתקבל
+              </Link>
             </div>
           </motion.div>
         </section>

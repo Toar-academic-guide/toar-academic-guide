@@ -67,6 +67,16 @@ test.describe('durable URL model', () => {
     await expect(page.getByLabel('כל נתוני ההנדסה הרלוונטיים הוזנו')).toBeChecked();
   });
 
+  test('a guest can go straight from the assessment introduction to the calculator', async ({
+    page,
+  }) => {
+    await page.goto('/app/assessment');
+    await expect(page.getByRole('button', { name: 'להתחיל בשאלון' })).toBeVisible();
+    await page.getByRole('link', { name: 'לבדוק איפה אוכל להתקבל' }).click();
+    await expect(page).toHaveURL(/\/app\/calculator$/);
+    await expect(page.getByRole('heading', { name: 'מה מעניין אתכם ללמוד?' })).toBeVisible();
+  });
+
   test('direct recommendations entry shows a prerequisite state', async ({ page }) => {
     await page.goto('/app/recommendations');
 
