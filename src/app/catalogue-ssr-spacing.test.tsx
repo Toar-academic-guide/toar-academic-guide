@@ -70,7 +70,8 @@ describe('crawler-visible SSR text boundaries', () => {
         </>,
       );
       expectLabelBoundaries(html, 'header, nav, main > section');
-      if (kind === 'institution') expect(crawlerText(html)).toMatch(/שאלון התאמה\s+מחשבון קבלה/);
+      if (kind === 'institution')
+        expect(crawlerText(html)).toMatch(/שאלון התאמה\s+עדכנו אותי כשיתפרסמו תנאי הקבלה/);
     },
   );
 

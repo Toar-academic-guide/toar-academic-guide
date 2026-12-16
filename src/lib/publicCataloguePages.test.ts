@@ -665,7 +665,8 @@ describe('public catalogue page data', () => {
         haifa: ['communication'],
         ariel: ['communication'],
         biu: ['medicine'],
-        achva: ['education'],
+        achva: ['psychology', 'education'],
+        technion: ['datascience'],
         beit_berl: ['criminology'],
         // Both institutions retain their own programme instead of a second generic card.
         peres: ['business'],

@@ -5,6 +5,7 @@ import ProfileSekhemCalculator from '@/components/sekhem/ProfileSekhemCalculator
 import SekhemCalculator from '@/components/sekhem/SekhemCalculator';
 import JsonLd from '@/components/seo/JsonLd';
 import AdmissionGuidanceText from '@/components/seo/AdmissionGuidanceText';
+import { institutionSekhem } from '@/data/institutionAdmissionsCopy';
 import alternatives from '@/data/admissionAlternatives.json';
 import { sekhemAverageSources } from '@/data/sekhemAverageSources';
 import { loadSekhemCalculatorOfferings } from '@/lib/sekhemCalculatorSupport';
@@ -76,7 +77,7 @@ export const metadata: Metadata = {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ program?: string; from?: string }>;
+  searchParams: Promise<{ program?: string; institution?: string; from?: string }>;
 }) {
   const [offerings, params] = await Promise.all([loadSekhemCalculatorOfferings(), searchParams]);
   const coveredAverageSources = sekhemAverageSources.filter((source) =>
@@ -86,8 +87,16 @@ export default async function Page({
         (source.id !== 'huji' || isMedicineAcademicPair(offering.programId, 'huji')),
     ),
   );
-  const requestedId = params.program ? canonicalProgramId(params.program) : undefined;
-  const initialProgramId = offerings.some((row) => row.programId === requestedId)
+  const institution =
+    !params.program && typeof params.institution === 'string' ? params.institution : undefined;
+  const requestedId = params.program
+    ? canonicalProgramId(params.program)
+    : institution && Object.hasOwn(institutionSekhem, institution)
+      ? institutionSekhem[institution]?.program
+      : undefined;
+  const initialProgramId = offerings.some(
+    (row) => row.programId === requestedId && (!institution || row.institutionId === institution),
+  )
     ? requestedId
     : undefined;
   const unavailable = !!requestedId && !initialProgramId;
@@ -156,7 +165,11 @@ export default async function Page({
         ) : params.from === 'results' && initialProgramId ? (
           <ProfileSekhemCalculator offerings={offerings} initialProgramId={initialProgramId} />
         ) : (
-          <SekhemCalculator offerings={offerings} initialProgramId={initialProgramId} />
+          <SekhemCalculator
+            offerings={offerings}
+            initialProgramId={initialProgramId}
+            showProgramPicker={Boolean(institution && initialProgramId)}
+          />
         )}
         <section className="mt-10 space-y-4 leading-7" aria-labelledby="threshold-timing-title">
           <h2 id="threshold-timing-title" className="text-xl font-semibold">
