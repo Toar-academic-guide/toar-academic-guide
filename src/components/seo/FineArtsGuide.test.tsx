@@ -12,6 +12,9 @@ it('renders every approved cell once, nine institutions and matching visible FAQ
     </>,
   );
   expect(container.querySelectorAll('[data-art-institution]')).toHaveLength(9);
+  expect(screen.getByRole('table', { name: 'תואר באמנות' })).toBeTruthy();
+  expect(screen.getByRole('table', { name: 'תואר באמנות עם תעודת הוראה' })).toBeTruthy();
+  expect(container.textContent).not.toContain('התנאים כפי שהמוסד מפרסם אותם');
   for (const row of guide.rows) {
     const element = container.querySelector(`[data-art-institution="${row.id}"]`)!;
     for (const key of ['programme', 'routes', 'exam', 'deadline'] as const) {

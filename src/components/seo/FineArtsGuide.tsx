@@ -5,7 +5,7 @@ import { absoluteUrl } from '@/lib/site';
 import styles from './FineArtsGuide.module.css';
 
 const linkClass =
-  'inline-flex min-h-11 items-center font-semibold text-[#6554b8] underline underline-offset-2';
+  'inline-flex min-h-11 min-w-11 items-center font-semibold text-[#6554b8] underline underline-offset-2';
 const links = [
   { id: 'fine_arts', label: 'לימודי אמנות: איפה לומדים תואר באמנות ותנאי קבלה' },
   { id: 'art_teaching', label: 'לימודי אמנות והוראת אמנות (B.Ed.F.A.)' },
@@ -36,7 +36,9 @@ export function ArtHubLinks({ current }: { current: string }) {
           .filter(({ id }) => id !== current)
           .map(({ id, label }) => (
             <Link key={id} href={`/programs/${id}`} className={linkClass}>
-              <FineArtsText text={label} />
+              <span>
+                <FineArtsText text={label} />
+              </span>
             </Link>
           ))}
       </div>
@@ -73,7 +75,6 @@ export function FineArtsIntroduction() {
         <h2 id="fine-arts-admissions" className="text-2xl font-bold">
           {guide.tableTitle}
         </h2>
-        <p className="mt-3 leading-7 text-slate-700">{guide.caption}</p>
         {(
           [
             { id: 'art', name: 'תואר באמנות' },

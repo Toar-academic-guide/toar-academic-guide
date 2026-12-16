@@ -53,6 +53,21 @@ import { nursingInstitutions, nursingSource, nursingTrackLabels } from '@/data/n
 import ProgramPage, { generateMetadata } from './page';
 
 describe('ProgramPage', () => {
+  it.each([
+    'haifa_fine_arts',
+    'shenkar_fine_arts',
+    'tau_multidisciplinary_arts',
+    'bezalel_fine_arts',
+    'minshar_fine_arts',
+  ])('keeps %s admissions sources internal and links back to the art guide', async (programId) => {
+    render(await ProgramPage({ params: Promise.resolve({ programId }) }));
+    const main = screen.getByRole('main');
+    expect(
+      within(main).getByRole('link', { name: 'כל המוסדות ללימודי אמנות' }).getAttribute('href'),
+    ).toBe('/programs/fine_arts');
+    expect(main.querySelector('a[href^="http"], a[href*="calculator"]')).toBeNull();
+  });
+
   it('isolates the engineering atuda year range in its inbound link', async () => {
     render(await ProgramPage({ params: Promise.resolve({ programId: 'engineering' }) }));
     const link = screen.getByRole('link', {
