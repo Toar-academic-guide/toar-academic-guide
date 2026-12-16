@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import WayPageShell from '@/components/WayPageShell';
+import ProgramName from '@/components/ProgramName';
 
 import { getPublicInstitutionPageData } from '@/lib/publicCataloguePages';
 import { institutionProgramName } from '@/lib/institutionProgramName';
@@ -73,7 +74,7 @@ function ProgramCards({
           className="rounded-xl border border-slate-200 px-4 py-3 transition hover:border-slate-900"
         >
           <span className="block font-semibold">
-            {institutionProgramName(program, institution)}
+            <ProgramName name={institutionProgramName(program, institution)} />
           </span>{' '}
           {program.category !== program.name && (
             <span className="mt-1 block text-sm text-slate-500">{program.category}</span>

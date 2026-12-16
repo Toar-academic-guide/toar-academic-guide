@@ -856,6 +856,13 @@ describe('verified programme identity overlays on stale DB data', () => {
       'B.Dance',
     ],
     ['rubin_classical', 'rubin_classical', 'rubin', 'תואר ראשון במוזיקה', 'B.Mus.'],
+    [
+      'bezalel_graphic_design',
+      'bezalel_graphic_design',
+      'bezalel',
+      'תקשורת חזותית (B.Des.)',
+      'B.Des.',
+    ],
   ])(
     'repairs %s without carrying invented score floors or descriptions',
     (oldId, id, institutionId, name, credential) => {
@@ -1017,15 +1024,15 @@ it('D already serves the canonical name for the shortened legacy Braude institut
   expect(row.name).toBe('המכללה האקדמית להנדסה בראודה');
 });
 
-it('keeps all 25 college routes unknown after database row serialization', async () => {
+it('keeps all sourced college routes unknown after database row serialization', async () => {
   const seed = buildCatalogueSeed();
   const institutionsById = new Map(seed.institutions.map((row) => [row.id, row as InstitutionRow]));
-  const institutions = ['achva', 'beit_berl', 'david_yellin'].map((id) =>
+  const institutions = ['achva', 'beit_berl', 'david_yellin', 'shenkar'].map((id) =>
     serializeInstitutionRow(institutionsById.get(id)!),
   );
   const fetcher = vi.fn<typeof fetch>().mockRejectedValue(new Error('Unexpected fetch'));
 
-  expect(collegeProgrammes).toHaveLength(25);
+  expect(collegeProgrammes).toHaveLength(26);
   for (const source of collegeProgrammes) {
     const id = source.id;
     const program = serializeProgramRow({
