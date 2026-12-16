@@ -207,6 +207,12 @@ describe('public catalogue page data', () => {
       meta: {},
     });
   });
+  it('keeps HUJI on the economics hub without a legacy cutoff', async () => {
+    const page = await getPublicProgramPageData('economics');
+    expect(page?.program.thresholds?.huji).toBeNull();
+    expect(page?.institutions.map(({ id }) => id)).toContain('huji');
+  });
+
   it('resolves a known program without account-owned state', async () => {
     const knownProgram = getStaticCataloguePrograms()[0];
 
@@ -656,6 +662,9 @@ describe('public catalogue page data', () => {
         biu: ['medicine'],
         achva: ['education'],
         beit_berl: ['criminology'],
+        // Both institutions retain their own programme instead of a second generic card.
+        peres: ['business'],
+        netanya: ['business'],
       });
     },
   );
