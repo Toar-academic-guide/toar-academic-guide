@@ -34,6 +34,13 @@ import {
 } from '@/data/csComparison';
 import { PsychologyComparison, psychologyFaqLd } from '@/components/seo/PsychologyComparison';
 import { HaifaPsychologyOfek } from '@/components/seo/HaifaPsychologyOfek';
+import {
+  EducationBackLink,
+  EducationFaq,
+  educationFaqLd,
+  EducationIntro,
+  EducationTracks,
+} from '@/components/seo/EducationGuide';
 import { LawBarOutcomeLine, LawBarOutcomesTable } from '@/components/seo/LawBarOutcomes';
 import { lawBarOutcomes } from '@/data/lawBarOutcomes';
 import { absoluteUrl } from '@/lib/site';
@@ -95,6 +102,17 @@ export async function generateMetadata({ params }: ProgramPageProps) {
     };
   }
   const metadata = await buildProgramMetadata(programId);
+  if (programId === 'education') {
+    const title = 'מה זה תואר B.Ed.? מסלולי חינוך והוראה ותנאי קבלה';
+    const description =
+      'B.Ed. או B.A. בחינוך? כל מסלולי ההוראה לפי גיל, מגן הילדים ועד התיכון וחינוך מיוחד, עם תנאי הקבלה במכללות ובאוניברסיטאות. בדקו את הסיכויים שלכם בחינם.';
+    return {
+      ...metadata,
+      title,
+      description,
+      openGraph: { ...metadata.openGraph, title, description },
+    };
+  }
   if (programId === 'nursing') {
     const title = 'לימודי סיעוד: איפה לומדים ותנאי קבלה';
     const description = `איפה לומדים סיעוד? כל ${nursingInstitutionCount} המסגרות לתואר ראשון ברשימת משרד הבריאות, מסלולי הסבה ועתודה, ותנאי קבלה לפי מוסד עם קישור לאתר הרשמי.`;
@@ -223,6 +241,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           <ThresholdAlertCta surface="program_page" programId={programId} />
           {(atudaLinksBySubject[programId] || programId !== 'medicine') && (
             <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+              <EducationBackLink id={programId} />
               {atudaLinksBySubject[programId] && (
                 <Link
                   href="/atuda"
@@ -289,6 +308,9 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
       ISSUE_370_UNREVIEWED_CALCULATOR_PAIRS.has(`${program.id}__${institution.id}`),
     );
   const isCsHub = isGeneral && program.id === 'cs';
+  const isEducationHub = isGeneral && program.id === 'education';
+  const RequirementsHeading = isEducationHub ? 'h3' : 'h2';
+  const InstitutionHeading = isEducationHub ? 'h4' : 'h3';
   const isPsychologyHub = isGeneral && program.id === 'psychology';
 
   return (
@@ -297,6 +319,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
         data={[
           await programLd(data),
           programBreadcrumbLd(data),
+          ...(isEducationHub ? [educationFaqLd] : []),
           ...(isCsHub ? [csFaqLd()] : []),
           ...(isPsychologyHub ? [psychologyFaqLd()] : []),
           ...(isNursingHub ? [nursingFaqLd()] : []),
@@ -307,7 +330,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
         dir="rtl"
         // Lets crawl tests tell subject pages from institution programme pages.
         data-page-kind={isGeneral ? 'subject' : 'programme'}
-        className="px-4 py-10 text-right text-slate-900 sm:px-6"
+        className={`px-4 py-10 text-right text-slate-900 sm:px-6 ${isEducationHub ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center' : ''}`}
       >
         <section
           className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub ? 'max-w-6xl' : 'max-w-4xl'}`}
@@ -319,10 +342,16 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             חזרה לדף הבית{' '}
           </Link>
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-            <p className="text-sm font-semibold text-cyan-700">{program.category}</p>{' '}
-            <h1 className="mt-2 text-3xl font-black sm:text-4xl">
-              <ProgramName name={program.name} />
-            </h1>{' '}
+            {isEducationHub ? (
+              <EducationIntro />
+            ) : (
+              <>
+                <p className="text-sm font-semibold text-cyan-700">{program.category}</p>{' '}
+                <h1 className="mt-2 text-3xl font-black sm:text-4xl">
+                  <ProgramName name={program.name} />
+                </h1>{' '}
+              </>
+            )}
             {programId === 'tlvyaffo_cs' && (
               <p className="mt-3 text-sm leading-6 text-slate-700">
                 מחפשים מדעי המחשב באוניברסיטת תל אביב? זה עמוד אחר.{' '}
@@ -496,6 +525,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
               </Link>
             </section>
           )}
+          {isEducationHub && <EducationTracks />}
           {isPsychologyHub && <PsychologyComparison />}
           {isNursingHub && (
             <>
@@ -544,7 +574,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           {isGeneral && program.id === 'law' && <LawBarOutcomesTable />}
           {!isPsychologyHub && program.isListed !== false && (
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-              <h2 className="text-xl font-bold">תנאי קבלה</h2>{' '}
+              <RequirementsHeading className="text-xl font-bold">תנאי קבלה</RequirementsHeading>{' '}
               {!hasUnreviewedHubRoute && (
                 <SekhemCalculatorLink
                   data={data}
@@ -591,7 +621,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                     ['tau', 'huji', 'technion'].includes(institution.id)
                       ? `${currentSourceUrl}${currentSourceUrl.includes('?') ? '&' : '?'}utm_source=myway&utm_medium=referral`
                       : currentSourceUrl;
-                  const officialLink = officialLinkHref && (
+                  const officialLink = !isEducationHub && officialLinkHref && (
                     <ProgramTrackedLink
                       event="institution_site_clicked"
                       programId={program.id}
@@ -616,7 +646,9 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                       className={isTauNursing ? 'scroll-mt-24' : undefined}
                     >
                       {institutions.length > 1 && (
-                        <h3 className="font-semibold">{institution.name}</h3>
+                        <InstitutionHeading className="font-semibold">
+                          {institution.name}
+                        </InstitutionHeading>
                       )}
                       {!prep && displayRequirements.length === 0 && (
                         <TechnionThresholdNotice
@@ -733,6 +765,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
               השוו את ספי הקבלה למדעי המחשב בכל המוסדות
             </Link>
           )}{' '}
+          {isEducationHub && <EducationFaq />}
           {isCsHub && <CsFaq />}
           {program.id === 'haifa_psychology' && <HaifaPsychologyOfek />}
           {lawBarOutcomes.rows.map((row) =>

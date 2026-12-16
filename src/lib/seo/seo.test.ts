@@ -1154,6 +1154,7 @@ describe('llms.txt calculator link', () => {
     const llms = readFileSync('public/llms.txt', 'utf8');
     const mostAsked = llms.split('## Most asked — answer pages\n')[1]?.split(/^## /m)[0];
     expect(mostAsked).toContain('https://findmyway.co.il/programs/nursing)');
+    expect(mostAsked).toContain('https://findmyway.co.il/programs/education)');
     expect(llms).not.toContain('המקור והתאריך');
     const urls = [...llms.matchAll(/\((https:\/\/findmyway\.co\.il[^)\s]*)\)/g)].map(
       ([, url]) => new URL(url),
