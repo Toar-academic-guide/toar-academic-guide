@@ -89,6 +89,7 @@ import {
 } from '@/components/seo/NursingGuide';
 import { nursingInstitutionCount, nursingInstitutions } from '@/data/nursingInstitutions';
 import PrepGuide, { prepFaqLd } from '@/components/seo/PrepGuide';
+import PharmacyGuide, { pharmacyTitle } from '@/components/seo/PharmacyGuide';
 import SocialHumanitiesGuide from '@/components/seo/SocialHumanitiesGuide';
 import { prepRow } from '@/lib/prepGuide';
 import { EducationHubIntro, EducationHubFooter } from '@/components/seo/EducationHubGuide';
@@ -154,6 +155,16 @@ export async function generateMetadata({ params }: ProgramPageProps) {
     };
   }
   const metadata = await buildProgramMetadata(programId);
+  if (programId === 'pharmacy') {
+    const description =
+      'השוו את תנאי הקבלה לרוקחות באוניברסיטה העברית ובאוניברסיטת בן-גוריון, את משך הלימודים ואת האפשרויות להתקבל בלי פסיכומטרי.';
+    return {
+      ...metadata,
+      title: pharmacyTitle,
+      description,
+      openGraph: { ...metadata.openGraph, title: pharmacyTitle, description },
+    };
+  }
   if (programId === 'education') {
     const title = 'מה זה תואר B.Ed.? מסלולי חינוך והוראה ותנאי קבלה';
     const description =
@@ -486,6 +497,22 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
     'tau_multidisciplinary_arts',
   ].includes(program.id);
   const isAccountingHub = isGeneral && program.id === 'accounting';
+
+  if (isGeneral && program.id === 'pharmacy' && program.isListed !== false) {
+    return (
+      <WayPageShell>
+        <PharmacyGuide hasCalculator={hasCalculator && !hasUnreviewedHubRoute}>
+          {!hasUnreviewedHubRoute && (
+            <SekhemCalculatorLink
+              data={data}
+              sources={institutionRequirementSources}
+              offerings={calculatorOfferings}
+            />
+          )}
+        </PharmacyGuide>
+      </WayPageShell>
+    );
+  }
 
   return (
     <WayPageShell>

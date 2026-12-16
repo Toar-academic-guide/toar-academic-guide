@@ -122,6 +122,7 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/programs/optometry': '2026-11-18',
   '/programs/pastry': '2026-11-18',
   '/programs/peres_law': '2026-11-19',
+  '/programs/pharmacy': '2026-12-16',
   '/programs/physical_ed': '2026-11-18',
   '/programs/photography': '2026-11-18',
   '/programs/physics': '2026-11-18',

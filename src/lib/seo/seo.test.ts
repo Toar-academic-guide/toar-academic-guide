@@ -175,23 +175,18 @@ describe('crawl policy', () => {
           ),
       );
     }
-    // PM rule (#271): a general subject page that links to no programme page
-    // (institution links only) is a thin hub and is not indexable.
+    // Pharmacy has its own comparison even without separate programme pages.
     const thinSubjects = new Set<string>();
     for (const program of programs) {
       const data = await getPublicProgramPageData(program.id);
       if (
         data?.isGeneral &&
+        program.id !== 'pharmacy' &&
         !Object.values(data.institutionProgramPaths).some((path) => path.startsWith('/programs/'))
       )
         thinSubjects.add(program.id);
     }
-    expect([...thinSubjects].sort()).toEqual([
-      'communication',
-      'nutrition',
-      'pharmacy',
-      'sports_science',
-    ]);
+    expect([...thinSubjects].sort()).toEqual(['communication', 'nutrition', 'sports_science']);
     for (const program of programs) {
       expect(await isIndexableProgram(program.id)).toBe(
         !Object.hasOwn(PROGRAM_RETIREMENT_REDIRECTS, program.id) &&
@@ -287,7 +282,7 @@ describe('crawl policy', () => {
     expect(urls).toContain(`${SITE_URL}/programs/ruppin_cs`);
     // PM rule (#271): general subjects with no programme links stay out of the sitemap.
     // Education now links to Achva's source-backed B.Ed. route.
-    for (const id of ['communication', 'nutrition', 'pharmacy', 'sports_science'])
+    for (const id of ['communication', 'nutrition', 'sports_science'])
       expect(urls).not.toContain(`${SITE_URL}/programs/${id}`);
     // JAMD is a one-for-one replacement; TAU and Sam Spiegel each lose a
     // duplicate programme. Retiring the unsupported documentary row also removes
@@ -309,7 +304,7 @@ describe('crawl policy', () => {
     }
     expect(urls.filter((url) => url.endsWith('_engineering'))).toEqual([]);
     expect(urls).toContain(`${SITE_URL}/programs/shenkar_softwareeng`);
-    expect(urls).toHaveLength(435);
+    expect(urls).toHaveLength(436);
     for (const id of ['haifa_fine_arts', 'shenkar_fine_arts', 'tau_multidisciplinary_arts']) {
       expect(urls).toContain(`${SITE_URL}/programs/${id}`);
     }
@@ -639,6 +634,45 @@ describe('metadata', () => {
     expect(await buildInstitutionMetadata('missing')).toEqual({});
     expect(await buildProgramMetadata('missing')).toEqual({});
   }, 15_000);
+
+  it('publishes both pharmacy schools and their distinct admission routes in initial HTML', async () => {
+    const params = Promise.resolve({ programId: 'pharmacy' });
+    const title = 'לימודי רוקחות: תנאי קבלה ב-2 האוניברסיטאות';
+    const metadata = await generateProgramMetadata({ params });
+    expect(metadata.title).toBe(title);
+    expect(metadata.robots).toBeUndefined();
+    const url = `${SITE_URL}/programs/pharmacy`;
+    expect((await sitemap()).filter((entry) => entry.url === url)).toEqual([
+      expect.objectContaining({ priority: 0.7, changeFrequency: 'weekly' }),
+    ]);
+    expect(readFileSync('public/llms.txt', 'utf8')).toContain(`[רוקחות](${url})`);
+
+    const html = renderToStaticMarkup(await ProgramPage({ params }));
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const main = doc.querySelector('main')!;
+    expect(main.querySelector('h1')?.textContent).toBe(title);
+    expect(main.textContent?.match(/פרמציה/g)).toHaveLength(1);
+    expect(main.textContent).not.toMatch(/מקור|נבדק לאחרונה|לא אומת|לאתר המוסד/);
+    expect(main.querySelector('a[href^="http"]')).toBeNull();
+    expect(main.querySelector('a[href="/without-psychometric"]')).toBeTruthy();
+    const answer = main.querySelector('h1 + p')!.textContent!;
+    expect(answer.trim().split(/\s+/)).toHaveLength(53);
+    expect(answer).toMatch(/בשתי אוניברסיטאות.*3\.5.*7 סמסטרים.*6 חודשים.*4 שנים.*6 חודשים/);
+    const [huji, bgu] = main.querySelectorAll('article');
+    expect(huji.textContent).toMatch(/האוניברסיטה העברית.*22\.500.*11\.30.*10\.95.*725.*690/);
+    expect(huji.querySelector('a[href="/sekhem-calculator?program=pharmacy"]')).toBeTruthy();
+    expect(bgu.querySelectorAll('li')).toHaveLength(7);
+    expect(bgu.textContent).toMatch(
+      /בן-גוריון.*מבחן אישיותי ממוחשב.*660.*580.*80.*4 יחידות.*60.*5 יחידות/,
+    );
+    expect(bgu.textContent).toMatch(/20 נקודות.*30 נקודות.*550.*600.*7\.9\.2026/);
+    expect(bgu.querySelector('a[href*="calculator"],a[href*="enquiry"]')).toBeNull();
+    const graph = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.textContent!)[
+      '@graph'
+    ];
+    expect(graph[0].provider).toHaveLength(2);
+    expect(graph[1].itemListElement.at(-1).name).toBe('רוקחות');
+  });
 
   it('leads with real relation facts and keeps descriptions unique across indexable detail pages', async () => {
     expect((await buildInstitutionMetadata('tau')).description).toMatch(

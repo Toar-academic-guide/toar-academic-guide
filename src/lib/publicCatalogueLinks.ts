@@ -6,6 +6,7 @@ import {
   loadPublicCatalogue,
   subjectProgramPages,
 } from '@/lib/publicCataloguePages';
+import { isPublishedSubject } from '@/lib/seo/indexability';
 import {
   canonicalProgramId,
   PROGRAM_CANONICAL_ALIASES,
@@ -21,7 +22,7 @@ export interface SubjectHub {
   category: string;
   type: CatalogueProgram['type'];
   programs: CatalogueProgram[];
-  /** Programme pages the hub page links to; 0 means noindex and unlisted. */
+  /** Number of separate programme pages the hub links to. */
   programLinks: number;
 }
 
@@ -66,7 +67,7 @@ export function buildSubjectHubs(catalogue: PublicCatalogue) {
     .filter((program) => catalogue.generalProgramIds.has(program.id))
     .map(({ id, name, category, type }) => ({
       id,
-      name,
+      name: id === 'pharmacy' ? 'רוקחות' : name,
       category,
       type,
       programs: [],
@@ -148,9 +149,7 @@ export function buildSubjectHubs(catalogue: PublicCatalogue) {
       : undefined;
     hub.programLinks = general ? subjectProgramPages(catalogue, general).size : hub.programs.length;
   }
-  // Hubs with no programme links stay reachable (noindex,follow) but are not
-  // listed in the index, the sitemap, the homepage or related-programme blocks.
-  const publishedHubs = hubs.filter((hub) => hub.programLinks > 0);
+  const publishedHubs = hubs.filter((hub) => isPublishedSubject(hub.id, hub.programLinks));
 
   return { hubs, publishedHubs, hubByProgram, programs };
 }
