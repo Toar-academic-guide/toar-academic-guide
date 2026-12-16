@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { psychometricDates, psychometricFacts } from '@/data/psychometricDates';
 import {
+  decemberScoreForecast,
   formatPsychometricDate,
   getJerusalemDate,
   getSittingStatuses,
@@ -31,10 +32,7 @@ export const getSchedule = cache(() => {
   const [next, ...later] = statuses.filter((row) => row.registrationOpen).map((row) => row.sitting);
   const year = (next ?? psychometricDates.at(-1)!).testDays[0].slice(0, 4);
   const deadline = next && formatPsychometricDate(next.registrationDeadline);
-  const december = statuses.find(({ sitting }) =>
-    sitting.testDays[0].startsWith(psychometricFacts.reform.from),
-  )?.sitting;
-  const forecast = december?.scoresForecast && formatPsychometricDate(december.scoresForecast);
+  const forecast = decemberScoreForecast(now);
   const reformMonth = monthYear.format(new Date(psychometricFacts.reform.from + '-01'));
   const price = psychometricFacts.ordinaryRegistration.price;
   const description =
@@ -49,12 +47,11 @@ export const getSchedule = cache(() => {
     later.length > 0 &&
       `אחריו: ${joinDates(later.map((s) => `${s.displayLabel} (הרשמה עד ${formatPsychometricDate(s.registrationDeadline)})`))}.`,
     forecast && `ציוני מועד ${reformMonth} צפויים ב־${forecast}.`,
-    `מחיר ההרשמה: ${price} ₪.`,
-    'בטבלה למטה תמצאו גם אזורי בחינה, שפות ואיזה מועד נחשב לאיזה סמסטר.',
   ]
     .filter(Boolean)
     .join(' ');
 
+  const registrationInfo = `מחיר ההרשמה: ${price} ₪. בטבלה למטה תמצאו גם אזורי בחינה, שפות ואיזה מועד נחשב לאיזה סמסטר.`;
   const questions: Question[] = [];
   if (next) {
     const following = later.length
@@ -92,5 +89,13 @@ export const getSchedule = cache(() => {
       link: { text: 'בחינת אמירנט', href: '/amirnet' },
     },
   );
-  return { today: getJerusalemDate(now), statuses, year, description, answer, questions };
+  return {
+    today: getJerusalemDate(now),
+    statuses,
+    year,
+    description,
+    answer,
+    registrationInfo,
+    questions,
+  };
 });

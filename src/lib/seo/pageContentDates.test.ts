@@ -49,9 +49,16 @@ describe('authored sitemap content dates', () => {
         '2026-11-19',
       );
     }
-    expect(
-      before.find((entry) => new URL(entry.url).pathname === '/psychometric-dates')?.lastModified,
-    ).toBe('2026-12-16');
+    for (const path of [
+      '/calculator',
+      '/psychometric-dates',
+      '/psychometric-two-domain',
+      '/sekhem-calculator',
+    ]) {
+      expect(before.find((entry) => new URL(entry.url).pathname === path)?.lastModified).toBe(
+        '2026-12-16',
+      );
+    }
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime('2031-04-01T10:00:00Z');
     expect(await sitemap()).toEqual(before);
