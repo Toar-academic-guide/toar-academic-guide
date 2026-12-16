@@ -295,15 +295,23 @@ describe('crawl policy', () => {
     expect(urls).not.toContain(`${SITE_URL}/programs/ono_medicine`);
     expect(urls).toContain(`${SITE_URL}/programs/ono_nursing`);
     expect(urls).toContain(`${SITE_URL}/atuda`);
-    expect(urls).toHaveLength(447);
+    expect(urls).toHaveLength(443);
+    for (const retired of [
+      'institutions/broshim',
+      'programs/broshim_homeopathy',
+      'programs/broshim_psychotherapy',
+      'programs/broshim_naturopathy',
+    ]) {
+      expect(urls).not.toContain(`${SITE_URL}/${retired}`);
+    }
     expect(entries.find((entry) => entry.url === `${SITE_URL}/amirnet`)).toMatchObject({
       url: `${SITE_URL}/amirnet`,
-      lastModified: '2026-11-14',
+      lastModified: '2026-11-19',
       changeFrequency: 'weekly',
     });
     expect(entries.find((entry) => entry.url === `${SITE_URL}/psychometric-dates`)).toMatchObject({
       url: `${SITE_URL}/psychometric-dates`,
-      lastModified: '2026-10-29',
+      lastModified: '2026-11-19',
       changeFrequency: 'weekly',
     });
     const subjectIndex = entries.find((entry) => entry.url === `${SITE_URL}/programs`)!;
