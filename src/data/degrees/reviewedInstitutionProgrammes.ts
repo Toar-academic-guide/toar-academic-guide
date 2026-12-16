@@ -57,14 +57,6 @@ const reviewed: OfficialProgramme[] = [
     url: 'https://www.sce.ac.il/academic-units1/beersheva/engineering/software-engineering',
   },
   {
-    id: 'shenkar_softwareeng',
-    provider: 'shenkar',
-    name: 'הנדסת תוכנה',
-    fieldKey: 'engineering',
-    type: 'academic',
-    url: 'https://www.shenkar.ac.il/engineering/bachelors/software_engineering/admission/',
-  },
-  {
     id: 'azrieli_softwareeng',
     provider: 'azrieli',
     name: 'הנדסת תוכנה',

@@ -34,6 +34,10 @@ const programmes = {
   reichman_psychology: { coordinated: 620, bagrut: 100, psychometric: 640, coordinatedPsy: 0 },
 } as const;
 
+export function isReichmanPublishedRoutePair(programId: string, institutionId: string) {
+  return institutionId === 'reichman' && Object.hasOwn(programmes, programId);
+}
+
 const THRESHOLDS_URL = 'https://www.runi.ac.il/media/j1lp0sva/טבלת-ספים-לאתר-תשפז-281026.pdf';
 const CALCULATOR_URL = 'https://www.runi.ac.il/admissions/undergraduate/calculator';
 

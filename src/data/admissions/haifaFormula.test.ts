@@ -115,7 +115,7 @@ describe('Haifa local evaluator input and mapping boundaries', () => {
         haifaInformationSystemsTrack: 'single_major',
       }),
     );
-    expect(result).toMatchObject({ capability: 'blocked', sourceLabel: 'מיפוי המסלול טרם אומת' });
+    expect(result).toMatchObject({ capability: 'blocked', sourceLabel: 'בדיקה מול החוג' });
   });
   it('uses NITE total for a general programme without demanding Q/V/E', async () => {
     const { result, fetcher } = await gapEvaluate(program('haifa_psychology'), 'haifa', {
