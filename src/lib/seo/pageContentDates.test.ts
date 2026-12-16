@@ -57,7 +57,8 @@ describe('authored sitemap content dates', () => {
     expect(await sitemap()).toEqual(before);
   });
   it('preserves newer database content and propagates it to hubs and indexes', async () => {
-    const updatedAt = '2031-04-01T12:00:00Z';
+    const latestAuthored = Math.max(...Object.values(PAGE_CONTENT_DATES).map(Date.parse));
+    const updatedAt = new Date(latestAuthored + 86_400_000).toISOString();
     vi.mocked(listCataloguePrograms).mockResolvedValue({
       data: getStaticCataloguePrograms().map((program) =>
         program.id === 'haifa_nursing' ? { ...program, updatedAt } : program,

@@ -37,9 +37,8 @@ export function haifaMissingRuleResult(
         kind: 'tracked_missing_rule',
         decision: 'unknown',
         confidence: 'low',
-        sourceLabel: 'מיפוי המסלול טרם אומת',
-        explanation:
-          'המיפוי של מסלול מערכות המידע החד־חוגי הרגיל למחשבון הרשמי טרם אומת. לא ניתן לקבוע זכאות עבורו.',
+        sourceLabel: 'בדיקה מול החוג',
+        explanation: 'אי אפשר לחשב כאן את סיכויי הקבלה למסלול החד־חוגי הרגיל במערכות מידע.',
         nextAction:
           'בדקו את המסלול מול החוג. בחרו מסלול אחר רק אם זה המסלול שאליו אתם מתכוונים להירשם.',
         officialUrls: ['https://admissions.haifa.ac.il/computer-information-science/program/3218/'],

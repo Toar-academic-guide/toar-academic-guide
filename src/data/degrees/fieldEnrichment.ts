@@ -152,6 +152,10 @@ export const PROGRAM_FIELD_MAP: Record<string, string> = {
   ariel_ee: 'ee',
   ariel_civil_eng: 'civilEng',
   ariel_industrial_eng: 'industrialEng',
+  ruppin_industrial_eng: 'industrialEng',
+  hit_industrial_eng: 'industrialEng',
+  shenkar_industrial_eng: 'industrialEng',
+  sce_industrial_eng: 'industrialEng',
   ariel_me: 'me',
   ariel_chemical_eng: 'chemicalEng',
   ariel_economics: 'economics',
@@ -329,7 +333,16 @@ export const FIELD_ENRICHMENT: Record<string, FieldEnrichment> = {
       'מנהל/ת פרויקטים',
       'יועץ/ת ניהולי/ת',
     ],
-    programIds: ['tau_industrial', 'technion_industrial', 'bgu_industrial', 'ariel_industrial_eng'],
+    programIds: [
+      'tau_industrial',
+      'technion_industrial',
+      'bgu_industrial',
+      'ariel_industrial_eng',
+      'ruppin_industrial_eng',
+      'hit_industrial_eng',
+      'shenkar_industrial_eng',
+      'sce_industrial_eng',
+    ],
   },
 
   civilEng: {
