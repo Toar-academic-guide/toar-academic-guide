@@ -25,7 +25,10 @@ import { evaluateMtaComputerScience } from './mtaComputerScienceEvaluation';
 import { evaluateMtaPublishedRoutes } from './mtaPublishedRoutesEvaluation';
 import { evaluateColmanPublishedRoutes } from './colmanPublishedRoutesEvaluation';
 import { canonicalProgramId } from '@/lib/seo/programAliases';
-import { evaluateReichmanPublishedRoutes } from './reichmanPublishedRoutesEvaluation';
+import {
+  evaluateReichmanPublishedRoutes,
+  isReichmanPublishedRoutePair,
+} from './reichmanPublishedRoutesEvaluation';
 import { evaluateColmanBagrutResult } from './colmanBagrutEvaluation';
 import { DANON_PROGRAM_URLS } from '@/data/admissions/danon';
 import { isSourcedCollegeProgrammeId } from '@/data/degrees/collegeProgrammes';
@@ -497,16 +500,7 @@ async function evaluateCapabilityEntries(args: {
       continue;
     }
 
-    if (
-      [
-        'reichman_cs',
-        'reichman_law',
-        'reichman_psychology',
-        'reichman_business',
-        'reichman_economics',
-      ].includes(program.id) &&
-      institution.id === 'reichman'
-    ) {
+    if (isReichmanPublishedRoutePair(program.id, institution.id)) {
       results[index] = evaluateReichmanPublishedRoutes({ input, institution });
       continue;
     }

@@ -3714,6 +3714,42 @@ it.each(['psychology', 'bgu_psychology'])(
   },
 );
 
+it.each(['economics', 'huji_economics'])(
+  'evaluates %s on the HUJI track scale with a null catalogue cutoff',
+  async (degreeId) => {
+    const program = getStaticCataloguePrograms().find((row) => row.id === degreeId)!;
+    expect(program.linkedInstitutionIds).toContain('huji');
+    expect(program.thresholds?.huji).toBeNull();
+    // HUJI track 321-7500, regular admission, formula 2.
+    const feed = {
+      hogimInfoObj: [{ track_number: '321-7500', hog_regType: 2 }],
+      currentYearObj: [{ track_number: '321-7500', safAccept: '20.75', safReject: '20.75' }],
+      formulasObj: [
+        {
+          formula_type: 2,
+          formula_pet: '0.027468921',
+          formula_avg: '0.145461915',
+          formula_minus: '11.50910537',
+        },
+      ],
+    };
+    for (const [psychometric, decision] of [
+      [644, 'below'],
+      [645, 'accepted'],
+    ] as const) {
+      const report = await evaluateAdmissionsForProgram({
+        program,
+        institutions: getStaticCatalogueInstitutions().filter(({ id }) => id === 'huji'),
+        input: { degreeId, psychometric, bagrut: 100 },
+        fetcher: async () => Response.json(feed),
+      });
+      expect(report.results).toContainEqual(
+        expect.objectContaining({ linkedInstitutionId: 'huji', threshold: 20.75, decision }),
+      );
+    }
+  },
+);
+
 describe('current HUJI Medicine staged evaluation', () => {
   const hujiInstitutions: CatalogueInstitution[] = [
     {
