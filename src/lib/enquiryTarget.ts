@@ -20,7 +20,9 @@ export async function getEnquiryTarget(programId: string, institutionId: string)
       ? 'mon_12341128804'
       : programId === 'tiltan_medicine' && institutionId === 'tiltan'
         ? 'mon_12341137918'
-        : canonicalInstitutionId(institutionId);
+        : programId === 'mon_12220696298_graphic_design' && institutionId === 'mon_12220696298'
+          ? 'beit_berl'
+          : canonicalInstitutionId(institutionId);
   const page =
     (await getPublicProgramPageData(canonicalId)) ??
     (canonicalId !== programId ? await getPublicProgramPageData(programId) : null);

@@ -85,6 +85,31 @@ describe('public calculator ordinary input boundary', () => {
       offerings.length,
     );
   });
+  it('keeps all five Reichman score routes and the manual gate regardless of legacy cutoffs', () => {
+    const institutions = getStaticCatalogueInstitutions().filter(({ id }) => id === 'reichman');
+    const programs = getStaticCataloguePrograms();
+    const expected = [
+      'reichman_business',
+      'reichman_cs',
+      'reichman_economics',
+      'reichman_infosystems',
+      'reichman_law',
+      'reichman_psychology',
+    ];
+    for (const value of [null, 0, 600]) {
+      const rows = programs.map((program) =>
+        program.linkedInstitutionIds.includes('reichman')
+          ? { ...program, thresholds: { reichman: value } }
+          : program,
+      );
+      expect(
+        calculatorOfferings(rows, institutions)
+          .map(({ programId }) => programId)
+          .sort(),
+      ).toEqual(expected);
+    }
+  });
+
   it('does not offer institution-wide placeholders as supported degrees', () => {
     const offerings = calculatorOfferings(
       getStaticCataloguePrograms(),

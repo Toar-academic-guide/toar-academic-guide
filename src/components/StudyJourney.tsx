@@ -1047,7 +1047,7 @@ export default function StudyJourney({
     offer: 'עזרה בהכנה לפסיכומטרי',
     saved: 'הרשימה שלי',
     compare: 'משווים אפשרויות',
-    improve: 'מה יקרה אם נשפר את הציון?',
+    improve: 'מה יקרה אם נשפר את הפסיכומטרי?',
     plan: 'האפשרויות עם ציון היעד',
     missing: 'השלמת נתונים לחישוב',
     questionnaire: 'מגלים מה מתאים לכם',
@@ -1514,7 +1514,11 @@ export default function StudyJourney({
             }}
           >
             <label className="journey-number-label">
-              {step === 'psy-score' ? 'ציון כללי' : 'ציון יעד'}
+              {step === 'psy-score'
+                ? 'ציון כללי'
+                : step === 'improve'
+                  ? 'ציון פסיכומטרי לבדיקה'
+                  : 'ציון יעד'}
               <input
                 type="number"
                 inputMode="numeric"
@@ -2051,10 +2055,14 @@ export default function StudyJourney({
                 </div>
               </>
             )}
-            {!auth.user && (
+            {!auth.user && !!profile.savedProgramIds?.length && (
               <p className="journey-helper">
-                <Link href="/signup?next=%2F%23saved">
-                  יצירת חשבון כדי לשמור את הרשימה גם במכשיר אחר
+                הרשימה שמורה בדפדפן הזה.{' '}
+                <Link
+                  href="/signup?next=%2Fapp%2Fsaved-programs"
+                  className="inline-flex min-h-11 items-center font-semibold text-indigo-700 underline underline-offset-4"
+                >
+                  הירשמו כדי לפתוח אותה גם במכשיר אחר
                 </Link>
               </p>
             )}

@@ -27,6 +27,18 @@ const sekhemProgram: Program = {
 };
 
 describe('bucketListEngine', () => {
+  it.each([
+    { psychometric: 650, bagrut: 100 },
+    { psychometric: 620, bagrut: 110 },
+    { psychometric: 630, bagrut: 100 },
+  ])('withholds the legacy TAU verdict for saved economics and its hub at %j', (scores) => {
+    const entries = analyzeBucketList(['tau_economics', 'economics'], scores);
+    expect(entries.map(({ program, ...result }) => ({ id: program.id, ...result }))).toEqual([
+      { id: 'tau_economics', status: 'no-data', sekhem: null },
+      { id: 'economics', status: 'no-data', sekhem: null },
+    ]);
+  });
+
   it('returns requirements for non-sekhem programs', () => {
     const entries = analyzeBucketList(['req_program'], { psychometric: 650, bagrut: 100 }, [
       requirementProgram,

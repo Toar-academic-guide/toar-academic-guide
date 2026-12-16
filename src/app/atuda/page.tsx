@@ -116,7 +116,9 @@ export default function Page() {
               הנדרש
             </h1>
             {reviewDue && (
-              <p className={styles.reviewDue}>המידע לשנה זו בבדיקה מחדש. בדקו גם באתר צה״ל.</p>
+              <p className={styles.reviewDue}>
+                לקראת ההרשמה לשנה הבאה, בדקו את המועדים באתר מתגייסים.
+              </p>
             )}
             <p className={styles.answer}>
               <strong>העתודה האקדמית</strong> היא מסלול של צה״ל שבו לומדים תואר לפני השירות ומשרתים
@@ -196,15 +198,15 @@ export default function Page() {
                       <td>
                         <bdi dir="ltr">{psychometric}</bdi>
                       </td>
-                      <td>{dapar === 'לא צוין בעמוד' ? dapar : <bdi dir="ltr">{dapar}</bdi>}</td>
+                      <td>{dapar === null ? 'לא צוין' : <bdi dir="ltr">{dapar}</bdi>}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
             <p>
-              דרישות סף בלבד, לא ציון קבלה. ״צמרת״ (רפואה) ו״בינה״ (רפואת שיניים) מופיעות בפרק
-              מקצועות הרפואה, ושתיהן בירושלים בלבד.
+              עמידה בדרישות הסף אינה מבטיחה קבלה. הלימודים במסלולי ״צמרת״ (רפואה) ו״בינה״ (רפואת
+              שיניים) מתקיימים בירושלים בלבד.
             </p>
           </section>
 
