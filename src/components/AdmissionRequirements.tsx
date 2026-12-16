@@ -6,6 +6,7 @@ interface AdmissionRequirementsProps {
   programId?: string;
   institutionId?: string;
   floorChecks?: FloorCheckRow[];
+  haifaNursingPathways?: boolean;
 }
 
 // Only shorten the verified TAU copy while the underlying conditions match.
@@ -43,10 +44,27 @@ function highlightedNumbers(text: string) {
 function RequirementText({
   text,
   formulaOverview = false,
+  haifaNursingPathways = false,
 }: {
   text: string;
   formulaOverview?: boolean;
+  haifaNursingPathways?: boolean;
 }) {
+  if (haifaNursingPathways) {
+    return text.split(/(מכינת המדעים של האוניברסיטה|בוגרי מגמת בריאות)/).map((part, i) =>
+      i % 2 ? (
+        <a
+          key={i}
+          href="#haifa-nursing-pathways"
+          className="inline-flex min-h-11 items-center font-semibold text-[#6554b8] underline underline-offset-2"
+        >
+          {part}
+        </a>
+      ) : (
+        <Fragment key={i}>{highlightedNumbers(part)}</Fragment>
+      ),
+    );
+  }
   const formula = text.match(
     formulaOverview
       ? /^(ציון משולב = |איך מחושב הציון המשולב: )(.+?)(, לפי .+)?$/
@@ -75,15 +93,21 @@ function RequirementText({
 export function RequirementList({
   items,
   formulaOverview = false,
+  haifaNursingPathways = false,
 }: {
   items: string[];
   formulaOverview?: boolean;
+  haifaNursingPathways?: boolean;
 }) {
   return (
     <ul className="list-outside list-disc space-y-1 ps-4 leading-6 marker:text-[#6554b8]">
       {items.map((text, index) => (
         <li key={`${index}:${text}`}>
-          <RequirementText text={text} formulaOverview={formulaOverview} />
+          <RequirementText
+            text={text}
+            formulaOverview={formulaOverview}
+            haifaNursingPathways={haifaNursingPathways}
+          />
         </li>
       ))}
     </ul>
@@ -111,6 +135,7 @@ export default function AdmissionRequirements({
   programId,
   institutionId,
   floorChecks,
+  haifaNursingPathways = false,
 }: AdmissionRequirementsProps) {
   const routes =
     ['psychology', 'bgu_psychology'].includes(programId ?? '') && institutionId === 'bgu'
@@ -254,7 +279,7 @@ export default function AdmissionRequirements({
             {overview ? 'כל התנאים ודרכי קבלה נוספות' : 'תנאים נוספים'}
           </summary>
           <div className="pt-1">
-            <RequirementList items={additional} />
+            <RequirementList items={additional} haifaNursingPathways={haifaNursingPathways} />
           </div>
         </details>
       )}

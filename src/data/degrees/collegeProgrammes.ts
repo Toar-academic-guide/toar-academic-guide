@@ -3,7 +3,10 @@ import type { Program } from './types';
 
 interface CollegeProgrammeSpec {
   id: string;
-  institutionId: Extract<InstitutionId, 'achva' | 'beit_berl' | 'david_yellin' | 'oranim'>;
+  institutionId: Extract<
+    InstitutionId,
+    'achva' | 'beit_berl' | 'david_yellin' | 'oranim' | 'shenkar'
+  >;
   name: string;
   category: string;
   credential: string;
@@ -27,8 +30,7 @@ const institutionAdmissionsSourceUrls = new Set([
   'https://dyellin.ac.il/prerequisites',
 ]);
 
-// Individual current programme and admissions pages checked on 2026-11-08.
-// Exact claim-to-source records are in docs/admissions-verification/2026-11-08-four-colleges.md.
+// For the original entries see docs/admissions-verification/2026-11-08-four-colleges.md.
 const specs: CollegeProgrammeSpec[] = [
   {
     id: 'achva_psychology',
@@ -353,6 +355,24 @@ const specs: CollegeProgrammeSpec[] = [
       'בשלוש שנים מקבלים תואר ראשון בחינוך והוראה ותעודת עובד חינוך. אפשר להוסיף שנה רביעית לתעודת הוראה.',
       davidYellinInterview,
       'כדאי לברר עם המכללה מהו סף הקבלה למסלול התלת־שנתי.',
+    ],
+  },
+  {
+    id: 'shenkar_softwareeng',
+    institutionId: 'shenkar',
+    name: 'הנדסת תוכנה (B.Sc.)',
+    category: 'הנדסה',
+    credential: 'B.Sc.',
+    durationYears: 4,
+    url: 'https://www.shenkar.ac.il/engineering/bachelors/software_engineering/admission/',
+    notes: [
+      'בכל המסלולים נדרשות 4 או 5 יחידות במתמטיקה והוכחת שליטה בעברית.',
+      'עם פסיכומטרי: בגרות מלאה בממוצע 80 לפחות ופסיכומטרי 580 לפחות.',
+      'ללא פסיכומטרי: בגרות מלאה בממוצע 90 לפחות.',
+      'להנדסאים: ממוצע דיפלומה 80 לפחות בבחינות החיצוניות, פרויקט גמר ותעודת בגרות מלאה.',
+      'על סמך לימודים אקדמיים: השלמת שנה מלאה בתואר מדעי רלוונטי בממוצע שנתי 75 לפחות וממוצע בגרות 70 לפחות.',
+      'בכל המסלולים נדרשים מבחני סיווג במתמטיקה ובפיזיקה. אם לא עברתם מבחן, עליכם להשתתף בקורס ״רמה 0״ של שנקר באותו מקצוע ולקבל ציון 65 לפחות.',
+      'ועדת חריגים תבחן במקרים מיוחדים את קבלתכם גם אם אינכם עומדים בתנאים.',
     ],
   },
 ];

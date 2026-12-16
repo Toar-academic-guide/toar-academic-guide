@@ -50,14 +50,22 @@ describe('psychometric sitting calendar in Asia/Jerusalem', () => {
     expect(formatPsychometricDate(next.registrationDeadline)).toBe('10.2.2027');
   });
 
-  it('keeps a multi-day sitting through its final day, then hides it', () => {
+  it('retains a completed sitting through its score forecast day in Jerusalem', () => {
     for (const instant of ['2026-12-05T12:00:00Z', '2026-12-06T21:59:59Z']) {
       expect(getSittingStatuses(psychometricDates, new Date(instant))[0].sitting.id).toBe(
         'december-2026',
       );
     }
+    for (const instant of ['2026-12-06T22:00:00Z', '2027-01-20T21:59:59Z']) {
+      expect(getSittingStatuses(psychometricDates, new Date(instant))[0]).toMatchObject({
+        sitting: { id: 'december-2026' },
+        hasEnded: true,
+        registrationOpen: false,
+        isNextOpen: false,
+      });
+    }
     expect(
-      getSittingStatuses(psychometricDates, new Date('2026-12-06T22:00:00Z')).map(
+      getSittingStatuses(psychometricDates, new Date('2027-01-20T22:00:00Z')).map(
         ({ sitting }) => sitting.id,
       ),
     ).not.toContain('december-2026');
@@ -90,7 +98,7 @@ describe('psychometric sitting calendar in Asia/Jerusalem', () => {
   });
 });
 
-describe('saved official NITE evidence checked 29.10.2026', () => {
+describe('official NITE schedule', () => {
   it('matches all five verified sitting rows exactly', () => {
     expect(
       psychometricDates.map(
@@ -121,10 +129,10 @@ describe('saved official NITE evidence checked 29.10.2026', () => {
       ['6–7.9.2027', ['2027-09-06', '2027-09-07'], '2027-07-12', ['עברית', 'ערבית'], undefined],
       ['24,26.12.2027', ['2027-12-24', '2027-12-26'], '2027-10-25', ['עברית', 'ערבית'], undefined],
     ]);
-    expect(psychometricDatesCheckedOn).toBe('2026-10-29');
+    expect(psychometricDatesCheckedOn).toBe('2026-12-16');
     expect(new Set(psychometricDates.map(({ id }) => id)).size).toBe(5);
     for (const [index, sitting] of psychometricDates.entries()) {
-      expect(sitting.checkedOn).toBe('2026-10-29');
+      expect(sitting.checkedOn).toBe('2026-12-16');
       expect(sitting.sourceUrl).toBe(
         index === 0
           ? 'https://www.nite.org.il/test-dates-and-prices/'

@@ -1,3 +1,4 @@
+import HaifaNursingPathways from '@/components/seo/HaifaNursingPathways';
 import ProgramTrackedLink from '@/components/ProgramTrackedLink';
 import ProgramName from '@/components/ProgramName';
 import { isSourcedCollegeProgrammeId } from '@/data/degrees/collegeProgrammes';
@@ -11,11 +12,12 @@ import { getPublicRelatedPrograms, getPublicSubjectHub } from '@/lib/publicCatal
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import WayPageShell from '@/components/WayPageShell';
-import AdmissionRequirements from '@/components/AdmissionRequirements';
+import AdmissionRequirements, { RequirementList } from '@/components/AdmissionRequirements';
 import TechnionThresholdNotice from '@/components/TechnionThresholdNotice';
 import RequirementTiles from '@/components/RequirementTiles';
 
 import {
+  CLB_BUSINESS_ID,
   getPublicProgramPageData,
   getPublicProgramRequirementSources,
 } from '@/lib/publicCataloguePages';
@@ -43,6 +45,7 @@ import {
   nursingFaqLd,
   NursingHubLink,
   NursingInstitutionsTable,
+  NursingRegionsTable,
   NursingRelatedLink,
 } from '@/components/seo/NursingGuide';
 import { nursingInstitutionCount, nursingInstitutions } from '@/data/nursingInstitutions';
@@ -51,6 +54,13 @@ import { prepRow } from '@/lib/prepGuide';
 import ThresholdAlertCta from '@/components/ThresholdAlertCta';
 
 const nursingRelatedSubjects = new Set(['medicine', 'physiotherapy', 'occupational_therapy']);
+// Link these programmes in the institution list only. The reviewed business
+// cards belong to #527; the legacy CLB requirements must not be promoted here.
+const businessLinksOnly = new Set([
+  '/programs/peres_business',
+  '/programs/netanya_business',
+  `/programs/${CLB_BUSINESS_ID}`,
+]);
 
 export const dynamic = 'force-dynamic';
 
@@ -94,6 +104,13 @@ export async function generateMetadata({ params }: ProgramPageProps) {
     };
   }
   const metadata = await buildProgramMetadata(programId);
+  if (programId === 'softwareeng' || programId === 'shenkar_softwareeng') {
+    const description =
+      programId === 'softwareeng'
+        ? 'השוו את תנאי הקבלה להנדסת תוכנה בשנקר ובמכללת אפקה, כולל דרישות הבגרות והמסלולים עם ובלי פסיכומטרי.'
+        : 'תנאי קבלה להנדסת תוכנה בשנקר עם ובלי פסיכומטרי, מסלולים להנדסאים ולבעלי רקע אקדמי ומבחני הסיווג במתמטיקה ובפיזיקה.';
+    return { ...metadata, description, openGraph: { ...metadata.openGraph, description } };
+  }
   if (programId === 'nursing') {
     const title = 'לימודי סיעוד: איפה לומדים ותנאי קבלה';
     const description = `איפה לומדים סיעוד? כל ${nursingInstitutionCount} המסגרות לתואר ראשון ברשימת משרד הבריאות, מסלולי הסבה ועתודה, ותנאי קבלה לפי מוסד עם קישור לאתר הרשמי.`;
@@ -242,7 +259,14 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           )}
           <ul className="grid gap-4 sm:grid-cols-2">
             {subject.hub.programs.map((program) => (
-              <li key={program.id}>
+              <li
+                key={program.id}
+                className={
+                  programId === 'softwareeng'
+                    ? 'self-start rounded-2xl border border-slate-200 bg-white p-5 [&>a]:font-semibold [&>a]:underline [&_summary]:min-h-11'
+                    : undefined
+                }
+              >
                 <Link
                   className="inline-flex min-h-11 items-center text-[var(--text-body)] underline-offset-4 hover:underline"
                   href={`/programs/${encodeURIComponent(program.id)}`}
@@ -251,6 +275,15 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                     (institution) => institution.id === program.institutionId,
                   )?.name ?? program.institution}{' '}
                 </Link>
+                {program.id === 'shenkar_softwareeng' && (
+                  <AdmissionRequirements
+                    requirements={catalogueAdmissionRequirements(
+                      program.institutionDetails?.[0]?.specificAdmissionNotes,
+                      program.admissionRequirements,
+                      program.id,
+                    )}
+                  />
+                )}
               </li>
             ))}
           </ul>
@@ -326,6 +359,28 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             <h1 className="mt-2 text-3xl font-black sm:text-4xl">
               <ProgramName name={program.name} />
             </h1>{' '}
+            {programId === 'tlvyaffo_cs' && (
+              <p className="mt-3 text-sm leading-6 text-slate-700">
+                מחפשים מדעי המחשב באוניברסיטת תל אביב? זה עמוד אחר.{' '}
+                <Link
+                  href="/programs/tau_cs"
+                  className="inline-flex min-h-11 items-center font-semibold text-[#6554b8] underline underline-offset-2"
+                >
+                  לתנאי הקבלה באוניברסיטת תל אביב ←
+                </Link>
+              </p>
+            )}{' '}
+            {programId === 'tau_cs' && (
+              <p className="mt-3 text-sm leading-6 text-slate-700">
+                מחפשים מדעי המחשב באקדמית תל אביב-יפו?{' '}
+                <Link
+                  href="/programs/tlvyaffo_cs"
+                  className="inline-flex min-h-11 items-center font-semibold text-[#6554b8] underline underline-offset-2"
+                >
+                  לתנאי הקבלה באקדמית תל אביב-יפו ←
+                </Link>
+              </p>
+            )}{' '}
             {isCsHub && <p className="mt-4 max-w-3xl leading-7 text-slate-700">{csAnswer}</p>}
             {isNursingHub && <NursingAnswer />}
             <div className="mt-6 flex flex-wrap gap-3">
@@ -339,6 +394,14 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                 >
                   {isCsHub ? 'בדקו מסלולים נתמכים' : 'בדקו אם אתם מתקבלים'}{' '}
                 </ProgramTrackedLink>
+              )}
+              {isNursingHub && (
+                <a
+                  href="#by-region"
+                  className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-[#6554b8] underline underline-offset-2"
+                >
+                  לימודי סיעוד לפי אזור
+                </a>
               )}
               {isGeneral && program.id !== 'medicine' && (
                 <Link
@@ -471,9 +534,12 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           )}
           {isPsychologyHub && <PsychologyComparison />}
           {isNursingHub && (
-            <NursingInstitutionsTable
-              programmePaths={new Set(institutions.map(({ id }) => institutionProgramPaths[id]))}
-            />
+            <>
+              <NursingInstitutionsTable
+                programmePaths={new Set(institutions.map(({ id }) => institutionProgramPaths[id]))}
+              />
+              <NursingRegionsTable />
+            </>
           )}
           {!isPsychologyHub && (
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
@@ -530,6 +596,11 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                 )}
                 {institutions.map((institution) => {
                   if (
+                    program.id === 'business' &&
+                    businessLinksOnly.has(institutionProgramPaths[institution.id])
+                  )
+                    return null;
+                  if (
                     program.id === 'law' &&
                     lawBarOutcomes.additionalHubProgramIds.some(
                       (id) => institutionProgramPaths[institution.id] === `/programs/${id}`,
@@ -548,6 +619,13 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                     );
                   }
                   const source = institutionRequirementSources[institution.id];
+                  if (source.sourceProgramId === 'shenkar_softwareeng') {
+                    return (
+                      <div key={institution.id} className="text-sm text-[#35415b]">
+                        <RequirementList items={source.requirements} />
+                      </div>
+                    );
+                  }
                   const isCsReichman = isCsHub && institution.id === 'reichman';
                   const displayRequirements = isCsReichman
                     ? [...csReichmanHubRequirements]
@@ -618,6 +696,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                             showCalculatorLink
                             institutionId={institution.id}
                             requirements={displayRequirements}
+                            haifaNursingPathways={isNursingHub && institution.id === 'haifa'}
                           />
                           {(source.fullDetailsPath ||
                             officialLink ||
@@ -717,6 +796,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                 : related.programs
             }
           />
+          {isNursingHub && program.isListed !== false && <HaifaNursingPathways />}
           {isNursingHub && <NursingFaq />}
           {isNursingRelatedSubject && <NursingRelatedLink />}
         </section>
