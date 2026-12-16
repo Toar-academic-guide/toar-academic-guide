@@ -165,6 +165,8 @@ type CardPresentation = {
 
 /** A verdict never implies that the API returned a calculated score. */
 export function resultPresentation(result: AdmissionsEvaluationResult): CardPresentation {
+  if (result.psychometricRequirement)
+    return { text: result.explanation, tone: result.decision === 'below' ? 'negative' : undefined };
   if (result.stage === 'academic') {
     if (result.score === undefined)
       return {

@@ -1178,3 +1178,60 @@ for (const width of [1280, 390]) {
     await expect(results).toContainText('24.366');
   });
 }
+
+test('score format: classic retains the entered total and optional sections', async ({
+  page,
+  baseURL,
+}) => {
+  const { batches } = await installMocks(page, baseURL);
+  await page.goto('/sekhem-calculator?program=technion_ee');
+  await expect(page.getByRole('radio', { name: 'מתכונת קודמת' })).toBeChecked();
+  await fillProfile(page);
+  await page.getByRole('button', { name: 'חשבו את הסכם שלי' }).click();
+  await expect(page.getByTestId('institution-technion')).toBeVisible();
+  expect(batches[0]).toMatchObject({
+    psychometric: 700,
+    extraInputs: { psychometricMath: 140, psychometricVerbal: 130, psychometricEnglish: 135 },
+  });
+  expect(batches[0].extraInputs?.psychometricFormat).toBeUndefined();
+});
+
+test('score format: two-domain uses separate English and shows the Technion gap', async ({
+  page,
+  baseURL,
+}) => {
+  const gap = 'חסרות לכם 4 נקודות באנגלית';
+  const { batches } = await installMocks(page, baseURL, false, (row) =>
+    row.linkedInstitutionId === 'technion'
+      ? result('technion', {
+          decision: 'below',
+          psychometricRequirement: 'english_minimum',
+          explanation: gap,
+        })
+      : row,
+  );
+  await page.goto('/sekhem-calculator?program=technion_ee');
+  await page.getByRole('button', { name: 'ערכים לדוגמה' }).click();
+  await page.getByRole('radio', { name: 'דו־תחומי' }).check();
+  await expect(page.locator('#psychometric-total')).toHaveCount(0);
+  await page.locator('#psychometric-verbal').fill('130');
+  await page.locator('#psychometric-quantitative').fill('140');
+  const submit = page.getByRole('button', { name: 'חשבו את הסכם שלי' });
+  await submit.click();
+  await expect(page.locator('form').getByRole('alert')).toContainText('שלושת הציונים');
+  expect(batches).toHaveLength(0);
+  await page.locator('#psychometric-english').fill('100');
+  await expect(page.locator('form output')).toContainText('659');
+  await submit.click();
+  await expect(page.getByTestId('institution-technion')).toContainText(gap);
+  expect(batches[0].psychometric).toBeUndefined();
+  expect(batches[0].extraInputs).toMatchObject({
+    psychometricFormat: 'two_domain',
+    psychometricMath: 140,
+    psychometricVerbal: 130,
+    psychometricEnglish: 100,
+  });
+  await page.reload();
+  await expect(page.getByRole('radio', { name: 'דו־תחומי' })).toBeChecked();
+  await expect(page.getByTestId('institution-technion')).toContainText(gap);
+});

@@ -60,7 +60,8 @@ const unchangedPrograms = [
   },
   {
     id: 'nursing',
-    structuredDataSha256: '193595ca1370b74fd4f8284a9fa735e097e7f66222ebe8786f40db34c0a01110',
+    // Ono's provider catalogue links to ono_business once, without a generic business duplicate.
+    structuredDataSha256: 'f1ea8e09775716864fafab1d096461467c10b1a4452ba18547d9cb91d8ffc5e1',
     name: 'סיעוד',
     title: 'לימודי סיעוד: תנאי קבלה וסיכויי קבלה',
     description:
