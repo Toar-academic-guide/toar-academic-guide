@@ -335,7 +335,8 @@ describe('server-rendered crawl paths', () => {
     for (const id of ids) {
       expect(paths(html)).toContain('/programs/' + id);
       if (programId === 'business') {
-        expect(paths(html).filter((path) => path === '/programs/' + id)).toHaveLength(1);
+        // One institution-list link and one admissions card title.
+        expect(paths(html).filter((path) => path === '/programs/' + id)).toHaveLength(2);
       }
       expect((await getPublicProgramPageData(id))?.program.id).toBe(id);
       expect((await getPublicRelatedPrograms(id)).hub?.id).toBe(programId);
@@ -378,7 +379,7 @@ describe('server-rendered crawl paths', () => {
         await ProgramPage({ params: Promise.resolve({ programId: 'business' }) }),
       );
       expect(paths(business).filter((href) => href.endsWith('12341126565_business'))).toHaveLength(
-        1,
+        2,
       );
       expect(paths(business)).not.toContain('/programs/ramat_gan_business');
       expect(business).not.toContain('obsolete CLB requirement');

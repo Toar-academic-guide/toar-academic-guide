@@ -337,10 +337,12 @@ export async function buildProgramMetadata(id: string): Promise<Metadata> {
     );
   return pageMetadata(
     titleForCalculatorSupport(title, hasCalculator),
-    descriptionFor(
-      `${offering}${hasCollision ? `, מסלול ${withBet(data.program.category)}` : ''}`,
-      hasCalculator,
-    ),
+    id === 'business'
+      ? `מנהל עסקים ב-${data.institutions.length} מוסדות לימוד: תנאי קבלה לפי בגרות ופסיכומטרי, מסלולים לבני 30+ ובדיקת סיכויי קבלה בחינם ב-MyWay.`
+      : descriptionFor(
+          `${offering}${hasCollision ? `, מסלול ${withBet(data.program.category)}` : ''}`,
+          hasCalculator,
+        ),
     canonicalProgramPath(id),
     await isIndexableProgram(canonicalProgramId(id)),
   );
