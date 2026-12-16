@@ -331,7 +331,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                   לתנאי הקבלה באוניברסיטת תל אביב ←
                 </Link>
               </p>
-            )}
+            )}{' '}
             {programId === 'tau_cs' && (
               <p className="mt-3 text-sm leading-6 text-slate-700">
                 מחפשים מדעי המחשב באקדמית תל אביב-יפו?{' '}
@@ -342,7 +342,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                   לתנאי הקבלה באקדמית תל אביב-יפו ←
                 </Link>
               </p>
-            )}
+            )}{' '}
             {isCsHub && <p className="mt-4 max-w-3xl leading-7 text-slate-700">{csAnswer}</p>}
             {isNursingHub && <NursingAnswer />}
             <div className="mt-6 flex flex-wrap gap-3">
