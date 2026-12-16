@@ -10,6 +10,7 @@ import {
   type PublicProgramPageData,
 } from '@/lib/publicCataloguePages';
 import { buildSubjectHubs, getPublicSubjectHub } from '@/lib/publicCatalogueLinks';
+import { educationHubs } from '@/data/educationHubs';
 import { isIndexableInstitution, isIndexableProgram } from './indexability';
 import { socialHumanitiesDescription } from './socialHumanities';
 import { SITE_NAME } from '@/lib/site';
@@ -246,6 +247,15 @@ export async function buildProgramMetadata(id: string): Promise<Metadata> {
   if (!data) {
     const subject = await getPublicSubjectHub(id);
     if (!subject) return {};
+    const education = educationHubs.get(id);
+    if (education) {
+      return pageMetadata(
+        education.title,
+        education.description,
+        `/programs/${id}`,
+        subject.hub.programLinks > 0,
+      );
+    }
     if (id === 'social_humanities') {
       return pageMetadata(
         'תואר רב תחומי (B.A.) — תנאי קבלה ומוסדות',

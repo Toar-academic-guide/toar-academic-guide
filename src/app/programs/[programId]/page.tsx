@@ -84,6 +84,8 @@ import { nursingInstitutionCount, nursingInstitutions } from '@/data/nursingInst
 import PrepGuide, { prepFaqLd } from '@/components/seo/PrepGuide';
 import SocialHumanitiesGuide from '@/components/seo/SocialHumanitiesGuide';
 import { prepRow } from '@/lib/prepGuide';
+import { EducationHubIntro, EducationHubFooter } from '@/components/seo/EducationHubGuide';
+import { educationHubs } from '@/data/educationHubs';
 import ThresholdAlertCta from '@/components/ThresholdAlertCta';
 import { politicalScienceAnswer, politicalScienceCards } from '@/data/politicalScience';
 import {
@@ -302,6 +304,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
   if (!pageData) {
     const subject = await getPublicSubjectHub(programId);
     if (!subject) notFound();
+    const education = educationHubs.get(programId);
     if (programId === 'social_humanities') {
       return (
         <WayPageShell>
@@ -339,13 +342,17 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
         <main
           dir="rtl"
           data-page-kind="subject"
-          className="mx-auto max-w-4xl px-4 py-10 text-right sm:px-6"
+          className={`mx-auto px-4 py-10 text-right sm:px-6 ${education ? 'max-w-6xl' : 'max-w-4xl'}`}
         >
-          <h1 className="mb-8 text-3xl font-bold">
-            <ProgramName
-              name={programId === 'fine_arts' ? fineArtsGuide.heading : subject.hub.name}
-            />
-          </h1>
+          {education ? (
+            <EducationHubIntro id={programId} guide={education} />
+          ) : (
+            <h1 className="mb-8 text-3xl font-bold">
+              <ProgramName
+                name={programId === 'fine_arts' ? fineArtsGuide.heading : subject.hub.name}
+              />
+            </h1>
+          )}
           {programId === 'fine_arts' && <FineArtsIntroduction />}
           {programId !== 'fine_arts' && <ArtHubLinks current={programId} />}
           <ThresholdAlertCta surface="program_page" programId={programId} />
@@ -369,6 +376,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
               )}
             </div>
           )}
+          {education && <h2 className="mb-2 text-xl font-bold">מוסדות לימוד</h2>}
           <ul className="grid gap-4 sm:grid-cols-2">
             {subject.hub.programs.map((program) => (
               <li
@@ -399,6 +407,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
               </li>
             ))}
           </ul>
+          {education && <EducationHubFooter id={programId} guide={education} />}
           {programId === 'fine_arts' && <FineArtsFaq />}
           {isNursingRelatedSubject && (
             <div className="mt-8">
