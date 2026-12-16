@@ -6,6 +6,10 @@ import { canonicalProgramId } from '@/lib/seo/programAliases';
 
 /** Use the same provider registry as programme pages, including legacy URLs. */
 export async function getEnquiryTarget(programId: string, institutionId: string) {
+  // The old hub linked to ITC's vocational course, which is outside the degree list.
+  if (programId === 'datascience' && institutionId === 'itc') {
+    programId = 'itc_data_science';
+  }
   // Old subject links to Ono must now resolve to its actual B.A. in
   // behavioural sciences, rather than presenting it as a psychology degree.
   const canonicalId =

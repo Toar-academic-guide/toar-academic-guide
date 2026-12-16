@@ -70,6 +70,7 @@ export function admissionsExtraInputsFromAcademicScores(
     technionArchitectureExamPassed: academicScores?.admissions?.technionArchitectureExamPassed,
     technionArchitectureRequirementsConfirmed:
       academicScores?.admissions?.technionArchitectureRequirementsConfirmed,
+    psychometricFormat: academicScores?.admissions?.psychometricFormat,
     psychometricMath: academicScores?.psychometric?.quantitative,
     psychometricVerbal: academicScores?.psychometric?.verbal,
     psychometricEnglish: academicScores?.psychometric?.english,

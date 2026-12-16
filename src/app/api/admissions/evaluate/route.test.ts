@@ -54,6 +54,39 @@ describe('admissions evaluate route', () => {
       }),
     );
 
+  it('requires three separate scores and no classic total for two-domain evaluation', async () => {
+    const extraInputs = {
+      psychometricFormat: 'two_domain',
+      psychometricMath: 140,
+      psychometricVerbal: 130,
+      psychometricEnglish: 100,
+    };
+    const batch = { degreeIds: ['technion_ee'], extraInputs };
+    expect((await batchRequest({ ...batch, psychometric: 700 })).status).toBe(400);
+    expect(
+      (
+        await batchRequest({
+          degreeId: 'technion_ee',
+          extraInputs: { ...extraInputs, psychometricEnglish: undefined },
+        })
+      ).status,
+    ).toBe(400);
+    hoistedMocks.listCataloguePrograms.mockResolvedValue({ data: getStaticCataloguePrograms() });
+    hoistedMocks.listCatalogueInstitutions.mockResolvedValue({
+      data: getStaticCatalogueInstitutions(),
+    });
+    hoistedMocks.evaluateAdmissionsForProgram.mockImplementationOnce(
+      evaluateAdmissionsForProgramActual,
+    );
+    const response = await batchRequest(batch);
+    expect(response.status).toBe(200);
+    const { data } = await response.json();
+    expect(data.reports.technion_ee.results[0]).toMatchObject({
+      decision: 'below',
+      explanation: 'חסרות לכם 4 נקודות באנגלית',
+    });
+  });
+
   it('accepts a legacy Haifa average override in batch requests without stripping it', async () => {
     hoistedMocks.listCataloguePrograms.mockResolvedValue({
       data: [{ id: 'haifa_cs', name: 'CS', linkedInstitutionIds: ['haifa'] }],

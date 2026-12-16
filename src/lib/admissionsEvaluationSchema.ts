@@ -24,6 +24,7 @@ export const admissionsEvaluationSchema = z.object({
     .object({
       ...medicineAcademicInputsShape,
       bguEngineering: bguEngineeringSchema.optional(),
+      psychometricFormat: z.literal('two_domain').optional(),
       psychometricMath: z.number().int().min(50).max(150).optional(),
       psychometricVerbal: z.number().int().min(50).max(150).optional(),
       psychometricEnglish: z.number().int().min(50).max(150).optional(),
@@ -65,14 +66,28 @@ export const admissionsEvaluationSchema = z.object({
     .optional(),
 });
 
-/** Apply after extending the shared object schema, for both single and batch payloads. */
+/** Cross-field score checks shared by single, batch and saved evaluation payloads. */
 export function validateOverallBagrutAverage(
   input: Pick<
     z.infer<typeof admissionsEvaluationSchema>,
-    'bagrut' | 'bagrutAverageEstimated' | 'extraInputs'
+    'bagrut' | 'bagrutAverageEstimated' | 'extraInputs' | 'psychometric'
   >,
   ctx: z.RefinementCtx,
 ) {
+  const extra = input.extraInputs;
+  if (
+    extra?.psychometricFormat === 'two_domain' &&
+    (input.psychometric !== undefined ||
+      extra.psychometricMath === undefined ||
+      extra.psychometricVerbal === undefined ||
+      extra.psychometricEnglish === undefined)
+  ) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['extraInputs'],
+      message: 'Two-domain scores require all three sections and no classic total.',
+    });
+  }
   if (input.bagrutAverageEstimated) {
     const derived = overallBagrutAverage(input.extraInputs?.bagrutSubjectRecord);
     if (derived === undefined || input.bagrut !== derived)

@@ -265,6 +265,8 @@ export interface AdmissionsProfileInputs
     TauPhysiotherapyInputs,
     HaifaAdmissionsInputs,
     HujiMedicineInputs {
+  /** Absent for classic scores, including existing profiles with optional sections. */
+  psychometricFormat?: 'two_domain';
   activeBagrutPath?: 'quick' | 'exact' | 'none';
   bguEngineering?: import('./bguEngineering').BguEngineeringInputs;
   /** Official Architecture average, without doubled mathematics weight; capped at 119. */

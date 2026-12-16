@@ -566,6 +566,10 @@ export function publicInstitutionPrograms(
     ),
   );
   const generalPrograms = listedPrograms.filter((program) => {
+    // A combined degree can have a different name from the subject that links to it.
+    const degrees = catalogue.institutionProgramsByName.get(program.name);
+    if (degrees && [...degrees.values()].some((degree) => ownPrograms.includes(degree)))
+      return false;
     if (specificSubjects.has(`${program.type}:${catalogueSubjectName(program.id, program.name)}`))
       return false;
     if (program.institutionId || names.has(program.name)) return false;
