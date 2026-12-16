@@ -162,6 +162,8 @@ it('renders the approved dates, derived answer, closed badge, next label and sin
 });
 
 it('publishes a date list of individual NITE exam dates as Event structured data', async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime('2026-10-29T12:00:00Z');
   const { container } = render(await Page());
   const script = container.querySelector('script[type="application/ld+json"]');
   expect(script).not.toBeNull();
