@@ -60,7 +60,7 @@ describe('authored sitemap content dates', () => {
     vi.mocked(listCataloguePrograms).mockResolvedValue({
       data: getStaticCataloguePrograms().map((program) =>
         program.id === 'haifa_nursing'
-          ? { ...program, updatedAt: '2026-12-01T12:00:00Z' }
+          ? { ...program, updatedAt: '2027-01-01T12:00:00Z' }
           : program,
       ),
       meta: { catalogueSource: 'database' },
@@ -76,7 +76,7 @@ describe('authored sitemap content dates', () => {
       expect(
         entries.find((entry) => new URL(entry.url).pathname === path)?.lastModified,
         path,
-      ).toBe('2026-12-01T12:00:00Z');
+      ).toBe('2027-01-01T12:00:00Z');
     }
   });
 });

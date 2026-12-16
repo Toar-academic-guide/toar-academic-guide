@@ -3,6 +3,11 @@ import { canonicalProgramId, PROGRAM_RETIREMENT_REDIRECTS } from './programAlias
 
 type Catalogue = Awaited<ReturnType<typeof loadPublicCatalogue>>;
 
+// Pharmacy compares both universities directly, without separate programme pages.
+export function isPublishedSubject(id: string, programLinks: number) {
+  return id === 'pharmacy' || programLinks > 0;
+}
+
 export async function isIndexableInstitution(id: string, catalogue?: Catalogue): Promise<boolean> {
   const { institutions, programs } = catalogue ?? (await loadPublicCatalogue());
   return (
@@ -25,8 +30,8 @@ export async function isIndexableProgram(id: string, catalogue?: Catalogue): Pro
     !!program &&
     program.isListed !== false &&
     institutions.some((institution) => program.linkedInstitutionIds.includes(institution.id)) &&
-    // A subject page that links to no programme page is a thin hub: noindex,follow.
-    (!generalProgramIds.has(id) || subjectProgramPages(catalogue, program).size > 0)
+    (!generalProgramIds.has(id) ||
+      isPublishedSubject(id, subjectProgramPages(catalogue, program).size))
   );
 }
 

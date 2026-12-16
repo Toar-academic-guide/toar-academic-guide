@@ -48,6 +48,7 @@ import {
 } from '@/components/seo/NursingGuide';
 import { nursingInstitutionCount, nursingInstitutions } from '@/data/nursingInstitutions';
 import PrepGuide, { prepFaqLd } from '@/components/seo/PrepGuide';
+import PharmacyGuide, { pharmacyTitle } from '@/components/seo/PharmacyGuide';
 import { prepRow } from '@/lib/prepGuide';
 import ThresholdAlertCta from '@/components/ThresholdAlertCta';
 
@@ -95,6 +96,16 @@ export async function generateMetadata({ params }: ProgramPageProps) {
     };
   }
   const metadata = await buildProgramMetadata(programId);
+  if (programId === 'pharmacy') {
+    const description =
+      'השוו את תנאי הקבלה לרוקחות באוניברסיטה העברית ובאוניברסיטת בן-גוריון, את משך הלימודים ואת האפשרויות להתקבל בלי פסיכומטרי.';
+    return {
+      ...metadata,
+      title: pharmacyTitle,
+      description,
+      openGraph: { ...metadata.openGraph, title: pharmacyTitle, description },
+    };
+  }
   if (programId === 'nursing') {
     const title = 'לימודי סיעוד: איפה לומדים ותנאי קבלה';
     const description = `איפה לומדים סיעוד? כל ${nursingInstitutionCount} המסגרות לתואר ראשון ברשימת משרד הבריאות, מסלולי הסבה ועתודה, ותנאי קבלה לפי מוסד עם קישור לאתר הרשמי.`;
@@ -290,6 +301,22 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
     );
   const isCsHub = isGeneral && program.id === 'cs';
   const isPsychologyHub = isGeneral && program.id === 'psychology';
+
+  if (isGeneral && program.id === 'pharmacy' && program.isListed !== false) {
+    return (
+      <WayPageShell>
+        <PharmacyGuide hasCalculator={hasCalculator && !hasUnreviewedHubRoute}>
+          {!hasUnreviewedHubRoute && (
+            <SekhemCalculatorLink
+              data={data}
+              sources={institutionRequirementSources}
+              offerings={calculatorOfferings}
+            />
+          )}
+        </PharmacyGuide>
+      </WayPageShell>
+    );
+  }
 
   return (
     <WayPageShell>
