@@ -31,6 +31,7 @@ import { getCodeReviewedTechnionWinterVerification } from '@/data/admissions/tec
 import { listCatalogueInstitutions, listCataloguePrograms } from '@/server/catalogue/queries';
 import type { CatalogueInstitution, CatalogueProgram } from '@/types/catalogue';
 import { lawBarOutcomes } from '@/data/lawBarOutcomes';
+import { dataScienceCards } from '@/data/dataScienceAdmissions';
 import { bguEconomics } from '@/data/economicsComparison';
 import { eePublicPrograms, eeRequirements, eeRows } from '@/data/eeComparison';
 
@@ -171,6 +172,8 @@ export const loadPublicCatalogue = cache(async () => {
         ];
     // The DB uses a Monday provider ID for CLB, the directory uses ramat_gan.
     const provider = program.id === CLB_BUSINESS_ID ? 'ramat_gan' : program.institutionId;
+    // Keep full track names on the degree pages while joining the same subject hub.
+    if (dataScienceCards[program.id]) names.push('מדעי הנתונים');
     for (const name of new Set(names)) {
       const providers = institutionProgramsByName.get(name) ?? new Map();
       // A verified match takes precedence over an inferred title match.
@@ -189,6 +192,16 @@ export const loadPublicCatalogue = cache(async () => {
       .filter(([, threshold]) => threshold != null)
       .map(([id]) => id);
     const detailNames = program.institutionDetails?.map((detail) => detail.institutionName) ?? [];
+    if (program.id === 'datascience') {
+      const degrees = institutionProgramsByName.get(program.name);
+      return {
+        ...program,
+        institutionId: undefined,
+        linkedInstitutionIds: allInstitutions
+          .filter(({ id }) => degrees?.get(id)?.type === 'academic')
+          .map(({ id }) => id),
+      };
+    }
     const providerIds = new Set([
       ...thresholdIds,
       ...(institutionProgramsByName.get(program.name)?.keys() ?? []),
@@ -289,11 +302,16 @@ export async function getPublicProgramPageData(
       : `/institutions/${encodeURIComponent(institution.id)}`;
   }
   return {
-    program,
+    program: dataScienceProgramTitle(program),
     institutions,
     isGeneral,
     institutionProgramPaths,
   };
+}
+
+export function dataScienceProgramTitle(program: CatalogueProgram) {
+  const card = dataScienceCards[program.id];
+  return card ? { ...program, name: card.name } : program;
 }
 
 /** Presentation-only summaries; metadata and JSON-LD need only the page's relations. */
@@ -332,6 +350,7 @@ export async function getPublicProgramRequirementSources({
       !!specific &&
       (!hasRequirements(requirements) ||
         program.id === 'accounting' ||
+        program.id === 'datascience' ||
         (program.id === 'psychology' && institution.id === 'huji'));
     const sourceProgram = useSpecific ? specific : requirementsProgram;
     const sourceDetail = useSpecific
@@ -352,12 +371,18 @@ export async function getPublicProgramRequirementSources({
     const winterCutoff = getCodeReviewedTechnionWinterVerification(
       `${sourceProgram.id}__${institution.id}`,
     )?.contract.calculation.cutoff?.acceptance;
+    const card = dataScienceCards[sourceProgram.id];
+    const exemption =
+      sourceProgram.id === 'technion_datascience' && !isGeneral
+        ? sourceRequirements.filter((line) => line.startsWith('פטור מבחינת הסיווג במתמטיקה:'))
+        : [];
     const ee = eeRows.find(
       (row) => row.id === sourceProgram.id && row.institutionId === institution.id,
     );
     // #529, winter תשפ"ז, https://admissions.technion.ac.il/sechem-for-admission/
-    const displayRequirements =
-      sourceProgram.id === 'technion_industrial' && institution.id === 'technion'
+    const displayRequirements = card
+      ? [...card.notes, ...exemption]
+      : sourceProgram.id === 'technion_industrial' && institution.id === 'technion'
         ? [
             'סכם 89 (סולם הטכניון), תנאי הקבלה הראשוניים לחורף תשפ"ז; תנאי תשפ"ח יפורסמו בינואר 2027',
             ...sourceRequirements,
@@ -374,20 +399,22 @@ export async function getPublicProgramRequirementSources({
       displayRequirements.length === 1 &&
       displayRequirements[0] === '4 יח"ל מתמטיקה — מומלץ';
     institutionRequirementSources[institution.id] = {
-      program: sourceProgram,
+      program: dataScienceProgramTitle(sourceProgram),
       sourceProgramId: sourceProgram.id,
       requirements:
         isGeneral && program.isListed !== false && !hasRequirements(displayRequirements)
           ? []
           : displayRequirements,
-      officialUrl: prep
-        ? officialUrl(prep.officialUrl, institution.id, {
-            fallbackToWebsite: false,
-          })
-        : (ee?.officialUrl ??
-          officialUrl(sourceDetail?.programUrl, institution.id, {
-            trackReferral: !isSourcedCollegeProgrammeId(sourceProgram.id),
-          })),
+      officialUrl: card
+        ? card.url
+        : prep
+          ? officialUrl(prep.officialUrl, institution.id, {
+              fallbackToWebsite: false,
+            })
+          : (ee?.officialUrl ??
+            officialUrl(sourceDetail?.programUrl, institution.id, {
+              trackReferral: !isSourcedCollegeProgrammeId(sourceProgram.id),
+            })),
       ...([
         'tlvyaffo_cs',
         'mta_cs',

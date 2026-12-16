@@ -41,6 +41,14 @@ import JsonLd from '@/components/seo/JsonLd';
 import { ISSUE_370_UNREVIEWED_CALCULATOR_PAIRS } from '@/data/admissions/issue370Corrections';
 import { CsComparison, CsFaq, csFaqLd } from '@/components/seo/CsComparison';
 import {
+  DataScienceComparison,
+  DataScienceFaq,
+  dataScienceAnswer,
+  dataScienceDescription,
+  dataScienceFaqLd,
+  dataScienceRows,
+} from '@/components/seo/DataScienceComparison';
+import {
   EconomicsAnswer,
   EconomicsComparison,
   EconomicsFaq,
@@ -210,10 +218,17 @@ export async function generateMetadata({ params }: ProgramPageProps) {
       openGraph: { ...metadata.openGraph, title, description },
     };
   }
+  if (programId === 'colmgmt_datascience' && metadata.title) {
+    const title = 'מדעי הנתונים – המכללה למינהל: תנאי קבלה';
+    return { ...metadata, title, openGraph: { ...metadata.openGraph, title } };
+  }
   if (programId !== 'datascience') return metadata;
-  const title = 'מדעי הנתונים: השוואת מסלולים ותנאי קבלה';
-  const description =
-    'השוו מסלולי לימוד במדעי הנתונים, הבינו את ההבדל ממדעי המחשב ובדקו את תנאי הקבלה של התוכניות שמעניינות אתכם.';
+  const data = await getPublicProgramPageData(programId);
+  if (!data) return metadata;
+  const title = 'לימודי מדעי הנתונים: איפה לומדים ותנאי קבלה';
+  const description = dataScienceDescription(
+    dataScienceRows(data, await getPublicProgramRequirementSources(data)),
+  );
   return {
     ...metadata,
     title,
@@ -400,6 +415,9 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
       ISSUE_370_UNREVIEWED_CALCULATOR_PAIRS.has(`${program.id}__${institution.id}`),
     );
   const isCsHub = isGeneral && program.id === 'cs';
+  const isDataScienceHub = isGeneral && program.id === 'datascience';
+  const isDataScience =
+    isDataScienceHub || (related.hub?.id === 'datascience' && program.type === 'academic');
   const isEconomicsHub = isGeneral && program.id === 'economics';
   const economicsPage =
     isEconomicsHub || ['tau_economics', 'huji_economics', 'bgu_economics'].includes(program.id);
@@ -423,6 +441,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           programBreadcrumbLd(data),
           ...(isEeHub ? [eeItemList] : []),
           ...(isCsHub ? [csFaqLd()] : []),
+          ...(isDataScienceHub ? [dataScienceFaqLd] : []),
           ...(isEconomicsHub ? economicsSchema : []),
           ...(isPsychologyHub ? [psychologyFaqLd()] : []),
           ...(isNursingHub ? [nursingFaqLd()] : []),
@@ -437,7 +456,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
         className={`px-4 py-10 text-right text-slate-900 sm:px-6 ${isSourcedCollegeProgrammeId(program.id) || isFineArtsProgramme || industrial || economicsPage || isEeHub || eeRow ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:max-w-full' : ''} ${isSourcedCollegeProgrammeId(program.id) ? '[&_a]:gap-1 [&_summary]:min-h-11' : ''}`}
       >
         <section
-          className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub || isEconomicsHub || isEeHub || isAccountingHub ? 'max-w-6xl' : 'max-w-4xl'} ${isAccountingHub || programId === 'huji_accounting' ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center' : ''}`}
+          className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub || isEconomicsHub || isEeHub || isAccountingHub || isDataScienceHub ? 'max-w-6xl' : 'max-w-4xl'} ${isDataScience || isAccountingHub || programId === 'huji_accounting' ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center' : ''} ${isDataScience ? '[&_summary]:min-h-11' : ''}`}
         >
           <Link
             href={ROUTES.home}
@@ -450,13 +469,15 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             <h1 className="mt-2 text-3xl font-black sm:text-4xl">
               <ProgramName
                 name={
-                  isAccountingHub
-                    ? 'לימודי חשבונאות (B.A.)'
-                    : isEconomicsHub
-                      ? 'לימודי כלכלה (B.A.)'
-                      : programId === 'fine_arts'
-                        ? fineArtsGuide.heading
-                        : program.name
+                  isDataScienceHub
+                    ? 'לימודי מדעי הנתונים (B.Sc.)'
+                    : isAccountingHub
+                      ? 'לימודי חשבונאות (B.A.)'
+                      : isEconomicsHub
+                        ? 'לימודי כלכלה (B.A.)'
+                        : programId === 'fine_arts'
+                          ? fineArtsGuide.heading
+                          : program.name
                 }
               />
             </h1>{' '}
@@ -492,6 +513,9 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
               </p>
             )}{' '}
             {isCsHub && <p className="mt-4 max-w-3xl leading-7 text-slate-700">{csAnswer}</p>}
+            {isDataScienceHub && (
+              <p className="mt-4 max-w-3xl leading-7 text-slate-700">{dataScienceAnswer}</p>
+            )}
             {isNursingHub && <NursingAnswer />}
             <div className="mt-6 flex flex-wrap gap-3">
               {hasCalculator && !hasUnreviewedHubRoute && (
@@ -536,7 +560,10 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
               />
             </div>
           </div>
-          {isGeneral && program.id === 'datascience' && (
+          {isDataScienceHub && (
+            <DataScienceComparison rows={dataScienceRows(data, institutionRequirementSources)} />
+          )}
+          {isDataScienceHub && (
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
               <h2 className="text-xl font-bold">מדעי הנתונים או מדעי המחשב — מה מתאים לכם?</h2>
               <p className="mt-3 leading-7 text-slate-700">
@@ -766,7 +793,8 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                     ['tau', 'huji', 'technion'].includes(institution.id)
                       ? `${currentSourceUrl}${currentSourceUrl.includes('?') ? '&' : '?'}utm_source=myway&utm_medium=referral`
                       : currentSourceUrl;
-                  const officialLink = !isFineArtsProgramme &&
+                  const officialLink = !isDataScience &&
+                    !isFineArtsProgramme &&
                     !industrial &&
                     !isEconomicsHub &&
                     !isAccountingHub &&
@@ -795,7 +823,10 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                       className={isTauNursing ? 'scroll-mt-24' : undefined}
                     >
                       {institutions.length > 1 && (
-                        <h3 className="font-semibold">{institution.name}</h3>
+                        <h3 className="font-semibold">
+                          {institution.name}
+                          {isDataScienceHub && ` – ${source.program.name}`}
+                        </h3>
                       )}
                       {!prep && displayRequirements.length === 0 && (
                         <TechnionThresholdNotice
@@ -822,13 +853,17 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                         </div>
                       ) : displayRequirements.length > 0 ? (
                         <>
-                          <RequirementTiles
-                            program={source.program}
-                            showCalculatorLink
-                            institutionId={institution.id}
-                            requirements={displayRequirements}
-                            haifaNursingPathways={isNursingHub && institution.id === 'haifa'}
-                          />
+                          {isDataScience ? (
+                            <AdmissionRequirements requirements={displayRequirements} />
+                          ) : (
+                            <RequirementTiles
+                              program={source.program}
+                              showCalculatorLink
+                              institutionId={institution.id}
+                              requirements={displayRequirements}
+                              haifaNursingPathways={isNursingHub && institution.id === 'haifa'}
+                            />
+                          )}
                           {(source.fullDetailsPath ||
                             officialLink ||
                             source.officialCalculatorUrl) && (
@@ -914,6 +949,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             </Link>
           )}{' '}
           {isCsHub && <CsFaq />}
+          {isDataScienceHub && <DataScienceFaq />}
           {isEconomicsHub && <EconomicsFaq />}
           {(isEconomicsHub || (isGeneral && program.id === 'business')) && (
             <EconomicsLinks fromBusiness={!isEconomicsHub} />
@@ -927,9 +963,11 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           <RelatedPrograms
             {...related}
             programs={
-              program.id === 'haifa_psychology'
-                ? related.programs.filter((candidate) => candidate.id !== 'ono_psychology')
-                : related.programs
+              isDataScience
+                ? related.programs.filter((candidate) => candidate.type === 'academic')
+                : program.id === 'haifa_psychology'
+                  ? related.programs.filter((candidate) => candidate.id !== 'ono_psychology')
+                  : related.programs
             }
           />
           {isGeneral && programId === 'fine_arts' && <FineArtsFaq />}

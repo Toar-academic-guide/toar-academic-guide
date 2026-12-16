@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { cache } from 'react';
 import {
   loadPublicCatalogue,
+  dataScienceProgramTitle,
   getPublicInstitutionPageData,
   getPublicProgramPageData,
   type PublicProgramPageData,
@@ -73,7 +74,7 @@ function programIdentity({
   const singleProvider = !isGeneral && institutions.length === 1;
   return {
     name: singleProvider
-      ? institutionProgramName(program, institutions[0])
+      ? institutionProgramName(dataScienceProgramTitle(program), institutions[0])
       : `לימודי ${program.name}`,
     provider: singleProvider ? institutions[0].name : undefined,
     category: program.category,

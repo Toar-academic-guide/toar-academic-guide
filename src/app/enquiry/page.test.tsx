@@ -159,6 +159,17 @@ describe('enquiry link integrity', () => {
     }
   });
 
+  it('routes the old ITC data science enquiry to its vocational course only', async () => {
+    expect(await getEnquiryTarget('datascience', 'itc')).toMatchObject({
+      program: { id: 'itc_data_science', type: 'vocational' },
+      institution: { id: 'itc' },
+    });
+    expect(await form('/enquiry?program=datascience&institution=itc')).toContain(
+      'מדעי הנתונים · Israel Tech Challenge (ITC)',
+    );
+    expect((await getEnquiryTarget('datascience', 'tau'))?.program.id).toBe('datascience');
+  });
+
   it('routes an old Ono psychology enquiry to the behavioural-sciences degree', async () => {
     const markup = await form('/enquiry?program=psychology&institution=ono');
     expect(markup).toContain('מדעי ההתנהגות <bdi dir="ltr">(B.A.)</bdi>');
