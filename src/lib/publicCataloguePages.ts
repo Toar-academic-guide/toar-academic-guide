@@ -40,8 +40,10 @@ const staticDetailPages = (
     ['hit_cs', 'cs', 'hit'],
     [CLB_BUSINESS_ID, 'business', 'ramat_gan'],
   ] as const
-).map(([id, subjectId, institutionId]) => {
-  const { name, profileScore } = STATIC_PROGRAM_BY_ID.get(subjectId)!;
+).flatMap(([id, subjectId, institutionId]) => {
+  const subject = STATIC_PROGRAM_BY_ID.get(subjectId);
+  if (!subject) return [];
+  const { name, profileScore } = subject;
   const page: CatalogueProgram = {
     id,
     name,
@@ -99,7 +101,7 @@ export const loadPublicCatalogue = cache(async () => {
       program.id === 'ono_psychology' ? (STATIC_PROGRAM_BY_ID.get(program.id) ?? program) : program,
     ),
     ...PUBLIC_PROGRAMS.filter((legacy) => !currentProgramIds.has(legacy.id)),
-    ...(programs.meta.catalogueSource === 'static'
+    ...(programs.meta?.catalogueSource === 'static'
       ? staticDetailPages.filter((page) => !currentProgramIds.has(page.id))
       : []),
   ];
