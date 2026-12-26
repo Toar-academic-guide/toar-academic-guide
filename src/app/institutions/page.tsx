@@ -4,7 +4,7 @@ import JsonLd from '@/components/seo/JsonLd';
 import { institutionDirectoryLd } from '@/lib/seo/jsonLd';
 import { shareCards, socialMetadata } from '@/lib/seo/shareCards';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 const title = 'מוסדות לימוד בישראל – השוואה לפי תחום לימודים';
 const description = 'מצאו מוסדות לימוד לפי תחום ותכנית לימודים, מיקום וסוג מוסד.';

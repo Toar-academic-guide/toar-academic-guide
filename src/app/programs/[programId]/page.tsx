@@ -112,7 +112,7 @@ import { eeAnswer, eeRows, eeTitle, eeDescription } from '@/data/eeComparison';
 
 const nursingRelatedSubjects = new Set(['medicine', 'physiotherapy', 'occupational_therapy']);
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 interface ProgramPageProps {
   params: Promise<{ programId: string }>;

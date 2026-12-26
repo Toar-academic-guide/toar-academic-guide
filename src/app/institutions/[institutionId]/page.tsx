@@ -16,7 +16,7 @@ import JsonLd from '@/components/seo/JsonLd';
 import { openUniversityTransferTracks } from '@/data/openUniversityTransferTracks';
 import ThresholdAlertCta from '@/components/ThresholdAlertCta';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 interface InstitutionPageProps {
   params: Promise<{ institutionId: string }>;

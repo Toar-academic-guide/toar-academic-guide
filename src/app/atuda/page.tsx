@@ -11,7 +11,7 @@ const description =
   'עתודה אקדמית תשפ״ח: נרשמים עד 28.02.2027, ציון מינימום 590 בפסיכומטרי, מועד אפריל 2027 הוא האחרון. מענקים, תוכניות עילית ומגמות לפי מוסד.';
 const canonical = absoluteUrl('/atuda');
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 export const metadata: Metadata = {
   title: { absolute: title },
   description,

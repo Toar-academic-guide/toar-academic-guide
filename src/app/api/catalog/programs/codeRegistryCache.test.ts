@@ -75,6 +75,6 @@ it('CDN-caches a database snapshot merged with deployment code-registry programm
   );
   expect(body.data.length).toBeGreaterThan(1);
   expect(response.headers.get('cache-control')).toBe(
-    'public, s-maxage=120, stale-while-revalidate=600',
+    'public, s-maxage=300, stale-while-revalidate=3600',
   );
 });
