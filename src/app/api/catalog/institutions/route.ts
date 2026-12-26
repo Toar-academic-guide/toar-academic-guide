@@ -26,7 +26,7 @@ export async function GET() {
       headers: {
         'Cache-Control':
           meta.catalogueSource === 'database' && !meta.fallbackReason
-            ? 'public, s-maxage=120, stale-while-revalidate=600'
+            ? 'public, s-maxage=300, stale-while-revalidate=3600'
             : 'no-store',
       },
     });

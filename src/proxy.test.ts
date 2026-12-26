@@ -15,7 +15,7 @@ vi.mock('@/lib/supabase/env', () => ({
   }),
 }));
 
-import { proxy } from './proxy';
+import { config as proxyConfig, proxy } from './proxy';
 
 describe('IndexNow key file', () => {
   afterEach(() => vi.unstubAllEnvs());
@@ -220,5 +220,51 @@ describe('social short-link redirects', () => {
   it('leaves longer paths alone', async () => {
     const response = await proxy(new NextRequest('https://findmyway.co.il/tt/more'));
     expect(response.headers.get('location')).toBeNull();
+  });
+});
+
+describe('public vs authenticated Supabase session checks', () => {
+  beforeEach(() => {
+    mocks.getUser.mockReset();
+    mocks.getUser.mockResolvedValue({ data: { user: null }, error: null });
+  });
+
+  it.each(['/', '/programs/cs', '/institutions/tau', '/api/catalog/programs', '/sitemap.xml'])(
+    'skips Supabase getUser() for anonymous requests to %s',
+    async (path) => {
+      const response = await proxy(new NextRequest(`https://findmyway.co.il${path}`));
+      expect(response.headers.get('x-middleware-next')).toBe('1');
+      expect(mocks.getUser).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    'sb-kfxcdbjeidczltkrjazk-auth-token=session',
+    'sb-kfxcdbjeidczltkrjazk-auth-token.0=chunk0',
+  ])('still refreshes session on public routes when %s is present', async (cookie) => {
+    const response = await proxy(
+      new NextRequest('https://findmyway.co.il/programs/cs', {
+        headers: { cookie },
+      }),
+    );
+    expect(response.headers.get('x-middleware-next')).toBe('1');
+    expect(mocks.getUser).toHaveBeenCalledOnce();
+  });
+
+  it.each(['/app/calculator', '/internal/data-health', '/login', '/api/saved-programs'])(
+    'always verifies session on auth/account route %s even without cookies',
+    async (path) => {
+      const response = await proxy(new NextRequest(`https://findmyway.co.il${path}`));
+      expect(response.headers.get('x-middleware-next')).toBe('1');
+      expect(mocks.getUser).toHaveBeenCalledOnce();
+    },
+  );
+
+  it('excludes font files from the proxy matcher while keeping IndexNow txt files matched', () => {
+    const pattern = new RegExp(`^${proxyConfig.matcher[0]}$`);
+    expect(pattern.test('/fonts/heebo-variable.ttf')).toBe(false);
+    expect(pattern.test('/fonts/heebo.woff2')).toBe(false);
+    expect(pattern.test('/abcd1234-ef.txt')).toBe(true);
+    expect(pattern.test('/programs/cs')).toBe(true);
   });
 });

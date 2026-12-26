@@ -18,7 +18,7 @@ describe.each([
   it('caches successful DB responses', async () => {
     mocks.load.mockResolvedValue({ data: [], meta: { catalogueSource: 'database' } });
     expect((await GET()).headers.get('cache-control')).toBe(
-      'public, s-maxage=120, stale-while-revalidate=600',
+      'public, s-maxage=300, stale-while-revalidate=3600',
     );
   });
   it('does not cache errors or fallback responses', async () => {
@@ -45,5 +45,5 @@ it('CDN-caches DB programmes supplemented by the code registry', async () => {
     (await programs(new Request('https://example.test/api/catalog/programs'))).headers.get(
       'cache-control',
     ),
-  ).toBe('public, s-maxage=120, stale-while-revalidate=600');
+  ).toBe('public, s-maxage=300, stale-while-revalidate=3600');
 });

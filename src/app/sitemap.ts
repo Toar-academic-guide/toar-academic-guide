@@ -10,7 +10,7 @@ import { buildSubjectHubs } from '@/lib/publicCatalogueLinks';
 import { absoluteUrl } from '@/lib/site';
 import { PAGE_CONTENT_DATES } from '@/lib/seo/pageContentDates';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const catalogue = await loadPublicCatalogue();

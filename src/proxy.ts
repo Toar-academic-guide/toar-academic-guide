@@ -15,6 +15,33 @@ const socialShortLinks: Record<string, string> = {
   '/wa': 'whatsapp',
 };
 
+const AUTH_ROUTE_PREFIXES = [
+  '/app',
+  '/internal',
+  '/auth',
+  '/login',
+  '/signup',
+  '/api/profile',
+  '/api/saved-programs',
+  '/api/documents',
+  '/api/admission-alerts',
+];
+
+function isAuthRoute(pathname: string): boolean {
+  return AUTH_ROUTE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
+function hasSupabaseAuthCookie(request: NextRequest): boolean {
+  return request.cookies
+    .getAll()
+    .some(
+      ({ name }) =>
+        name === SUPABASE_AUTH_COOKIE_NAME || name.startsWith(`${SUPABASE_AUTH_COOKIE_NAME}.`),
+    );
+}
+
 export async function proxy(request: NextRequest) {
   const indexNowKey = process.env.INDEXNOW_KEY;
   if (
@@ -76,6 +103,11 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
+  // Skip Supabase Auth round-trips for anonymous visitors and crawlers on public routes.
+  if (!isAuthRoute(request.nextUrl.pathname) && !hasSupabaseAuthCookie(request)) {
+    return response;
+  }
+
   if (!isSupabaseConfigured) {
     return response;
   }
@@ -110,5 +142,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
+  matcher: [
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ttf|woff|woff2|otf)$).*)',
+  ],
 };

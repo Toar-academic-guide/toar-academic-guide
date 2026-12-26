@@ -14,7 +14,7 @@ import {
 import { absoluteUrl, SITE_NAME } from '@/lib/site';
 import styles from './page.module.css';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 const title = 'לימודים בלי פסיכומטרי ופטור מפסיכומטרי: כל המסלולים | MyWay';
 const description =
