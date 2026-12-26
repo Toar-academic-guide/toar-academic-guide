@@ -168,3 +168,15 @@ it('omits same-origin self-referrers and only sets person campaigns on identify'
     'instagrambot',
   ]);
 });
+
+it('skips PostHog initialization on Vercel preview deployments', async () => {
+  init.mockClear();
+  vi.stubEnv('NEXT_PUBLIC_VERCEL_ENV', 'preview');
+  try {
+    vi.resetModules();
+    await import('../../instrumentation-client');
+    expect(init).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
