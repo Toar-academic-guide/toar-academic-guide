@@ -18,6 +18,10 @@ import ThresholdAlertCta from '@/components/ThresholdAlertCta';
 
 export const revalidate = 3600;
 
+export async function generateStaticParams() {
+  return [];
+}
+
 interface InstitutionPageProps {
   params: Promise<{ institutionId: string }>;
 }
