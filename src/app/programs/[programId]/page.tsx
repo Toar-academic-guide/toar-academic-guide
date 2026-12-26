@@ -114,6 +114,10 @@ const nursingRelatedSubjects = new Set(['medicine', 'physiotherapy', 'occupation
 
 export const revalidate = 3600;
 
+export async function generateStaticParams() {
+  return [];
+}
+
 interface ProgramPageProps {
   params: Promise<{ programId: string }>;
 }
