@@ -154,10 +154,13 @@ export default function Page() {
               </table>
             </div>
             <p>
-              צה״ל ממליץ להיבחן כבר במועד דצמבר <bdi dir="ltr">2026</bdi> (
-              <bdi dir="ltr">4 ו־6.12.2026</bdi>; ההרשמה אליו נסגרה ב־
-              <bdi dir="ltr">14.10.2026</bdi>).{' '}
-              <Link href="/psychometric-dates">לוח מועדי הפסיכומטרי המלא</Link>
+              <strong>
+                נבחנתם בדצמבר <bdi dir="ltr">2026</bdi>?
+              </strong>{' '}
+              הציונים צפויים ב־<bdi dir="ltr">20.1.2027</bdi>, ומעבירים אותם למיטב עד{' '}
+              <bdi dir="ltr">28.02.2027</bdi>. <strong>עוד לא נבחנתם?</strong> נרשמים למועד אפריל (
+              <bdi dir="ltr">18–19.4.2027</bdi>) עד <bdi dir="ltr">10.2.2027</bdi>. זה המועד האחרון
+              שנחשב לעתודה. <Link href="/psychometric-dates">לוח מועדי הפסיכומטרי המלא</Link>
             </p>
           </section>
 
