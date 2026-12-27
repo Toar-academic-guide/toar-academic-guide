@@ -18,6 +18,19 @@ it('renders the 2027–2028 booklet values and complete selected-major tables', 
   }
   expect(main.textContent).not.toMatch(/28\.02\.26(?!\d)|28\.02\.2026|מובטח/);
   expect(main.textContent).not.toMatch(/נבדק\s*\d|17\.11\.2026/);
+  const timelineNote = main.querySelector('section[aria-labelledby="timeline"] > p');
+  expect(timelineNote?.textContent).toBe(
+    'נבחנתם בדצמבר 2026? הציונים צפויים ב־20.1.2027, ומעבירים אותם למיטב עד 28.02.2027. עוד לא נבחנתם? נרשמים למועד אפריל (18–19.4.2027) עד 10.2.2027. זה המועד האחרון שנחשב לעתודה. לוח מועדי הפסיכומטרי המלא',
+  );
+  expect(
+    Array.from(timelineNote?.querySelectorAll('strong') ?? []).map((el) => el.textContent),
+  ).toEqual(['נבחנתם בדצמבר 2026?', 'עוד לא נבחנתם?']);
+  expect(
+    within(timelineNote as HTMLElement)
+      .getByRole('link', { name: 'לוח מועדי הפסיכומטרי המלא' })
+      .getAttribute('href'),
+  ).toBe('/psychometric-dates');
+  expect(main.textContent).not.toMatch(/צה״ל ממליץ להיבחן|4 ו־6\.12\.2026|14\.10\.2026|לפי מאל״ו/);
   const tables = within(main).getAllByRole('table');
   expect(tables).toHaveLength(3);
   expect(tables[0].querySelectorAll('tbody tr')).toHaveLength(8);

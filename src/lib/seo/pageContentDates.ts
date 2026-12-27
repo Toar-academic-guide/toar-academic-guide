@@ -6,7 +6,7 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/': '2026-11-11',
   '/about': '2026-11-15',
   '/amirnet': '2026-11-19',
-  '/atuda': '2026-11-19',
+  '/atuda': '2026-12-27',
   '/calculator': '2026-12-16',
   '/institutions': '2026-11-19',
   '/institutions/openu': '2026-11-19',
