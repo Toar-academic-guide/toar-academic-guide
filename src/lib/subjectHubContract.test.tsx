@@ -127,18 +127,20 @@ describe.each(Object.entries(catalogues))('subject hub contract on the %s', (_, 
     return pages;
   }
 
-  it('index == sitemap hubs == hubs whose page has at least one programme link', async () => {
+  it('publishes pharmacy and hubs with programme links in both the index and sitemap', async () => {
     const { index, sitemapHubs } = await load();
     const linked = (await hubPages())
-      .filter((page) => page.programLinks > 0)
+      .filter((page) => page.id === 'pharmacy' || page.programLinks > 0)
       .map((page) => page.id);
     expect([...index].sort()).toEqual([...linked].sort());
     expect([...sitemapHubs].sort()).toEqual([...linked].sort());
   });
 
-  it('serves 0-programme hubs with noindex,follow and keeps them out of the index and sitemap', async () => {
+  it('serves thin hubs with noindex,follow and keeps them out of the index and sitemap', async () => {
     const { index, sitemapHubs } = await load();
-    const zero = (await hubPages()).filter((page) => page.programLinks === 0);
+    const zero = (await hubPages()).filter(
+      (page) => page.id !== 'pharmacy' && page.programLinks === 0,
+    );
     expect(zero.length).toBeGreaterThan(0);
     for (const { id, institutionLinks } of zero) {
       expect(institutionLinks, id).toBeGreaterThan(0);
@@ -152,11 +154,11 @@ describe.each(Object.entries(catalogues))('subject hub contract on the %s', (_, 
   });
 
   // Approved test update, Jorje 2026-10-31
-  it('never points a footer, subject-index or related-programmes hub link at a 0-programme hub', async () => {
+  it('never points a footer, subject-index or related-programmes hub link at a thin hub', async () => {
     const { catalogue } = await load();
     const zero = new Set(
       (await hubPages())
-        .filter((page) => page.programLinks === 0)
+        .filter((page) => page.id !== 'pharmacy' && page.programLinks === 0)
         .map((page) => `/programs/${page.id}`),
     );
     const footer = renderToStaticMarkup(

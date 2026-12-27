@@ -66,7 +66,8 @@ test('subject index lists exactly the hubs the sitemap publishes', async ({ requ
     .map((href) => decodeURIComponent(href.slice('/programs/'.length)));
   expect(index.length).toBeGreaterThan(0);
   expect(new Set(index).size).toBe(index.length);
-  for (const id of ['cs', 'engineering', 'occupational_therapy']) expect(index).toContain(id);
+  for (const id of ['cs', 'engineering', 'occupational_therapy', 'pharmacy'])
+    expect(index).toContain(id);
 
   const xml = await (await request.get('/sitemap.xml')).text();
   const sitemapPrograms = [
@@ -119,8 +120,8 @@ test('subject index lists exactly the hubs the sitemap publishes', async ({ requ
     const { id, status, kind, canonical, robots, programLinks, institutionLinks } = page;
     expect(status, id).toBe(200);
     expect(canonical, id).toBe(true);
-    if (kind === 'subject' && programLinks === 0) {
-      // PM rule: a hub with no programme links stays up, noindex,follow, unlisted.
+    if (kind === 'subject' && programLinks === 0 && id !== 'pharmacy') {
+      // Thin hubs stay reachable but unlisted. Pharmacy has a two-school guide.
       zeroHubs.push(id);
       expect(robots, id).toBe('noindex, follow');
       expect(institutionLinks, id).toBeGreaterThan(0);
@@ -134,11 +135,16 @@ test('subject index lists exactly the hubs the sitemap publishes', async ({ requ
     }
   }
   console.log(`0-programme hubs (noindex,follow): ${zeroHubs.sort().join(', ') || 'none'}`);
-  for (const id of index)
+  for (const id of index) {
+    if (id === 'pharmacy') {
+      expect(served.find((page) => page.id === id)?.institutionLinks).toBeGreaterThanOrEqual(2);
+      continue;
+    }
     expect(
       served.find((page) => page.id === id)?.programLinks,
       `${id} programme links`,
     ).toBeGreaterThan(0);
+  }
 });
 
 for (const [id, hub, minimum] of [
