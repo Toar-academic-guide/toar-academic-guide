@@ -49,7 +49,7 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/programs/communication_disorders': '2026-11-18',
   '/programs/complementary_medicine': '2026-11-18',
   '/programs/computational_bio': '2026-11-18',
-  '/programs/criminology': '2026-11-18',
+  '/programs/criminology': '2026-12-29',
   '/programs/cs': '2026-12-16',
   '/programs/cs_information_systems': '2026-11-18',
   '/programs/culinary': '2026-11-18',
