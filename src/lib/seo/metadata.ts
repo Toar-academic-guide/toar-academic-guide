@@ -1,4 +1,5 @@
 import { institutionAdmissions } from '@/lib/institutionAdmissions';
+import { PREP_CHILD_DESCRIPTIONS } from '@/lib/prepGuide';
 import fineArtsGuide from '@/data/fineArtsGuide.json';
 import type { Metadata } from 'next';
 import { cache } from 'react';
@@ -345,15 +346,20 @@ export async function buildProgramMetadata(id: string): Promise<Metadata> {
     possibleCalculatorInstitutions.some((institution) =>
       canLinkToSekhemCalculator(data.program, institution.id, offerings),
     );
-  return pageMetadata(
+  const prepDescription = PREP_CHILD_DESCRIPTIONS[id];
+  const base = pageMetadata(
     titleForCalculatorSupport(title, hasCalculator),
-    id === 'business'
-      ? `מנהל עסקים ב-${data.institutions.length} מוסדות לימוד: תנאי קבלה לפי בגרות ופסיכומטרי, מסלולים לבני 30+ ובדיקת סיכויי קבלה בחינם ב-MyWay.`
-      : descriptionFor(
-          `${offering}${hasCollision ? `, מסלול ${withBet(data.program.category)}` : ''}`,
-          hasCalculator,
-        ),
+    prepDescription ??
+      (id === 'business'
+        ? `מנהל עסקים ב-${data.institutions.length} מוסדות לימוד: תנאי קבלה לפי בגרות ופסיכומטרי, מסלולים לבני 30+ ובדיקת סיכויי קבלה בחינם ב-MyWay.`
+        : descriptionFor(
+            `${offering}${hasCollision ? `, מסלול ${withBet(data.program.category)}` : ''}`,
+            hasCalculator,
+          )),
     canonicalProgramPath(id),
     await isIndexableProgram(canonicalProgramId(id)),
   );
+  return prepDescription
+    ? { ...base, twitter: { ...base.twitter, description: prepDescription } }
+    : base;
 }

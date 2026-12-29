@@ -1,22 +1,22 @@
 import Link from 'next/link';
-import { PREP_ROWS } from '@/lib/prepGuide';
+import {
+  PREP_ENGINEERING_ANSWER,
+  PREP_ENGINEERING_TRACKS,
+  PREP_FAQS,
+  PREP_HUB_ANSWER,
+  PREP_ROWS,
+} from '@/lib/prepGuide';
 
 export const prepFundingUrl =
   'https://www.hachvana.mod.gov.il/MainEducation/TwelveYearsStudies/Pages/PreAcademic.aspx';
 
-const prepQuestion = 'האם מכינה מחליפה בגרות או פסיכומטרי?';
-const prepAnswer =
-  'זה תלוי במכינה. בטבלה מופיע לכל מכינה מה התעודה שלה מחליפה והאם נדרש פסיכומטרי כדי להיכנס אליה.';
-
 export const prepFaqLd = {
   '@type': 'FAQPage',
-  mainEntity: [
-    {
-      '@type': 'Question',
-      name: prepQuestion,
-      acceptedAnswer: { '@type': 'Answer', text: prepAnswer },
-    },
-  ],
+  mainEntity: PREP_FAQS.map(({ question, answer }) => ({
+    '@type': 'Question',
+    name: question,
+    acceptedAnswer: { '@type': 'Answer', text: answer },
+  })),
 };
 
 export default function PrepGuide({ programIds }: { programIds: string[] }) {
@@ -29,11 +29,7 @@ export default function PrepGuide({ programIds }: { programIds: string[] }) {
         <h1 className="text-3xl font-black sm:text-4xl">
           מכינה קדם־אקדמית: מה כל מכינה מחליפה, ומה צריך כדי להיכנס
         </h1>
-        <p className="mt-4 max-w-3xl leading-7 text-slate-700">
-          מכינה קדם־אקדמית יכולה לפתוח דרך לתואר גם בלי תעודת בגרות מלאה. בטבלה תוכלו להשוות מה
-          התעודה מחליפה, מה נדרש כדי להיכנס למכינה, לאילו תחומים היא מיועדת וכמה זמן היא נמשכת, לפי
-          המידע שפרסם כל מוסד.
-        </p>
+        <p className="mt-4 max-w-3xl leading-7 text-slate-700">{PREP_HUB_ANSWER}</p>
       </div>
       <section
         aria-labelledby="prep-comparison"
@@ -100,6 +96,36 @@ export default function PrepGuide({ programIds }: { programIds: string[] }) {
           </table>
         </div>
       </section>
+      <section aria-labelledby="engineering" className="max-w-4xl">
+        <h2 id="engineering" className="scroll-mt-24 text-2xl font-bold">
+          מכינה להנדסה
+        </h2>
+        <p className="mt-4 leading-7 text-slate-700">{PREP_ENGINEERING_ANSWER}</p>
+        <ul className="mt-4 list-disc space-y-3 pr-5 leading-7 text-slate-700">
+          {PREP_ENGINEERING_TRACKS.map((track) => (
+            <li key={track.href}>
+              <Link
+                href={track.href}
+                className="font-semibold text-[#6554b8] underline underline-offset-2"
+              >
+                {track.anchor}
+              </Link>
+              {': '}
+              {track.detail}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 leading-7 text-slate-700">
+          רוצים לדעת באיזה תואר להמשיך? גלו את{' '}
+          <Link
+            href="/programs/engineering"
+            className="font-semibold text-[#6554b8] underline underline-offset-2"
+          >
+            תחומי לימודי ההנדסה והמוסדות שמציעים אותם
+          </Link>
+          .
+        </p>
+      </section>
       <section aria-labelledby="prep-funding" className="max-w-4xl">
         <h2 id="prep-funding" className="text-2xl font-bold">
           סיוע במימון המכינה
@@ -134,11 +160,15 @@ export default function PrepGuide({ programIds }: { programIds: string[] }) {
       </section>
       <section aria-labelledby="prep-faq">
         <h2 id="prep-faq" className="text-2xl font-bold">
-          שאלה נפוצה
+          שאלות נפוצות על מכינות קדם־אקדמיות
         </h2>
-        <dl className="mt-4 max-w-3xl space-y-2 leading-7">
-          <dt className="font-semibold">{prepQuestion}</dt>
-          <dd className="text-slate-700">{prepAnswer}</dd>
+        <dl className="mt-4 max-w-3xl space-y-4 leading-7">
+          {PREP_FAQS.map(({ question, answer }) => (
+            <div key={question} className="space-y-1">
+              <dt className="font-semibold">{question}</dt>
+              <dd className="text-slate-700">{answer}</dd>
+            </div>
+          ))}
         </dl>
       </section>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
