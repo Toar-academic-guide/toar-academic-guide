@@ -175,7 +175,7 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/programs/tlvyaffo_economics': '2026-11-19',
   '/programs/visual_comm': '2026-11-18',
   '/programs/youth_advancement': '2026-11-18',
-  '/psychometric-accommodations': '2026-11-19',
+  '/psychometric-accommodations': '2026-12-29',
   '/psychometric-dates': '2026-12-16',
   '/psychometric-two-domain': '2026-12-16',
   '/sekhem-calculator': '2026-12-16',

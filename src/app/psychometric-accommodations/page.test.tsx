@@ -60,7 +60,7 @@ it('separates available and excluded accommodations and shows only published ope
   const options = screen.getByRole('region', { name: 'אילו התאמות אפשר לקבל' });
   const [available, excluded] = within(options).getAllByRole('list');
   expect(within(available).getAllByRole('listitem')).toHaveLength(11);
-  expect(available.textContent).toContain('תוספת זמן בחלק מהבחינה או בכולה');
+  expect(available.textContent).toContain('תוספת זמן (הארכת זמן) בחלק מהבחינה או בכולה');
   expect(available.textContent).toContain('השמעת חלק מן הבחינה או כולה');
   expect(
     within(excluded)
@@ -104,6 +104,9 @@ it.each([
       screen.getByText(`עד מתי מגישים בקשה להתאמות למועד ${month}?`).nextElementSibling
         ?.textContent,
     ).toContain(`עד ${next},`);
+    expect(
+      screen.getByText('איך מקבלים הארכת זמן בפסיכומטרי?').nextElementSibling?.textContent,
+    ).toContain(`למועד ${month} מגישים עד ${next}.`);
     expect(generateMetadata().description).toContain(month);
   },
 );
@@ -114,22 +117,33 @@ it('keeps general guidance without an empty table once the final deadline passes
   expect(screen.queryByRole('table')).toBeNull();
   expect(screen.getByRole('main').textContent).not.toContain('12.7.2027');
   expect(screen.getByText('עד מתי מגישים בקשה להתאמות בפסיכומטרי?')).toBeTruthy();
+  expect(screen.getByText('איך מקבלים הארכת זמן בפסיכומטרי?').nextElementSibling?.textContent).toBe(
+    'מגישים למאל״ו בקשה להתאמות עם אבחון או מסמך עדכני. הארכת זמן (בלשון מאל״ו: תוספת זמן) ניתנת בחלק מהבחינה או בכולה, לפי הקושי המתועד שלכם.',
+  );
   expect(generateMetadata().description).not.toContain('2027');
 });
 
-it('keeps a single FAQPage identical to the eight visible questions and answers', () => {
+it('keeps a single FAQPage identical to the nine visible questions and answers', () => {
   const { container } = render(<Page />);
   const faqs = Array.from(container.querySelectorAll('script[type="application/ld+json"]'))
     .flatMap((script) => JSON.parse(script.textContent!)['@graph'])
     .filter((entity) => entity['@type'] === 'FAQPage');
   expect(faqs).toHaveLength(1);
   const [faq] = faqs;
-  expect(faq.mainEntity).toHaveLength(8);
+  expect(faq.mainEntity).toHaveLength(9);
   expect(faq.mainEntity[0].acceptedAnswer.text).toContain('לאבחון מת״ל עדכני אין צורך בשאלון');
   expect(faq.mainEntity[5].name).toBe('עד מתי מגישים בקשה להתאמות למועד אפריל 2027?');
   expect(faq.mainEntity[5].acceptedAnswer.text).toContain('עד 10.2.2027, יום סיום ההרשמה למועד.');
   expect(faq.mainEntity[6].acceptedAnswer.text).toContain('בלי פירוט סוג הלקות');
   expect(faq.mainEntity[7].acceptedAnswer.text).toContain('לא אוטומטית');
+  expect(faq.mainEntity[8]).toEqual({
+    '@type': 'Question',
+    name: 'איך מקבלים הארכת זמן בפסיכומטרי?',
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: 'מגישים למאל״ו בקשה להתאמות עם אבחון או מסמך עדכני. הארכת זמן (בלשון מאל״ו: תוספת זמן) ניתנת בחלק מהבחינה או בכולה, לפי הקושי המתועד שלכם. למועד אפריל 2027 מגישים עד 10.2.2027.',
+    },
+  });
   const visible = Array.from(container.querySelectorAll('section[aria-labelledby="faq"] div'));
   expect(faq.mainEntity).toEqual(
     visible.map((item) => ({
@@ -143,7 +157,7 @@ it('keeps a single FAQPage identical to the eight visible questions and answers'
 it('sets the exact search metadata and self-canonical URL', () => {
   const metadata = generateMetadata();
   expect(metadata.title).toEqual({
-    absolute: 'התאמות בפסיכומטרי (הקלות): מה מקבלים, אבחון ועד מתי מגישים | MyWay',
+    absolute: 'התאמות בפסיכומטרי (הקלות, הארכת זמן): מה מקבלים ועד מתי מגישים | MyWay',
   });
   expect(metadata.description).toBe(
     'תוספת זמן, מפע״ם, השמעת הבחינה, מחשבון ועוד: אילו התאמות מאל״ו מאשר, איזה אבחון צריך, ועד מתי מגישים לכל מועד, כולל אפריל 2027.',
