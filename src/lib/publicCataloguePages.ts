@@ -12,6 +12,7 @@ import { isInstitutionCategory } from '@/data/degrees/institutionProgrammeIdenti
 import { isSourcedCollegeProgrammeId } from '@/data/degrees/collegeProgrammes';
 import { catalogueSubjectName } from '@/data/institutionSubjects';
 import { applyCatalogueContentRepair } from '@/data/admissions/catalogueContentRepair';
+import { applyFashionCopy } from '@/data/fashionGuide';
 import { institutionProgramName } from '@/lib/institutionProgramName';
 import { BATCH_C_CATALOGUE_FALLBACK_PROGRAM_IDS } from '@/lib/admissionsEvaluationProgram';
 import { canonicalInstitutionId } from '@/data/institutionAliases';
@@ -114,7 +115,7 @@ export const loadPublicCatalogue = cache(async () => {
     ...(programs.meta?.catalogueSource === 'static'
       ? staticDetailPages.filter((page) => !currentProgramIds.has(page.id))
       : []),
-  ];
+  ].map((program) => applyFashionCopy(program));
   const allInstitutions = [
     ...institutions.data,
     ...PUBLIC_INSTITUTIONS.filter((legacy) => !currentInstitutionIds.has(legacy.id)),

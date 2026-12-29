@@ -28,18 +28,28 @@ beforeEach(() => {
   });
 });
 
+function resolvedTitle(metadata: Metadata): { raw: string; full: string } {
+  if (typeof metadata.title === 'string') {
+    return { raw: metadata.title, full: `${metadata.title} | MyWay` };
+  }
+  if (metadata.title && typeof metadata.title === 'object' && 'absolute' in metadata.title) {
+    return { raw: metadata.title.absolute, full: metadata.title.absolute };
+  }
+  throw new Error('Expected string or absolute metadata title');
+}
+
 function assertLimits(metadata: Metadata, canonical: string) {
-  expect(typeof metadata.title).toBe('string');
-  expect(`${metadata.title} | MyWay`.length).toBeLessThanOrEqual(62);
+  const title = resolvedTitle(metadata);
+  expect(title.full.length).toBeLessThanOrEqual(62);
   expect(metadata.description).toBeTruthy();
   expect(metadata.description!.length).toBeLessThanOrEqual(160);
   const economicsComparison =
     canonical === '/programs/economics' &&
-    metadata.title === 'לימודי כלכלה 2027: תנאי קבלה, סכם והשוואה בין מוסדות';
+    title.raw === 'לימודי כלכלה 2027: תנאי קבלה, סכם והשוואה בין מוסדות';
   const politicalScienceComparison =
     canonical === '/programs/political_science' &&
-    metadata.title === 'לימודי מדע המדינה וממשל: תנאי קבלה וסיכויי קבלה';
-  for (const text of [metadata.title, metadata.description]) {
+    title.raw === 'לימודי מדע המדינה וממשל: תנאי קבלה וסיכויי קבלה';
+  for (const text of [title.raw, metadata.description]) {
     if (canonical.startsWith('/institutions/')) {
       expect(text).not.toMatch(/מצרף|composite/i);
     } else {
@@ -56,10 +66,7 @@ function assertLimits(metadata: Metadata, canonical: string) {
   }
   expect(metadata.alternates).toEqual({ canonical });
   expect(metadata.openGraph).toMatchObject({
-    title:
-      economicsComparison || politicalScienceComparison
-        ? `${metadata.title} | MyWay`
-        : metadata.title,
+    title: economicsComparison || politicalScienceComparison ? `${title.raw} | MyWay` : title.raw,
     description: metadata.description,
     url: canonical,
   });
@@ -269,7 +276,7 @@ describe('admission search templates', () => {
         generated.map(({ id }) => generateMetadata({ params: Promise.resolve({ programId: id }) })),
       )),
     ];
-    const titles = metadata.map((item) => `${item.title} | MyWay`);
+    const titles = metadata.map((item) => resolvedTitle(item).full);
     expect(new Set(titles).size).toBe(titles.length);
     const descriptions = metadata.map((item) => item.description);
     expect(new Set(descriptions).size).toBe(descriptions.length);

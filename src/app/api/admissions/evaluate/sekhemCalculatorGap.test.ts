@@ -122,7 +122,7 @@ describe('#320 request-shape compatibility at 12fd33f', () => {
   });
 
   it.each([
-    ['static', gapPrograms, 21],
+    ['static', gapPrograms, 22],
     ['saved audit', savedGapPrograms, 27],
   ] as const)(
     'enumerates every %s Haifa pair and returns the honest note without a composite ask',
@@ -132,7 +132,7 @@ describe('#320 request-shape compatibility at 12fd33f', () => {
       for (const row of haifa) {
         const { result, fetcher } = await gapEvaluate(row, 'haifa');
         expect(result.score, row.id).toBeUndefined();
-        if (row.id === 'haifa_fine_arts') {
+        if (row.id === 'haifa_fine_arts' || row.id === 'haifa_fashion') {
           expect(result).toMatchObject({ kind: 'requirements_only', decision: 'unknown' });
           expect(result.threshold).toBeUndefined();
           expect(result.requiredInputs ?? []).toEqual([]);

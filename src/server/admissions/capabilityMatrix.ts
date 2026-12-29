@@ -754,7 +754,7 @@ export function buildAdmissionsCapabilityMatrix(args: {
   return program.linkedInstitutionIds.map((institutionId) => {
     // These three sourced display records have no verified evaluator formula.
     // Do not request another Haifa route's inputs or inherit university-wide gates.
-    if (isSourcedFineArtsProgrammeId(program.id)) {
+    if (isSourcedFineArtsProgrammeId(program.id) || program.id === 'haifa_fashion') {
       return { institutionId, capability: 'requirements_only' };
     }
     const pairId = `${program.id}__${institutionId}`;

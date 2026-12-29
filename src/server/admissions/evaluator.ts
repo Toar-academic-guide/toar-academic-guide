@@ -380,7 +380,7 @@ async function evaluateCapabilityEntries(args: {
     }
 
     let input = args.input;
-    if (isSourcedFineArtsProgrammeId(program.id)) {
+    if (isSourcedFineArtsProgrammeId(program.id) || program.id === 'haifa_fashion') {
       results[index] = evaluateNonExactResult({ input, program, institution, entry });
       continue;
     }
@@ -2284,6 +2284,7 @@ function evaluateNonExactResult(args: {
   const evidenceRecord =
     isSourcedCollegeProgrammeId(program.id) ||
     isSourcedFineArtsProgrammeId(program.id) ||
+    program.id === 'haifa_fashion' ||
     ISSUE_370_LINK_ONLY_PROGRAM_IDS.has(program.id)
       ? undefined
       : (entry.evidence ?? getMondayAdmissionEvidenceByCatalogueInstitutionId(institution.id)[0]);
