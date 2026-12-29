@@ -7,12 +7,10 @@ import type {
   AdmissionsEvaluationResult,
 } from '../src/types/admissionsEvaluation';
 
-const title = 'מחשבון סכם וממוצע בגרות לפי מוסד | MyWay';
+const title = 'מחשבון סכם וממוצע בגרות 2027 (כולל פסיכומטרי דו־תחומי) | MyWay';
 const canonical = 'https://findmyway.co.il/sekhem-calculator';
 const description =
-  // Approved test update, Jorje 2026-10-29: meta no-overclaim
-  // Approved copy update, Amit via Jorje 2026-10-29 (sales-copy rows Extra)
-  'חשבו סכם וממוצע בגרות לפי המוסד בתוכניות הנתמכות, מציוני המקצועות והפסיכומטרי שלכם. השוו לסף הקבלה.';
+  'חשבו סכם וממוצע בגרות לתשפ״ז–תשפ״ח לפי מוסד ותוכנית — כולל תמיכה בפסיכומטרי הדו־תחומי החדש ובשקלול אנגלית בטכניון. חינם וללא הרשמה.';
 const noScoreLine = 'בחלק מהמוסדות נבדקים תנאי קבלה בלי חישוב סכם.';
 const kidumText = 'מסלול ראויים לקידום';
 const compositeInput = /סכם|מתואם|מצרף|ציון משוקלל|sekhem|sekem|composite|weighted.?score/i;

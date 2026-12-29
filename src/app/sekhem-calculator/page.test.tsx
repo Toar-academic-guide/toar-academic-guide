@@ -138,13 +138,16 @@ it('renders an indexable public calculator with absolute title and canonical met
   expect(screen.getByRole('link', { name: 'ספי הקבלה להנדסת חשמל' }).getAttribute('href')).toBe(
     '/programs/ee',
   );
-  expect(metadata.title).toEqual({ absolute: 'מחשבון סכם וממוצע בגרות לפי מוסד | MyWay' });
+  expect(metadata.title).toEqual({
+    absolute: 'מחשבון סכם וממוצע בגרות 2027 (כולל פסיכומטרי דו־תחומי) | MyWay',
+  });
   expect(metadata.alternates?.canonical).toBe('https://findmyway.co.il/sekhem-calculator');
   expect(metadata.description).toBe(
-    // Approved test update, Jorje 2026-10-29: meta no-overclaim
-    // Approved copy update, Amit via Jorje 2026-10-29 (sales-copy rows Extra)
-    'חשבו סכם וממוצע בגרות לפי המוסד בתוכניות הנתמכות, מציוני המקצועות והפסיכומטרי שלכם. השוו לסף הקבלה.',
+    'חשבו סכם וממוצע בגרות לתשפ״ז–תשפ״ח לפי מוסד ותוכנית — כולל תמיכה בפסיכומטרי הדו־תחומי החדש ובשקלול אנגלית בטכניון. חינם וללא הרשמה.',
   );
+  expect(metadata.openGraph?.title).toBe((metadata.title as { absolute: string }).absolute);
+  expect(metadata.twitter?.title).toBe((metadata.title as { absolute: string }).absolute);
+  expect(metadata.twitter?.description).toBe(metadata.description);
 });
 it('uses the same estimate description without formula claims in metadata and Open Graph', () => {
   expect(metadata.description).not.toContain('לפי נוסחאות');
