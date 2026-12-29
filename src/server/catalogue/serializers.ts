@@ -311,6 +311,7 @@ export function serializeProgramRow(args: {
       'jerusalem_academy_dance',
       'rubin_classical',
       'bezalel_graphic_design',
+      'medicine',
     ].includes(program.id) || ISSUE_370_REPAIR_IDS.has(program.id)
       ? applyHaifaOfficialUrls(applyCatalogueContentRepair(serialized))
       : applyHaifaOfficialUrls(serialized);

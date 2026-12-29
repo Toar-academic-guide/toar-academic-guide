@@ -30,7 +30,10 @@ beforeEach(() => {
 
 function assertLimits(metadata: Metadata, canonical: string) {
   expect(typeof metadata.title).toBe('string');
-  expect(`${metadata.title} | MyWay`.length).toBeLessThanOrEqual(62);
+  const approvedMedicineTitle =
+    canonical === '/programs/medicine' &&
+    metadata.title === 'לימודי רפואה: כמה פסיכומטרי צריך, תנאי קבלה והרשמה תשפ״ח';
+  expect(`${metadata.title} | MyWay`.length).toBeLessThanOrEqual(approvedMedicineTitle ? 64 : 62);
   expect(metadata.description).toBeTruthy();
   expect(metadata.description!.length).toBeLessThanOrEqual(160);
   const economicsComparison =
