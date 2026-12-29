@@ -8,7 +8,7 @@ import { metadata } from './page';
 describe('homepage search metadata', () => {
   it('sets the calculator title locally with the brand suffix exactly once', () => {
     expect(metadata.title).toEqual({
-      absolute: 'מחשבון סיכויי קבלה לתואר לפי בגרות ופסיכומטרי | MyWay',
+      absolute: 'מחשבון סיכויי קבלה לתואר 2027 לפי בגרות ופסיכומטרי | MyWay',
     });
     expect(String((metadata.title as { absolute: string }).absolute).length).toBeLessThanOrEqual(
       62,
@@ -30,6 +30,9 @@ describe('homepage search metadata', () => {
     expect(metadata.openGraph).toMatchObject({
       title: (metadata.title as { absolute: string }).absolute,
       description: metadata.description,
+    });
+    expect(metadata.twitter).toMatchObject({
+      title: (metadata.title as { absolute: string }).absolute,
     });
     expect(metadata.metadataBase).toBeNull();
     expect(metadata.alternates).toEqual({ canonical: 'https://findmyway.co.il/' });

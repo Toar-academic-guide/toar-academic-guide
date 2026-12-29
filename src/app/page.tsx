@@ -4,7 +4,7 @@ import JsonLd from '@/components/seo/JsonLd';
 import { webApplicationLd } from '@/lib/seo/jsonLd';
 import { absoluteUrl } from '@/lib/site';
 
-const title = 'מחשבון סיכויי קבלה לתואר לפי בגרות ופסיכומטרי | MyWay';
+const title = 'מחשבון סיכויי קבלה לתואר 2027 לפי בגרות ופסיכומטרי | MyWay';
 const description =
   'בדיקת סיכויי קבלה לתואר לפי בגרות ופסיכומטרי עם מחשבון סיכויי קבלה בחינם לסטודנטים.';
 
@@ -24,6 +24,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
+    title,
     images: [
       {
         url: absoluteUrl('/opengraph-image.png'),
