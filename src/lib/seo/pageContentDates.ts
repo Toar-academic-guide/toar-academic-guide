@@ -150,7 +150,7 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/programs/sociology': '2026-11-18',
   '/programs/softwareeng': '2026-11-19',
   '/programs/sound_eng': '2026-11-18',
-  '/programs/special_early_childhood': '2026-12-16',
+  '/programs/special_early_childhood': '2026-12-29',
   '/programs/special_education': '2026-12-16',
   '/programs/statistics': '2026-11-18',
   '/programs/tau_biology': '2026-11-19',
