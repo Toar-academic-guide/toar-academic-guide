@@ -16,9 +16,9 @@ import { shareCards, socialMetadata } from '@/lib/seo/shareCards';
 import { absoluteUrl } from '@/lib/site';
 import { isMedicineAcademicPair } from '@/lib/medicineAcademicInputs';
 
-const title = 'מחשבון סכם וממוצע בגרות לפי מוסד | MyWay';
+const title = 'מחשבון סכם וממוצע בגרות 2027 (כולל פסיכומטרי דו־תחומי) | MyWay';
 const description =
-  'חשבו סכם וממוצע בגרות לפי המוסד בתוכניות הנתמכות, מציוני המקצועות והפסיכומטרי שלכם. השוו לסף הקבלה.';
+  'חשבו סכם וממוצע בגרות לתשפ״ז–תשפ״ח לפי מוסד ותוכנית — כולל תמיכה בפסיכומטרי הדו־תחומי החדש ובשקלול אנגלית בטכניון. חינם וללא הרשמה.';
 const canonical = absoluteUrl('/sekhem-calculator');
 
 const faq: {
