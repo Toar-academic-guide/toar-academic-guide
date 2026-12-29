@@ -219,6 +219,16 @@ export default async function Page({
               ))}
             </tbody>
           </table>
+          <p className="text-(--text-body)">
+            רוצים לשפר ציון בגרות? כאן תמצאו{' '}
+            <Link
+              href="/bagrut-improvement"
+              className="font-semibold text-[#6554b8] underline underline-offset-4"
+            >
+              איך נרשמים לשיפור בגרות למועד קיץ 2027
+            </Link>
+            .
+          </p>
         </section>
         <section className="mt-10 space-y-4 leading-7" aria-labelledby="sekhem-improvement-title">
           <h2 id="sekhem-improvement-title" className="text-xl font-semibold">

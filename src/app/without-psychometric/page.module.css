@@ -148,6 +148,11 @@
 .routes a {
   margin-top: auto;
 }
+.routes p a {
+  display: inline;
+  min-height: 0;
+  margin-top: 0;
+}
 .routes h3,
 .accommodations h3 {
   font-size: 18px;
