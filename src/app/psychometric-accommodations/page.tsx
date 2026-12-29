@@ -7,7 +7,7 @@ import { formatPsychometricDate, getSittingStatuses } from '@/lib/psychometricDa
 import { absoluteUrl, SITE_NAME } from '@/lib/site';
 import styles from './page.module.css';
 
-const title = 'התאמות בפסיכומטרי (הקלות): מה מקבלים, אבחון ועד מתי מגישים | MyWay';
+const title = 'התאמות בפסיכומטרי (הקלות, הארכת זמן): מה מקבלים ועד מתי מגישים | MyWay';
 const canonical = absoluteUrl('/psychometric-accommodations');
 
 // Only these sittings have a published accommodation deadline matching registration close.
@@ -103,6 +103,10 @@ export default function Page() {
       answer:
         'לא אוטומטית. הבחינה הפסיכומטרית שונה מבחינות הבגרות, ומאל״ו מחליט על ההתאמות בה בנפרד.',
     },
+    {
+      question: 'איך מקבלים הארכת זמן בפסיכומטרי?',
+      answer: `מגישים למאל״ו בקשה להתאמות עם אבחון או מסמך עדכני. הארכת זמן (בלשון מאל״ו: תוספת זמן) ניתנת בחלק מהבחינה או בכולה, לפי הקושי המתועד שלכם.${month && deadline ? ` למועד ${month} מגישים עד ${deadline}.` : ''}`,
+    },
   ];
   return (
     <WayPageShell className={styles.shell}>
@@ -149,7 +153,7 @@ export default function Page() {
               <li>גיליון תשובות מוגדל</li>
               <li>השמעת חלק מן הבחינה או כולה</li>
               <li>שימוש במחשבון לביצוע ארבע פעולות חשבון</li>
-              <li>תוספת זמן בחלק מהבחינה או בכולה</li>
+              <li>תוספת זמן (הארכת זמן) בחלק מהבחינה או בכולה</li>
               <li>הקלדת מטלת הכתיבה</li>
               <li>
                 תנאים פיזיים המתאימים למגבלה גופנית: למשל, בחינה על גבי שולחן או שימוש בעזרים המקלים
