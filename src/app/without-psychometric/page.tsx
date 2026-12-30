@@ -172,6 +172,11 @@ export default async function WithoutPsychometricPage() {
                             route.programId === 'bgu_business') && (
                             <Link href="/programs/economics">השוואת מוסדות לכלכלה</Link>
                           )}
+                          {route.institutionId === 'haifa' && route.programme === 'אדריכלות' && (
+                            <Link href="/programs/architecture#faq">
+                              אדריכלות בלי פסיכומטרי באוניברסיטת חיפה
+                            </Link>
+                          )}
                           {calculator && (
                             <Link
                               href={`/sekhem-calculator?program=${encodeURIComponent(program.id)}`}

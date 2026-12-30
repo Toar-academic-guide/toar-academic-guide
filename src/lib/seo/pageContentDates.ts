@@ -18,7 +18,7 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/programs/afeka_ee': '2026-12-16',
   '/programs/ai_education': '2026-11-18',
   '/programs/animation': '2026-11-18',
-  '/programs/architecture': '2026-11-18',
+  '/programs/architecture': '2026-12-30',
   '/programs/ariel_ee': '2026-12-16',
   '/programs/art_education': '2026-12-16',
   '/programs/art_teaching': '2026-12-16',
@@ -182,5 +182,5 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/sekhem-calculator': '2026-12-16',
   '/threshold-alerts': '2026-11-23',
   '/transfer': '2026-11-19',
-  '/without-psychometric': '2026-12-16',
+  '/without-psychometric': '2026-12-30',
 };
