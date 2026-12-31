@@ -20,6 +20,8 @@ export interface EducationHub {
   tableTitle: string;
   rows: EducationRow[];
   faq: [question: string, answer: string][];
+  relatedLinks?: [href: string, label: string][];
+  includeAllRowsInItemList?: boolean;
 }
 
 const beitBerl = {
@@ -264,8 +266,83 @@ const nonFormal: EducationHub = {
   ],
 };
 
+const specialEarlyChildhood: EducationHub = {
+  subject: 'חינוך מיוחד בגיל הרך',
+  title: 'חינוך מיוחד בגיל הרך: תואר B.Ed. ותנאי קבלה בלי פסיכומטרי',
+  description:
+    'רוצים לעבוד בגני ילדים בחינוך המיוחד? השוו תנאי קבלה ל-B.Ed. בחינוך מיוחד בגיל הרך, עם ממוצע בגרות 85 עד 92 בלי פסיכומטרי, ובדקו את הסיכויים שלכם בחינם.',
+  heading: 'לימודי חינוך מיוחד בגיל הרך (B.Ed.)',
+  question: 'איך לומדים חינוך מיוחד בגיל הרך?',
+  answer:
+    'חינוך מיוחד בגיל הרך הוא תואר B.Ed. שמכשיר אתכם לעבוד בגני ילדים בחינוך המיוחד, ובחלק מהמסלולים גם בגן הרגיל: בסיום מקבלים תואר ותעודת הוראה לגילי הגן. בכל המכללות שבטבלה אפשר להתקבל בלי פסיכומטרי, עם ממוצע בגרות של 85 עד 92, לפי המכללה. הכניסו את הציונים שלכם למחשבון ותראו איפה אתם עומדים.',
+  tableTitle: 'תנאי קבלה לחינוך מיוחד בגיל הרך לפי מכללה',
+  includeAllRowsInItemList: true,
+  rows: [
+    {
+      institution: 'בית ברל',
+      programId: 'beit_berl_special_early_childhood',
+      degree: 'B.Ed. (נתיב משולב)',
+      certificate: 'כן, לגן בחינוך המיוחד ובחינוך הרגיל (לידה עד 6)',
+      bagrut: 'ממוצע בגרות 85 ומעלה',
+      combined: 'לא פורסם',
+      other: 'מגיל 30 אפשר גם בלי בגרות, אחרי תוכנית ההכנה של המכללה',
+      sources: [beitAdmissions, 'https://www.beitberl.ac.il/academic/meyuhad-rach/'],
+    },
+    {
+      institution: 'לוינסקי־וינגייט',
+      degree: 'B.Ed. בגיל הרך עם התמחות בחינוך מיוחד ורגיל (4 שנים)',
+      certificate: 'כן, לגיל הרך בחינוך המיוחד ובחינוך הרגיל (לידה עד 6)',
+      bagrut: 'ממוצע בגרות 92 ומעלה',
+      combined: 'ציון התאמה 540 ומעלה בתנאי המסלול, לעומת 550 ומעלה בתנאי הקמפוס',
+      other: '4 יח״ל לפחות באנגלית וועדת קבלה',
+      sources: [
+        'https://www.l-w.ac.il/course/bed/early-childhood-education-in-special-bed-education-and-regular-education/',
+        'https://www.l-w.ac.il/information-and-registration/lewinsky-campus/admission-requirements-bachelor-degree/',
+      ],
+    },
+    {
+      institution: 'אורנים',
+      degree: 'B.Ed. בחינוך מיוחד לגיל הרך',
+      certificate: 'כן, בחינוך המיוחד ובחינוך הרגיל (גילאי 3–6)',
+      bagrut: 'ממוצע בגרות או מכינה 92 ומעלה, 4 יח״ל באנגלית ומקצוע מוגבר של 5 יח״ל',
+      combined: 'ציון משולב 525 ומעלה',
+      other: 'אמירנט לפני תחילת הלימודים למי שנרשמים בלי פסיכומטרי',
+      sources: [
+        'https://www.oranim.ac.il/sites/heb/academic-units/education-faculty/hugim/kindergarten-teacher-class/preschoolers-special/pages/default.aspx',
+        'https://www.oranim.ac.il/sites/heb/about/admin-units/students-administration/registration/approval-degree/pages/default.aspx',
+      ],
+    },
+    {
+      ...seminar,
+      sources: [seminarAdmissions, `${seminarFaculty}/special-education/`],
+    },
+  ],
+  faq: [
+    [
+      'מה ההבדל בין חינוך מיוחד בגיל הרך לחינוך מיוחד?',
+      'חינוך מיוחד בגיל הרך מכשיר אתכם לעבודה בגני ילדים, עד גיל 6. מסלול החינוך המיוחד מכשיר להוראה בבית הספר, ובחלק מהמכללות לגילי 6–21.',
+    ],
+    [
+      'אפשר ללמוד חינוך מיוחד בגיל הרך בלי פסיכומטרי?',
+      'כן. בכל המכללות שבטבלה אפשר להתקבל בלי פסיכומטרי: בבית ברל ובסמינר הקיבוצים עם ממוצע בגרות מ־85, ובלוינסקי־וינגייט ובאורנים מ־92.',
+    ],
+    [
+      'מקבלים גם תעודת הוראה לגן הרגיל?',
+      'כן, ברוב המסלולים. בבית ברל, בלוינסקי־וינגייט ובאורנים מקבלים תעודת הוראה גם לחינוך המיוחד וגם לחינוך הרגיל בגילי הגן.',
+    ],
+  ],
+  relatedLinks: [
+    ['/programs/education', 'כל מסלולי החינוך וההוראה'],
+    ['/programs/early_childhood', 'חינוך לגיל הרך'],
+    ['/programs/special_education', 'חינוך מיוחד'],
+    ['/without-psychometric', 'תארים בלי פסיכומטרי'],
+    ['/calculator', 'בדקו את הסיכויים שלכם'],
+  ],
+};
+
 export const educationHubs = new Map([
   ['special_education', specialEducation],
   ['early_childhood', earlyChildhood],
   ['non_formal_education', nonFormal],
+  ['special_early_childhood', specialEarlyChildhood],
 ]);

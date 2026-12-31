@@ -35,6 +35,14 @@ export function catalogueAdmissionRequirements(
             'ההרשמה לסמסטר א׳ תשפ״ז הסתיימה.',
           );
       }
+      if (programId === 'architecture') {
+        text = text
+          .replace(/,\s*לפי תנאי הקבלה הכלליים לתואר ראשון:\s*https?:\/\/\S+/g, '.')
+          .replace(/:\s*https?:\/\/\S+/g, '')
+          .replace(/\s*https?:\/\/\S+/g, '')
+          .replace(/\.\.$/, '.')
+          .trim();
+      }
       if (
         text.trim() ===
         'Admission depends on manual review such as interview, portfolio, exam, or committee.'
@@ -67,9 +75,8 @@ export function catalogueAdmissionRequirements(
   const requirements = display(notes);
   if (requirements.length) return requirements;
   const fallbackRequirements = display(fallback);
-  return fallbackRequirements.length
-    ? fallbackRequirements
-    : ['לפרטים על תנאי הקבלה, יש לבדוק באתר המוסד.'];
+  if (fallbackRequirements.length) return fallbackRequirements;
+  return programId === 'architecture' ? [] : ['לפרטים על תנאי הקבלה, יש לבדוק באתר המוסד.'];
 }
 
 /** Keep institution-specific copy; use a shared programme only when that copy is absent. */

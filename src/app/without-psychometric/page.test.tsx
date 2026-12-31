@@ -90,7 +90,7 @@ it('publishes a self-canonical indexable route in the sitemap', async () => {
   expect(metadata.robots).toBeUndefined();
   const entries = (await sitemap()).filter((entry) => entry.url === metadata.alternates?.canonical);
   expect(entries).toHaveLength(1);
-  expect(entries[0].lastModified).toBe('2026-12-16');
+  expect(entries[0].lastModified).toBe('2026-12-30');
 });
 
 it('links the five exemption routes, accommodations and calculator before the prep comparison', async () => {
@@ -196,4 +196,14 @@ it('links all three accounting routes to the comparison and uses the HUJI scale'
         'ממוצע בגרות 11.00 בסולם האוניברסיטה; ראויים לקידום 10.65',
       );
   }
+});
+
+it('isolates the Haifa architecture interview date range in LTR bdi', async () => {
+  render(await Page());
+  const row = screen
+    .getAllByRole('heading', { name: 'אדריכלות' })
+    .map((heading) => heading.closest('tr')!)
+    .find((tr) => tr.textContent?.includes('אוניברסיטת חיפה'))!;
+  const bdiTexts = [...row.querySelectorAll('bdi[dir="ltr"]')].map((el) => el.textContent);
+  expect(bdiTexts).toContain('2–3.03.2027');
 });

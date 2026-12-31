@@ -83,19 +83,26 @@ describe('psychometric score choice guide', () => {
     expect(twoDomainNiteUrls.announcement).toMatch(/nite\.org\.il/);
   });
 
-  it('leads with the format and score calculation, then mirrors all five visible FAQs', () => {
+  it('leads with the format and score calculation, then mirrors all six visible FAQs', () => {
     const root = renderPage();
     const lead = root.querySelector('article header p')!.textContent!;
     expect(lead.trim().split(/\s+/).length).toBeGreaterThanOrEqual(40);
     expect(lead.trim().split(/\s+/).length).toBeLessThanOrEqual(60);
     expect(lead).toMatch(/דצמבר 2026.*מילולית.*כמותית.*200–800.*אמירנט/);
+    expect(root.querySelector('#changes')?.parentElement?.textContent).toContain(
+      'משך הבחינה הוא 150 דקות (כשעתיים וחצי), ללא הפסקות מתוכננות.',
+    );
     expect(root.querySelector('#scores + p')?.textContent).toMatch(
       /במשקל שווה.*25%.*לא ממוצע פשוט.*המיקום היחסי/,
     );
     const headings = Array.from(root.querySelectorAll('[aria-labelledby="questions"] h3'));
-    expect(headings).toHaveLength(5);
-    expect(headings[3].nextElementSibling?.textContent).toContain('נוסחאות שונות');
-    expect(headings[4].nextElementSibling?.textContent).toContain('20.1.2027');
+    expect(headings).toHaveLength(6);
+    expect(headings[3].textContent).toBe('כמה זמן נמשכת הבחינה הפסיכומטרית החדשה?');
+    expect(headings[3].nextElementSibling?.textContent).toBe(
+      '150 דקות, כשעתיים וחצי ברצף ובלי הפסקות. בפנים: מטלת כתיבה, שני פרקי חשיבה מילולית, שני פרקי חשיבה כמותית ופרק ניסיוני אחד שלא נכנס לציון. האנגלית כבר לא שם: נבחנים בה בנפרד באמירנט.',
+    );
+    expect(headings[4].nextElementSibling?.textContent).toContain('נוסחאות שונות');
+    expect(headings[5].nextElementSibling?.textContent).toContain('20.1.2027');
     const faq = Array.from(root.querySelectorAll('script[type="application/ld+json"]'))
       .flatMap((script) => JSON.parse(script.textContent!)['@graph'])
       .filter((node) => node['@type'] === 'FAQPage');
