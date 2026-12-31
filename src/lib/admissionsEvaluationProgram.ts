@@ -80,7 +80,7 @@ export function withCalculatorCodeInstitutionFallback(
   institutions: CatalogueInstitution[],
 ): CatalogueInstitution[] {
   const requiredIds = new Set(Object.values(PUBLISHED_CALCULATOR_FALLBACK_PROGRAM_INSTITUTIONS));
-  const seen = new Set(institutions.map((institution) => institution.id));
+  const seen = new Set<string>(institutions.map((institution) => institution.id));
   const missingIds = [...requiredIds].filter((id) => !seen.has(id));
   if (missingIds.length === 0) {
     return institutions;
