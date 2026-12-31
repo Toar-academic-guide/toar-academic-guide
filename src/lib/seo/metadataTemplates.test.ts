@@ -63,6 +63,10 @@ function assertLimits(metadata: Metadata, canonical: string) {
     (canonical === '/programs/technion_civil' &&
       metadata.description ===
         'תנאי קבלה להנדסה אזרחית וסביבתית בטכניון: סכם 88 במסלול הרגיל ומסלול בגרות מצוינת ללא פסיכומטרי לסמסטר א׳ תשפ״ז. בדקו את הסיכויים שלכם בחינם ב-MyWay.');
+  const approvedArchitectureSekhemDescription =
+    canonical === '/programs/architecture' &&
+    metadata.description ===
+      'איפה לומדים אדריכלות ומה צריך כדי להתקבל: סכם, פסיכומטרי, מבחני מיון ומועדים בתל אביב, בטכניון, באריאל, בחיפה, בסמי שמעון ובבצלאל.';
   for (const text of [title.raw, metadata.description]) {
     if (canonical.startsWith('/institutions/')) {
       expect(text).not.toMatch(/מצרף|composite/i);
@@ -72,7 +76,10 @@ function assertLimits(metadata: Metadata, canonical: string) {
         expect(text).toMatch(/סכם/);
       } else if (canonical === '/programs/industrial' && text === metadata.description) {
         expect(text).toMatch(/^הנדסת תעשייה וניהול ב-8 מוסדות לימוד: סכם וסף קבלה,/);
-      } else if (approvedCivilSekhemDescription && text === metadata.description) {
+      } else if (
+        (approvedCivilSekhemDescription || approvedArchitectureSekhemDescription) &&
+        text === metadata.description
+      ) {
         expect(text).toMatch(/סכם/);
       } else {
         expect(text).not.toMatch(/סכם/);
@@ -82,7 +89,10 @@ function assertLimits(metadata: Metadata, canonical: string) {
   }
   expect(metadata.alternates).toEqual({ canonical });
   expect(metadata.openGraph).toMatchObject({
-    title: economicsComparison || politicalScienceComparison ? `${title.raw} | MyWay` : title.raw,
+    title:
+      economicsComparison || politicalScienceComparison || approvedArchitectureSekhemDescription
+        ? `${title.raw} | MyWay`
+        : title.raw,
     description: metadata.description,
     url: canonical,
   });

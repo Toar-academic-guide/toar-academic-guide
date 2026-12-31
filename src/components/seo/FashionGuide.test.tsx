@@ -56,6 +56,9 @@ describe('FashionGuide and fashion programme pages (#614)', () => {
     expect(within(rows[2]).getByRole('link').getAttribute('href')).toBe('/programs/haifa_fashion');
 
     const shenkarCells = rows[0].querySelectorAll('td');
+    const shenkarDegreeBdi = shenkarCells[0].querySelector('bdi[dir="ltr"]');
+    expect(shenkarDegreeBdi?.textContent).toBe('(Bachelor of Fashion Design)');
+    expect(shenkarDegreeBdi?.className).toContain('inline-block');
     expect(shenkarCells[2].textContent).toBe('');
     const bezalelCells = rows[1].querySelectorAll('td');
     expect(bezalelCells[1].textContent).toBe('');

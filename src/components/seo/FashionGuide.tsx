@@ -15,26 +15,36 @@ const linkClass =
   'inline-flex min-h-11 min-w-11 items-center font-semibold text-[#6554b8] underline underline-offset-2';
 
 const columns = [
-  { key: 'institution', label: 'מוסד', width: 'w-[16%]' },
-  { key: 'programme', label: 'התוכנית והתואר', width: 'w-[17%]' },
-  { key: 'duration', label: 'משך הלימודים', width: 'w-[11%]' },
+  { key: 'institution', label: 'מוסד', width: 'w-[15%]' },
+  { key: 'programme', label: 'התוכנית והתואר', width: 'w-[22%]' },
+  { key: 'duration', label: 'משך הלימודים', width: 'w-[10%]' },
   { key: 'psychometric', label: 'פסיכומטרי', width: 'w-[13%]' },
-  { key: 'stages', label: 'שלבי המיון', width: 'w-[25%]' },
-  { key: 'dates', label: 'מועדי תשפ״ח', width: 'w-[18%]' },
+  { key: 'stages', label: 'שלבי המיון', width: 'w-[23%]' },
+  { key: 'dates', label: 'מועדי תשפ״ח', width: 'w-[17%]' },
 ] as const;
 
 function FashionText({ text }: { text: string }) {
   return text
-    .split(/(\d+(?:[.,]\d+)*(?:[–-]\d+(?:[.,]\d+)*)?|[A-Za-z]+(?:\.[A-Za-z]+)*\.?(?: [A-Za-z]+)*)/g)
-    .map((part, index) =>
-      /^[\dA-Za-z]/.test(part) ? (
-        <bdi key={index} dir="ltr" className={/^\d/.test(part) ? 'whitespace-nowrap' : undefined}>
-          {part}
-        </bdi>
-      ) : (
-        part
-      ),
-    );
+    .split(
+      /(\([A-Za-z]+(?:\.[A-Za-z]+)*\.?(?: [A-Za-z]+)*\)|\d+(?:[.,]\d+)*(?:[–-]\d+(?:[.,]\d+)*)?|[A-Za-z]+(?:\.[A-Za-z]+)*\.?(?: [A-Za-z]+)*)/g,
+    )
+    .map((part, index) => {
+      if (/^\([A-Za-z]/.test(part)) {
+        return (
+          <bdi key={index} dir="ltr" className="inline-block max-w-full">
+            {part}
+          </bdi>
+        );
+      }
+      if (/^[\dA-Za-z]/.test(part)) {
+        return (
+          <bdi key={index} dir="ltr" className={/^\d/.test(part) ? 'whitespace-nowrap' : undefined}>
+            {part}
+          </bdi>
+        );
+      }
+      return part;
+    });
 }
 
 function FaqAnswer({ item }: { item: FashionFaqItem }) {

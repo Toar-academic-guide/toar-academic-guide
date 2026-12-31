@@ -44,16 +44,23 @@ describe('authored sitemap content dates', () => {
   });
   it('corrects rebuilt hubs and static pages without changing dates on every deploy', async () => {
     const before = await sitemap();
-    for (const path of ['/programs/prep', '/programs/nursing', '/amirnet']) {
+    for (const path of ['/programs/prep', '/programs/nursing']) {
       expect(before.find((entry) => new URL(entry.url).pathname === path)?.lastModified).toBe(
         '2026-11-19',
       );
     }
-    for (const path of ['/calculator', '/psychometric-two-domain', '/sekhem-calculator']) {
+    expect(before.find((entry) => new URL(entry.url).pathname === '/amirnet')?.lastModified).toBe(
+      '2026-12-31',
+    );
+    for (const path of ['/calculator', '/sekhem-calculator']) {
       expect(before.find((entry) => new URL(entry.url).pathname === path)?.lastModified).toBe(
         '2026-12-16',
       );
     }
+    expect(
+      before.find((entry) => new URL(entry.url).pathname === '/psychometric-two-domain')
+        ?.lastModified,
+    ).toBe('2026-12-29');
     expect(
       before.find((entry) => new URL(entry.url).pathname === '/psychometric-dates')?.lastModified,
     ).toBe('2026-12-30');
