@@ -111,5 +111,25 @@ describe('Homepage hero 2.0', () => {
     expect(container.querySelectorAll('main')).toHaveLength(1);
     expect(container.querySelectorAll('#main')).toHaveLength(1);
     expect(container.querySelector('#main-content')).toBeTruthy();
+
+    const hubLinks = hero.nextElementSibling!;
+    expect(hubLinks.tagName).toBe('SECTION');
+    expect(hubLinks.nextElementSibling?.classList.contains('journey-dialog')).toBe(true);
+    expect(hubLinks.querySelector('h2')?.textContent).toBe('בודקים לאן אתם מתקבלים?');
+    expect(
+      Array.from(hubLinks.querySelectorAll('a')).map((a) => [
+        a.textContent,
+        a.getAttribute('href'),
+      ]),
+    ).toEqual([
+      ['לאן אני יכול להתקבל עם פסיכומטרי 650', '/calculator#psychometric-650'],
+      ['מחשבון סיכויי קבלה', '/calculator'],
+      ['מחשבון סכם', '/sekhem-calculator'],
+      ['השוואת מוסדות לימוד לפי תחום', '/institutions'],
+      ['תנאי קבלה לפסיכולוגיה', '/programs/psychology'],
+      ['תנאי קבלה למדעי המחשב', '/programs/cs'],
+      ['פסיכומטרי דו־תחומי', '/psychometric-two-domain'],
+      ['מועדי פסיכומטרי 2027', '/psychometric-dates'],
+    ]);
   });
 });

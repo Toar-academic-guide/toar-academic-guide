@@ -23,6 +23,7 @@ import {
   getPublicSubjectHub,
 } from '@/lib/publicCatalogueLinks';
 import EngineeringGuide from '@/components/seo/EngineeringGuide';
+import CivilGuide from '@/components/seo/CivilGuide';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import WayPageShell from '@/components/WayPageShell';
@@ -113,6 +114,15 @@ import { industrialGuide } from '@/components/seo/IndustrialGuide';
 import { industrialPrograms } from '@/data/industrialEngineering';
 import { EeComparison, eeItemList } from '@/components/seo/EeComparison';
 import { eeAnswer, eeRows, eeTitle, eeDescription } from '@/data/eeComparison';
+import {
+  MedicineAnswer,
+  MedicineFaq,
+  MedicineHubLink,
+  MedicineQuestionsAndTable,
+  medicineFaqLd,
+  medicineItemListLd,
+} from '@/components/seo/MedicineGuide';
+import { MEDICINE_PROGRAM_IDS, medicineMeta, stripMedicineDisclaimer } from '@/data/medicineGuide';
 
 const nursingRelatedSubjects = new Set(['medicine', 'physiotherapy', 'occupational_therapy']);
 
@@ -178,6 +188,40 @@ export async function generateMetadata({ params }: ProgramPageProps) {
         card: 'summary_large_image' as const,
         title: fashionCopy.title,
         description: fashionCopy.description,
+      },
+    };
+  }
+  if (programId === 'medicine') {
+    return {
+      ...metadata,
+      title: medicineMeta.title,
+      description: medicineMeta.description,
+      openGraph: {
+        ...metadata.openGraph,
+        title: medicineMeta.ogTitle,
+        description: medicineMeta.description,
+      },
+      twitter: {
+        ...metadata.twitter,
+        card: 'summary_large_image' as const,
+        title: medicineMeta.ogTitle,
+        description: medicineMeta.description,
+      },
+    };
+  }
+  if (MEDICINE_PROGRAM_IDS.has(programId)) {
+    const description = stripMedicineDisclaimer(metadata.description);
+    return {
+      ...metadata,
+      description,
+      openGraph: {
+        ...metadata.openGraph,
+        description: stripMedicineDisclaimer(metadata.openGraph?.description) ?? description,
+      },
+      twitter: {
+        ...metadata.twitter,
+        card: 'summary_large_image' as const,
+        description: stripMedicineDisclaimer(metadata.twitter?.description) ?? description,
       },
     };
   }
@@ -370,6 +414,13 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
     if (programId === 'industrial') {
       return <WayPageShell>{await industrialGuide(subject.hub)}</WayPageShell>;
     }
+    if (programId === 'civil') {
+      return (
+        <WayPageShell>
+          <CivilGuide />
+        </WayPageShell>
+      );
+    }
     if (programId === 'engineering') {
       const { hubs } = await getPublicBrowseLinks();
       return (
@@ -532,6 +583,8 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
   const isFashionProgramme = FASHION_PROGRAM_IDS.has(program.id);
   const fashionPageCopy = isFashionProgramme ? getFashionPageCopy(program.id) : undefined;
   const isAccountingHub = isGeneral && program.id === 'accounting';
+  const isMedicineHub = isGeneral && program.id === 'medicine';
+  const isMedicineProgramme = !isGeneral && MEDICINE_PROGRAM_IDS.has(program.id);
 
   if (isGeneral && program.id === 'pharmacy' && program.isListed !== false) {
     return (
@@ -556,6 +609,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           await programLd(data),
           isPoliticalScience ? politicalScienceList(data) : programBreadcrumbLd(data),
           ...(isEeHub ? [eeItemList] : []),
+          ...(isMedicineHub ? [medicineItemListLd, medicineFaqLd] : []),
           ...(isEducationHub ? [educationFaqLd] : []),
           ...(isCsHub ? [csFaqLd()] : []),
           ...(isDataScienceHub ? [dataScienceFaqLd] : []),
@@ -570,10 +624,10 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
         dir="rtl"
         // Lets crawl tests tell subject pages from institution programme pages.
         data-page-kind={isGeneral ? 'subject' : 'programme'}
-        className={`px-4 py-10 text-right text-slate-900 sm:px-6 ${isEducationHub || isBusinessHub || businessDetail || isSourcedCollegeProgrammeId(program.id) || isFineArtsProgramme || isFashionProgramme || industrial || economicsPage || isEeHub || eeRow ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:max-w-full' : ''} ${isSourcedCollegeProgrammeId(program.id) ? '[&_a]:gap-1 [&_summary]:min-h-11' : ''}`}
+        className={`px-4 py-10 text-right text-slate-900 sm:px-6 ${isEducationHub || isBusinessHub || businessDetail || isSourcedCollegeProgrammeId(program.id) || isFineArtsProgramme || isFashionProgramme || isMedicineProgramme || industrial || economicsPage || isEeHub || eeRow ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:max-w-full' : ''} ${isSourcedCollegeProgrammeId(program.id) ? '[&_a]:gap-1 [&_summary]:min-h-11' : ''}`}
       >
         <section
-          className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub || isEconomicsHub || isEeHub || isAccountingHub || isDataScienceHub || isPoliticalScience ? 'max-w-6xl' : 'max-w-4xl'} ${isDataScience || isPoliticalScience || isAccountingHub || programId === 'huji_accounting' ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center' : ''} ${isDataScience ? '[&_summary]:min-h-11' : ''}`}
+          className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub || isMedicineHub || isEconomicsHub || isEeHub || isAccountingHub || isDataScienceHub || isPoliticalScience ? 'max-w-6xl' : 'max-w-4xl'} ${isDataScience || isPoliticalScience || isAccountingHub || programId === 'huji_accounting' ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center' : ''} ${isDataScience ? '[&_summary]:min-h-11' : ''}`}
         >
           <Link
             href={ROUTES.home}
@@ -681,14 +735,21 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                 מה מתאים לי?{' '}
               </Link>
             </div>
-            <div className="mt-4">
-              <ThresholdAlertCta
-                surface="program_page"
-                programId={program.id}
-                institutionId={institutions.length === 1 ? institutions[0]?.id : undefined}
-              />
-            </div>
+            {!isMedicineHub &&
+              !isMedicineProgramme &&
+              program.id !== 'technion_civil' &&
+              program.id !== 'ariel_civil_eng' && (
+                <div className="mt-4">
+                  <ThresholdAlertCta
+                    surface="program_page"
+                    programId={program.id}
+                    institutionId={institutions.length === 1 ? institutions[0]?.id : undefined}
+                  />
+                </div>
+              )}
+            {isMedicineHub && <MedicineAnswer />}
           </div>
+          {isMedicineHub && <MedicineQuestionsAndTable />}
           {isDataScienceHub && (
             <DataScienceComparison rows={dataScienceRows(data, institutionRequirementSources)} />
           )}
@@ -941,6 +1002,8 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                     !isDataScience &&
                     !isFineArtsProgramme &&
                     !isFashionProgramme &&
+                    !isMedicineHub &&
+                    !isMedicineProgramme &&
                     !industrial &&
                     !isEconomicsHub &&
                     !isAccountingHub &&
@@ -1070,6 +1133,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
               </div>
               {isFineArtsProgramme && <FineArtsHubLink />}
               {isFashionProgramme && <FashionHubLink />}
+              {isMedicineProgramme && <MedicineHubLink />}
               {isNursingProgramme && (
                 <div className="mt-4 text-sm">
                   <NursingHubLink>כל המוסדות ללימודי סיעוד</NursingHubLink>
@@ -1125,6 +1189,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           {isNursingHub && program.isListed !== false && <HaifaNursingPathways />}
           {isNursingHub && <NursingFaq />}
           {isAccountingHub && <AccountingFaq />}
+          {isMedicineHub && <MedicineFaq />}
           {isNursingRelatedSubject && <NursingRelatedLink />}
         </section>
       </main>

@@ -16,9 +16,9 @@ import { shareCards, socialMetadata } from '@/lib/seo/shareCards';
 import { absoluteUrl } from '@/lib/site';
 import { isMedicineAcademicPair } from '@/lib/medicineAcademicInputs';
 
-const title = 'מחשבון סכם וממוצע בגרות לפי מוסד | MyWay';
+const title = 'מחשבון סכם וממוצע בגרות 2027 (כולל פסיכומטרי דו־תחומי) | MyWay';
 const description =
-  'חשבו סכם וממוצע בגרות לפי המוסד בתוכניות הנתמכות, מציוני המקצועות והפסיכומטרי שלכם. השוו לסף הקבלה.';
+  'חשבו סכם וממוצע בגרות לתשפ״ז–תשפ״ח לפי מוסד ותוכנית — כולל תמיכה בפסיכומטרי הדו־תחומי החדש ובשקלול אנגלית בטכניון. חינם וללא הרשמה.';
 const canonical = absoluteUrl('/sekhem-calculator');
 
 const faq: {
@@ -219,6 +219,16 @@ export default async function Page({
               ))}
             </tbody>
           </table>
+          <p className="text-(--text-body)">
+            רוצים לשפר ציון בגרות? כאן תמצאו{' '}
+            <Link
+              href="/bagrut-improvement"
+              className="font-semibold text-[#6554b8] underline underline-offset-4"
+            >
+              איך נרשמים לשיפור בגרות למועד קיץ 2027
+            </Link>
+            .
+          </p>
         </section>
         <section className="mt-10 space-y-4 leading-7" aria-labelledby="sekhem-improvement-title">
           <h2 id="sekhem-improvement-title" className="text-xl font-semibold">

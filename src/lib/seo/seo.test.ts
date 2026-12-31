@@ -252,6 +252,7 @@ describe('crawl policy', () => {
       `${SITE_URL}/open-days`,
       `${SITE_URL}/transfer`,
       `${SITE_URL}/without-psychometric`,
+      `${SITE_URL}/bagrut-improvement`,
       `${SITE_URL}/institutions`,
       `${SITE_URL}/programs`,
       ...(await indexableInstitutionIds()).map(
@@ -304,7 +305,8 @@ describe('crawl policy', () => {
     }
     expect(urls.filter((url) => url.endsWith('_engineering'))).toEqual([]);
     expect(urls).toContain(`${SITE_URL}/programs/shenkar_softwareeng`);
-    expect(urls).toHaveLength(437);
+    expect(urls).toHaveLength(438);
+    expect(urls).toContain(`${SITE_URL}/bagrut-improvement`);
     for (const id of [
       'haifa_fashion',
       'haifa_fine_arts',
@@ -328,7 +330,7 @@ describe('crawl policy', () => {
     });
     expect(entries.find((entry) => entry.url === `${SITE_URL}/psychometric-dates`)).toMatchObject({
       url: `${SITE_URL}/psychometric-dates`,
-      lastModified: '2026-12-16',
+      lastModified: '2026-12-30',
       changeFrequency: 'weekly',
     });
     const subjectIndex = entries.find((entry) => entry.url === `${SITE_URL}/programs`)!;
@@ -1277,6 +1279,7 @@ describe('visible source labels', () => {
     '/open-days': () => import('@/app/open-days/page'),
     '/transfer': () => import('@/app/transfer/page'),
     '/without-psychometric': () => import('@/app/without-psychometric/page'),
+    '/bagrut-improvement': () => import('@/app/bagrut-improvement/page'),
     '/institutions': () => import('@/app/institutions/page'),
     '/programs': () => import('@/app/programs/page'),
   };

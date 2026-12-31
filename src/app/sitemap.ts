@@ -99,6 +99,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/open-days',
     '/transfer',
     '/without-psychometric',
+    '/bagrut-improvement',
     '/institutions',
     '/programs',
     ...(await indexableInstitutionIds(catalogue)).map(

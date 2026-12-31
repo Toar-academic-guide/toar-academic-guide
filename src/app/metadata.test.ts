@@ -35,7 +35,7 @@ describe('home metadata inheritance', () => {
       locale: 'he_IL',
       siteName: 'MyWay',
       url: 'https://findmyway.co.il/',
-      title: 'מחשבון סיכויי קבלה לתואר לפי בגרות ופסיכומטרי | MyWay',
+      title: 'מחשבון סיכויי קבלה לתואר 2027 לפי בגרות ופסיכומטרי | MyWay',
       description:
         'בדיקת סיכויי קבלה לתואר לפי בגרות ופסיכומטרי עם מחשבון סיכויי קבלה בחינם לסטודנטים.',
     });
