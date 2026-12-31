@@ -113,6 +113,18 @@ import { industrialPrograms } from '@/data/industrialEngineering';
 import { EeComparison, eeItemList } from '@/components/seo/EeComparison';
 import { eeAnswer, eeRows, eeTitle, eeDescription } from '@/data/eeComparison';
 import {
+  CriminologyAnswer,
+  CriminologyComparison,
+  CriminologyFaq,
+  criminologySchema,
+} from '@/components/seo/CriminologyComparison';
+import {
+  criminologyChildDescriptions,
+  criminologyDescription,
+  criminologyHeading,
+  criminologyTitle,
+} from '@/data/criminologyComparison';
+import {
   MedicineAnswer,
   MedicineFaq,
   MedicineHubLink,
@@ -177,6 +189,38 @@ export async function generateMetadata({ params }: ProgramPageProps) {
     };
   }
   const metadata = await buildProgramMetadata(programId);
+  if (programId === 'criminology') {
+    return {
+      ...metadata,
+      title: criminologyTitle,
+      description: criminologyDescription,
+      openGraph: {
+        ...metadata.openGraph,
+        title: criminologyTitle,
+        description: criminologyDescription,
+      },
+      twitter: {
+        ...metadata.twitter,
+        title: criminologyTitle,
+        description: criminologyDescription,
+      },
+    };
+  }
+  const criminologyChildDescription = criminologyChildDescriptions[programId];
+  if (criminologyChildDescription) {
+    return {
+      ...metadata,
+      description: criminologyChildDescription,
+      openGraph: {
+        ...metadata.openGraph,
+        description: criminologyChildDescription,
+      },
+      twitter: {
+        ...metadata.twitter,
+        description: criminologyChildDescription,
+      },
+    };
+  }
   if (programId === 'architecture') {
     return {
       ...metadata,
@@ -578,6 +622,12 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
     'tau_multidisciplinary_arts',
   ].includes(program.id);
   const isAccountingHub = isGeneral && program.id === 'accounting';
+  const isCriminologyHub = isGeneral && program.id === 'criminology';
+  const isCriminologyChild = Object.hasOwn(criminologyChildDescriptions, program.id);
+  const hasPublishedSingleProgrammeRequirements =
+    !isGeneral &&
+    institutions.length === 1 &&
+    (institutionRequirementSources[institutions[0].id]?.requirements.length ?? 0) > 0;
   const isMedicineHub = isGeneral && program.id === 'medicine';
   const isMedicineProgramme = !isGeneral && MEDICINE_PROGRAM_IDS.has(program.id);
   const isArchitectureHub = isGeneral && program.id === 'architecture';
@@ -605,6 +655,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           await programLd(data),
           isPoliticalScience ? politicalScienceList(data) : programBreadcrumbLd(data),
           ...(isEeHub ? [eeItemList] : []),
+          ...(isCriminologyHub ? criminologySchema : []),
           ...(isMedicineHub ? [medicineItemListLd, medicineFaqLd] : []),
           ...(isArchitectureHub ? [architectureFaqLd] : []),
           ...(isEducationHub ? [educationFaqLd] : []),
@@ -624,7 +675,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
         className={`px-4 py-10 text-right text-slate-900 sm:px-6 ${isEducationHub || isBusinessHub || businessDetail || isSourcedCollegeProgrammeId(program.id) || isFineArtsProgramme || isMedicineProgramme || industrial || economicsPage || isEeHub || eeRow ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:max-w-full' : ''} ${isSourcedCollegeProgrammeId(program.id) ? '[&_a]:gap-1 [&_summary]:min-h-11' : ''}`}
       >
         <section
-          className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub || isMedicineHub || isArchitectureHub || isEconomicsHub || isEeHub || isAccountingHub || isDataScienceHub || isPoliticalScience ? 'max-w-6xl' : 'max-w-4xl'} ${isDataScience || isPoliticalScience || isAccountingHub || programId === 'huji_accounting' ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center' : ''} ${isDataScience ? '[&_summary]:min-h-11' : ''}`}
+          className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub || isMedicineHub || isArchitectureHub || isEconomicsHub || isEeHub || isAccountingHub || isDataScienceHub || isPoliticalScience || isCriminologyHub ? 'max-w-6xl' : 'max-w-4xl'} ${isDataScience || isPoliticalScience || isAccountingHub || programId === 'huji_accounting' ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center' : ''} ${isDataScience ? '[&_summary]:min-h-11' : ''}`}
         >
           <Link
             href={ROUTES.home}
@@ -647,9 +698,11 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                           ? 'לימודי חשבונאות (B.A.)'
                           : isEconomicsHub
                             ? 'לימודי כלכלה (B.A.)'
-                            : programId === 'fine_arts'
-                              ? fineArtsGuide.heading
-                              : program.name
+                            : isCriminologyHub
+                              ? criminologyHeading
+                              : programId === 'fine_arts'
+                                ? fineArtsGuide.heading
+                                : program.name
                     }
                   />
                 </h1>{' '}
@@ -663,6 +716,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
               </p>
             )}
             {isEconomicsHub && <EconomicsAnswer />}
+            {isCriminologyHub && <CriminologyAnswer />}
             {isEeHub && <p className="mt-4 max-w-3xl leading-7 text-slate-700">{eeAnswer}</p>}
             {isGeneral && programId === 'fine_arts' && <FineArtsIntroduction />}
             {isGeneral && programId !== 'fine_arts' && <ArtHubLinks current={programId} />}
@@ -734,7 +788,8 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             {!isMedicineHub &&
               !isMedicineProgramme &&
               program.id !== 'technion_civil' &&
-              program.id !== 'ariel_civil_eng' && (
+              program.id !== 'ariel_civil_eng' &&
+              !(isCriminologyChild && hasPublishedSingleProgrammeRequirements) && (
                 <div className="mt-4">
                   <ThresholdAlertCta
                     surface="program_page"
@@ -848,6 +903,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           {isEconomicsHub && (
             <EconomicsComparison data={data} sources={institutionRequirementSources} />
           )}
+          {isCriminologyHub && <CriminologyComparison />}
           {isCsHub && (
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
               <h2 className="text-xl font-bold">מתלבטים בין מדעי המחשב למדעי הנתונים?</h2>
@@ -1021,6 +1077,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                     !industrial &&
                     !isEconomicsHub &&
                     !isAccountingHub &&
+                    !isCriminologyHub &&
                     officialLinkHref && (
                       <ProgramTrackedLink
                         event="institution_site_clicked"
@@ -1185,6 +1242,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           {isCsHub && <CsFaq />}
           {isDataScienceHub && <DataScienceFaq />}
           {isEconomicsHub && <EconomicsFaq />}
+          {isCriminologyHub && <CriminologyFaq />}
           {(isEconomicsHub || (isGeneral && program.id === 'business')) && (
             <EconomicsLinks fromBusiness={!isEconomicsHub} />
           )}
