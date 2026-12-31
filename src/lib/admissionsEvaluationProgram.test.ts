@@ -182,3 +182,31 @@ describe('withBatchCCatalogueFallback', () => {
     expect(withBatchCCatalogueFallback([])).toEqual([haifaEngineering]);
   });
 });
+
+describe('published calculator fallback for ramat_gan_law', () => {
+  const programs = getStaticCataloguePrograms();
+  const ramatGanLaw = programs.find((program) => program.id === 'ramat_gan_law')!;
+
+  it('resolves ramat_gan_law and its institution when absent from DB lists', async () => {
+    const {
+      resolveAdmissionsEvaluationInstitutions,
+      withCalculatorCodeCatalogueFallback,
+      withCalculatorCodeInstitutionFallback,
+    } = await import('./admissionsEvaluationProgram');
+
+    expect(findAdmissionsEvaluationProgram([], 'ramat_gan_law')).toEqual(ramatGanLaw);
+
+    const institutions = resolveAdmissionsEvaluationInstitutions(ramatGanLaw, []);
+    expect(institutions.map((institution) => institution.id)).toEqual(['ramat_gan']);
+
+    const fallbackPrograms = withCalculatorCodeCatalogueFallback([]);
+    expect(fallbackPrograms.some((program) => program.id === 'ramat_gan_law')).toBe(true);
+    expect(withCalculatorCodeCatalogueFallback(fallbackPrograms)).toEqual(fallbackPrograms);
+
+    const fallbackInstitutions = withCalculatorCodeInstitutionFallback([]);
+    expect(fallbackInstitutions.map((institution) => institution.id)).toEqual(['ramat_gan']);
+    expect(withCalculatorCodeInstitutionFallback(fallbackInstitutions)).toEqual(
+      fallbackInstitutions,
+    );
+  });
+});

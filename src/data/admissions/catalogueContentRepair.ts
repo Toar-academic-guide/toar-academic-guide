@@ -149,7 +149,11 @@ export function applyCatalogueContentRepair<T extends Program>(program: T): T {
         ...detail,
         // Braude identity: https://w3.braude.ac.il/, captured 2026-10-28.
         // Requirement verification dates remain attached to the existing notes.
-        institutionName: row.identity?.institution ?? detail.institutionName,
+        institutionName:
+          row.identity?.institution ??
+          (program.id === 'ramat_gan_law' && institutionId === 'ramat_gan'
+            ? INSTITUTION_BY_ID.ramat_gan.name
+            : detail.institutionName),
         specificAdmissionNotes: row.notes,
         programUrl: row.programUrl ?? row.sourceUrl,
         ...(row.clearAllFacts

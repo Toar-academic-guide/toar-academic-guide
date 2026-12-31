@@ -1096,4 +1096,32 @@ describe('admissions evaluate route', () => {
       expect((await batchRequest({ degreeId: 'tau_datascience' })).status).toBe(200);
     });
   });
+
+  it('evaluates ramat_gan_law without psychometric via code fallback when DB catalogue omits it', async () => {
+    hoistedMocks.listCataloguePrograms.mockResolvedValue({ data: [] });
+    hoistedMocks.listCatalogueInstitutions.mockResolvedValue({ data: [] });
+    hoistedMocks.evaluateAdmissionsForProgram.mockImplementation(
+      evaluateAdmissionsForProgramActual,
+    );
+
+    const cases = [
+      { bagrut: 90, decision: 'accepted', threshold: 90 },
+      { bagrut: 85, decision: 'pending', threshold: 85 },
+      { bagrut: 70, decision: 'pending', threshold: 70 },
+      { bagrut: 69.9, decision: 'below', threshold: 70 },
+    ] as const;
+
+    for (const { bagrut, decision, threshold } of cases) {
+      const response = await batchRequest({ degreeId: 'ramat_gan_law', bagrut });
+      expect(response.status).toBe(200);
+      const body = (await response.json()) as {
+        data: { results: AdmissionsEvaluationResult[] };
+      };
+      expect(body.data.results[0]).toMatchObject({
+        linkedInstitutionId: 'ramat_gan',
+        decision,
+        threshold,
+      });
+    }
+  });
 });
