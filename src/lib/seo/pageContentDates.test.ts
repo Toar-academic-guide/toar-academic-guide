@@ -52,11 +52,15 @@ describe('authored sitemap content dates', () => {
     expect(before.find((entry) => new URL(entry.url).pathname === '/amirnet')?.lastModified).toBe(
       '2026-12-31',
     );
-    for (const path of ['/calculator', '/psychometric-two-domain', '/sekhem-calculator']) {
+    for (const path of ['/calculator', '/sekhem-calculator']) {
       expect(before.find((entry) => new URL(entry.url).pathname === path)?.lastModified).toBe(
         '2026-12-16',
       );
     }
+    expect(
+      before.find((entry) => new URL(entry.url).pathname === '/psychometric-two-domain')
+        ?.lastModified,
+    ).toBe('2026-12-29');
     expect(
       before.find((entry) => new URL(entry.url).pathname === '/psychometric-dates')?.lastModified,
     ).toBe('2026-12-30');
