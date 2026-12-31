@@ -142,8 +142,7 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
           </Link>{' '}
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
             <h1 className="text-3xl font-black leading-tight sm:text-4xl">
-              {institution.name}
-              {answer && ': תנאי קבלה'}
+              {answer ? `${institution.name.trim()}: תנאי קבלה` : institution.name.trim()}
             </h1>{' '}
             {answer && (
               <p data-testid="institution-answer" className="mt-4 leading-7 text-slate-700">

@@ -1,3 +1,4 @@
+import { publicDirectoryInstitutionId } from '@/data/institutionDirectory';
 import type { CatalogueInstitution, CatalogueProgram } from '@/types/catalogue';
 
 /** Remove an exact provider suffix when the surrounding context identifies the institution. */
@@ -6,8 +7,14 @@ export function institutionProgramName(
   institution: Pick<CatalogueInstitution, 'id' | 'name'>,
 ): string {
   const institutionNames = [institution.name];
-  // Own programs may use the generator's displayName rather than the page's spelling.
-  if (program.institutionId === institution.id) institutionNames.push(program.institution);
+  // Own programs may use the generator's displayName or a Monday provider ID.
+  if (
+    program.institutionId &&
+    publicDirectoryInstitutionId(program.institutionId) ===
+      publicDirectoryInstitutionId(institution.id)
+  ) {
+    institutionNames.push(program.institution);
+  }
 
   for (const name of institutionNames) {
     for (const dash of ['-', '–', '—']) {

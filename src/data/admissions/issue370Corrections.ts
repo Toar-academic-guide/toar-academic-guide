@@ -1,4 +1,10 @@
 import existingRepair from './catalogueContentRepair.json';
+import {
+  CLB_LAW_INSTITUTION_ID,
+  CLB_LAW_NOTES,
+  CLB_LAW_OFFICIAL_URL,
+  CLB_LAW_PROGRAM_ID,
+} from './clbLawRoutes';
 
 /** Programme-specific display corrections with first-party source checks. */
 export type Issue370Correction = {
@@ -390,6 +396,14 @@ export const ISSUE_370_CORRECTIONS: Issue370Correction[] = [
       'נדרשות מתמטיקה 4 יחידות בציון 85 או 5 יחידות בציון 80 לפחות, ואזרחות ישראלית או תושבות קבע. ההרשמה לתשפ״ח לתוכנית השש־שנתית: 01.01.2027–28.02.2027.',
     ],
     { clearAllFacts: true },
+  ),
+  ...row(
+    [CLB_LAW_PROGRAM_ID],
+    CLB_LAW_INSTITUTION_ID,
+    CLB_LAW_OFFICIAL_URL,
+    '2026-12-31',
+    CLB_LAW_NOTES,
+    { clearAllFacts: true, replaceRequirements: true },
   ),
 ];
 

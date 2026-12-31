@@ -1,5 +1,12 @@
 import { DANON_BEGINNER_REQUIREMENT } from '@/data/admissions/danon';
 import {
+  CLB_LAW_FAQ_ANSWER,
+  CLB_LAW_FAQ_QUESTION,
+  CLB_LAW_INSTITUTION_CARD_LINE,
+  CLB_LAW_INSTITUTION_ID,
+  CLB_LAW_PROGRAM_ID,
+} from '@/data/admissions/clbLawRoutes';
+import {
   institutionPilotCopy,
   institutionSekhem,
   type InstitutionFaq,
@@ -230,7 +237,7 @@ function admissionTip(covered: Row[], single: boolean) {
   return 'כשיש כמה אפיקי קבלה לאותו מסלול, השוו את הציונים שלכם לכל אפיק בנפרד. אם חסרות לכם נקודות באפיק אחד, בדקו אם אתם עומדים בכל הדרישות של אפיק אחר.';
 }
 
-function questions(name: string, rows: Row[], limit: number) {
+function questions(name: string, rows: Row[], limit: number, institutionId?: string) {
   const faq: InstitutionFaq[] = [];
   const routes = rows.filter((row) => row.bagrut).map((row) => row.name);
   if (routes.length) {
@@ -239,7 +246,23 @@ function questions(name: string, rows: Row[], limit: number) {
       answer: `כן. אפשר להגיש מועמדות למסלולים הבאים: ${list.format(routes)}. לעוד מסלולים, עברו לעמוד לימודים בלי פסיכומטרי.`,
     });
   }
-  for (const row of rows.slice(0, Math.min(2, limit - faq.length))) {
+  const orderedRows =
+    institutionId === CLB_LAW_INSTITUTION_ID
+      ? [...rows].sort((a, b) => {
+          const rank = (row: Row) =>
+            row.id === CLB_LAW_PROGRAM_ID
+              ? 0
+              : row.id === 'mon_12341126565_business' || row.id === 'ramat_gan_business'
+                ? 1
+                : 2;
+          return rank(a) - rank(b);
+        })
+      : rows;
+  for (const row of orderedRows.slice(0, Math.min(2, limit - faq.length))) {
+    if (institutionId === CLB_LAW_INSTITUTION_ID && row.id === CLB_LAW_PROGRAM_ID) {
+      faq.push({ question: CLB_LAW_FAQ_QUESTION, answer: CLB_LAW_FAQ_ANSWER });
+      continue;
+    }
     faq.push({
       question: `מה צריך כדי להתקבל ל${row.name} ${atInstitution(name)}?`,
       answer: row.line,
@@ -269,13 +292,14 @@ export async function institutionAdmissions(data: PublicInstitutionPageData) {
       !source || prepRow(program.id) || (isGeneral && program.id === 'psychology')
         ? []
         : source.requirements;
-    const line = routeLine(program.id, requirements);
+    const isClbLaw = id === CLB_LAW_INSTITUTION_ID && program.id === CLB_LAW_PROGRAM_ID;
+    const line = isClbLaw ? CLB_LAW_INSTITUTION_CARD_LINE : routeLine(program.id, requirements);
     return {
       id: program.id,
       name,
       line,
       requirements,
-      bagrut: !!line && bagrutRoute(program.id, requirements),
+      bagrut: isClbLaw || (!!line && bagrutRoute(program.id, requirements)),
     };
   });
   const covered = rows.filter((row) => row.line);
@@ -346,7 +370,8 @@ export async function institutionAdmissions(data: PublicInstitutionPageData) {
     answer: pilot?.answer ?? overview(id === 'shenkar' ? shortName : name, rows, covered, topics),
     faq: [
       ...extra,
-      ...(pilot?.faq ?? questions(id === 'shenkar' ? shortName : name, covered, 3 - extra.length)),
+      ...(pilot?.faq ??
+        questions(id === 'shenkar' ? shortName : name, covered, 3 - extra.length, id)),
     ],
   };
 }

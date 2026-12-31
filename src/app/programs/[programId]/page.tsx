@@ -38,6 +38,8 @@ import {
   BusinessAnswer,
   businessConditions,
 } from '@/components/seo/BusinessAdmissions';
+import ClbLawAdmissions from '@/components/seo/ClbLawAdmissions';
+import { CLB_LAW_INSTITUTION_ID, CLB_LAW_PROGRAM_ID } from '@/data/admissions/clbLawRoutes';
 import { catalogueAdmissionRequirements } from '@/lib/catalogueDisplayText';
 import { ROUTES } from '@/lib/routes';
 import { buildProgramMetadata } from '@/lib/seo/metadata';
@@ -913,6 +915,12 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                         href={businessPath}
                       />
                     );
+                  }
+                  if (
+                    program.id === CLB_LAW_PROGRAM_ID &&
+                    institution.id === CLB_LAW_INSTITUTION_ID
+                  ) {
+                    return <ClbLawAdmissions key={institution.id} />;
                   }
                   if (
                     program.id === 'law' &&

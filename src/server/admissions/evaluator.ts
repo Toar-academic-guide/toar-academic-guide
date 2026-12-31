@@ -25,6 +25,7 @@ import { evaluateTauPhysiotherapyResult } from './tauPhysiotherapyEvaluation';
 import { evaluateMtaComputerScience } from './mtaComputerScienceEvaluation';
 import { evaluateMtaPublishedRoutes } from './mtaPublishedRoutesEvaluation';
 import { evaluateColmanPublishedRoutes } from './colmanPublishedRoutesEvaluation';
+import { evaluateClbLawRoutes } from './clbLawEvaluation';
 import { canonicalProgramId } from '@/lib/seo/programAliases';
 import {
   evaluateReichmanPublishedRoutes,
@@ -585,6 +586,11 @@ async function evaluateCapabilityEntries(args: {
         input: { ...input, degreeId: canonicalProgramId(input.degreeId) },
         institution,
       });
+      continue;
+    }
+
+    if (program.id === 'ramat_gan_law' && institution.id === 'ramat_gan') {
+      results[index] = evaluateClbLawRoutes({ input, institution });
       continue;
     }
 
