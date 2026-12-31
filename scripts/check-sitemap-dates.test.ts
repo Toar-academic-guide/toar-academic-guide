@@ -194,4 +194,85 @@ describe('checkSitemapDates guard', () => {
     git('commit', '--quiet', '-m', 'register programme date');
     expect(checkSitemapDates({ rootDir: dir, baseRef: baseSha })).toEqual([]);
   });
+
+  it('ignores nested dynamic routes and route handlers under registered index segments', () => {
+    const { dir, git, write } = createFixtureRepo();
+    write(
+      'src/lib/seo/pageContentDates.ts',
+      [
+        'export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {',
+        "  '/': '2026-11-11',",
+        "  '/institutions': '2026-11-19',",
+        "  '/programs': '2026-11-19',",
+        "  '/threshold-alerts': '2026-11-23',",
+        "  '/psychometric-accommodations': '2026-12-29',",
+        "  '/programs/softwareeng': '2026-12-16',",
+        '};',
+        '',
+      ].join('\n'),
+    );
+    git('add', '.');
+    git('commit', '--quiet', '-m', 'add index routes');
+    const indexBase = git('rev-parse', 'HEAD');
+
+    write('src/app/programs/[programId]/page.tsx', 'export default () => null;\n');
+    write('src/app/institutions/[institutionId]/page.tsx', 'export default () => null;\n');
+    write('src/app/threshold-alerts/unsubscribe/route.ts', 'export async function GET() {}\n');
+    git('add', '.');
+    git('commit', '--quiet', '-m', 'edit nested dynamic and route handler files');
+
+    expect(checkSitemapDates({ rootDir: dir, baseRef: indexBase })).toEqual([]);
+  });
+
+  it('fails closed when an explicit base ref cannot be resolved', () => {
+    const { dir } = createFixtureRepo();
+    const errors = checkSitemapDates({ rootDir: dir, baseRef: 'refs/heads/does-not-exist' });
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain('Could not resolve base ref');
+  });
+
+  it('fails when an active route entry is deleted from pageContentDates.ts', () => {
+    const { dir, git, write, baseSha } = createFixtureRepo();
+    write(
+      'src/lib/seo/pageContentDates.ts',
+      [
+        'export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {',
+        "  '/': '2026-11-11',",
+        "  '/programs/softwareeng': '2026-12-16',",
+        '};',
+        '',
+      ].join('\n'),
+    );
+    git('add', '.');
+    git('commit', '--quiet', '-m', 'delete active date entry');
+
+    const errors = checkSitemapDates({ rootDir: dir, baseRef: baseSha });
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain('removed');
+    expect(errors[0]).toContain('/psychometric-accommodations');
+  });
+
+  it('ignores non-ISO checkedAt placeholders when validating new programmes', () => {
+    const { dir, git, write, baseSha } = createFixtureRepo();
+    write(
+      'src/data/degrees/collegeProgrammes.ts',
+      [
+        'export const collegeProgrammes = [',
+        "  { id: 'existing_prog' },",
+        "  { id: 'new_college_prog' },",
+        '];',
+        '',
+      ].join('\n'),
+    );
+    write(
+      'src/data/admissions/catalogueContentRepair.json',
+      JSON.stringify({ requirements: [{ programId: 'new_college_prog', checkedAt: 'TBD' }] }),
+    );
+    git('add', '.');
+    git('commit', '--quiet', '-m', 'add programme with invalid checkedAt');
+
+    const errors = checkSitemapDates({ rootDir: dir, baseRef: baseSha });
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain('new_college_prog');
+  });
 });

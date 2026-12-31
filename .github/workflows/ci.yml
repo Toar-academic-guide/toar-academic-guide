@@ -195,6 +195,8 @@ jobs:
         run: |
           if [[ -n "$BASE_REF" && "$BASE_REF" != "0000000000000000000000000000000000000000" ]]; then
             node scripts/check-sitemap-dates.mjs --base "$BASE_REF"
+          elif git rev-parse --verify HEAD^ >/dev/null 2>&1; then
+            node scripts/check-sitemap-dates.mjs --base HEAD^
           else
             node scripts/check-sitemap-dates.mjs
           fi

@@ -16,7 +16,7 @@ const DEGREE_FILES = new Set([
   'src/data/degrees/fineArtsProgrammes.ts',
 ]);
 const NON_CONTENT_PAGE_FILES =
-  /(?:^|\/)(?:opengraph-image|twitter-image|error|loading|layout)\.(?:ts|tsx)$|\.(?:test|spec)\.(?:ts|tsx)$/;
+  /^(?:opengraph-image|twitter-image|error|global-error|loading|layout|not-found|default|template|route|icon|apple-icon|manifest|robots|sitemap)\.(?:ts|tsx)$|\.(?:test|spec)\.(?:ts|tsx)$/;
 
 const defaultRootDir = dirname(fileURLToPath(new URL('../package.json', import.meta.url)));
 
@@ -71,6 +71,18 @@ function extractProgramIds(source) {
   return ids;
 }
 
+function readAllDegreeProgramIds(rootDir) {
+  const ids = new Set();
+  for (const filePath of DEGREE_FILES) {
+    const full = join(rootDir, filePath);
+    if (!existsSync(full)) continue;
+    for (const id of extractProgramIds(readFileSync(full, 'utf8'))) {
+      ids.add(id);
+    }
+  }
+  return ids;
+}
+
 function readCheckedDates(rootDir) {
   const repairFile = join(rootDir, REPAIR_PATH);
   const checkedDates = new Map();
@@ -81,6 +93,7 @@ function readCheckedDates(rootDir) {
   for (const row of repair.requirements ?? []) {
     if (!row?.programId || typeof row.checkedAt !== 'string') continue;
     const day = row.checkedAt.slice(0, 10);
+    if (!isValidIsoDate(day)) continue;
     const prev = checkedDates.get(row.programId);
     if (!prev || day > prev) {
       checkedDates.set(row.programId, day);
@@ -106,7 +119,9 @@ function resolveBaseRef(rootDir, explicitBase) {
   const candidate = explicitBase?.trim() || process.env.BASE_REF?.trim();
   if (candidate) {
     const resolved = runGit(rootDir, ['rev-parse', '--verify', `${candidate}^{commit}`]);
-    if (!resolved) return null;
+    if (!resolved) {
+      throw new Error(`Could not resolve base ref '${candidate}' for sitemap date check.`);
+    }
     return runGit(rootDir, ['merge-base', 'HEAD', resolved]) ?? resolved;
   }
   const remoteMain = runGit(rootDir, ['rev-parse', '--verify', 'origin/main']);
@@ -117,26 +132,38 @@ function resolveBaseRef(rootDir, explicitBase) {
 }
 
 function getChangedFiles(rootDir, baseSha, includeWorkingTree) {
-  const committed = splitLines(
-    runGit(rootDir, ['diff', '--name-only', '--no-renames', `${baseSha}...HEAD`]),
-  );
+  const committedOut = runGit(rootDir, ['diff', '--name-only', '--no-renames', `${baseSha}...HEAD`]);
+  if (committedOut === null) {
+    throw new Error(`git diff failed comparing ${baseSha}...HEAD.`);
+  }
+  const committed = splitLines(committedOut);
   if (!includeWorkingTree) {
     return [...new Set(committed)].sort();
   }
-  const staged = splitLines(runGit(rootDir, ['diff', '--cached', '--name-only', '--no-renames']));
-  const unstaged = splitLines(runGit(rootDir, ['diff', '--name-only', '--no-renames']));
-  const untracked = splitLines(runGit(rootDir, ['ls-files', '--others', '--exclude-standard']));
-  return [...new Set([...committed, ...staged, ...unstaged, ...untracked])].sort();
+  const stagedOut = runGit(rootDir, ['diff', '--cached', '--name-only', '--no-renames']);
+  const unstagedOut = runGit(rootDir, ['diff', '--name-only', '--no-renames']);
+  const untrackedOut = runGit(rootDir, ['ls-files', '--others', '--exclude-standard']);
+  if (stagedOut === null || unstagedOut === null || untrackedOut === null) {
+    throw new Error('git status/diff failed while inspecting working tree.');
+  }
+  return [
+    ...new Set([
+      ...committed,
+      ...splitLines(stagedOut),
+      ...splitLines(unstagedOut),
+      ...splitLines(untrackedOut),
+    ]),
+  ].sort();
 }
 
 function routeForStaticFile(filePath, knownRoutes) {
   if (filePath === 'src/app/page.tsx') {
     return '/';
   }
-  const match = filePath.match(/^src\/app\/([^/[\]]+)\/(.+)\.(?:ts|tsx)$/);
+  const match = filePath.match(/^src\/app\/([^/[\]]+)\/([^/]+)\.(ts|tsx)$/);
   if (!match) return null;
-  const [, segment, rest] = match;
-  if (NON_CONTENT_PAGE_FILES.test(`${rest}.tsx`)) {
+  const [, segment, stem, ext] = match;
+  if (NON_CONTENT_PAGE_FILES.test(`${stem}.${ext}`)) {
     return null;
   }
   const route = `/${segment}`;
@@ -170,7 +197,12 @@ export function checkSitemapDates({
     return [error instanceof Error ? error.message : String(error)];
   }
 
-  const baseSha = resolveBaseRef(rootDir, baseRef);
+  let baseSha;
+  try {
+    baseSha = resolveBaseRef(rootDir, baseRef);
+  } catch (error) {
+    return [...errors, error instanceof Error ? error.message : String(error)];
+  }
   if (!baseSha) {
     return errors;
   }
@@ -187,13 +219,37 @@ export function checkSitemapDates({
     return [error instanceof Error ? error.message : String(error)];
   }
 
+  const activeDegreeIds = readAllDegreeProgramIds(rootDir);
   for (const [route, baseDate] of baseDates.entries()) {
     const headDate = headDates.get(route);
     if (headDate && headDate < baseDate) {
       errors.push(
         `Sitemap date regression for ${route}: ${headDate} is older than base ${baseDate}. Preserve the newer content date.`,
       );
+    } else if (!headDate) {
+      const staticPagePath =
+        route === '/'
+          ? join(rootDir, 'src/app/page.tsx')
+          : /^\/[^/]+$/.test(route)
+            ? join(rootDir, `src/app${route}/page.tsx`)
+            : null;
+      const programMatch = route.match(/^\/programs\/([^/]+)$/);
+      const stillExists =
+        (staticPagePath !== null && existsSync(staticPagePath)) ||
+        (programMatch !== null && activeDegreeIds.has(programMatch[1]));
+      if (stillExists) {
+        errors.push(
+          `Sitemap date entry removed for active route ${route} (was ${baseDate}). Preserve the entry in ${REGISTRY_PATH}.`,
+        );
+      }
     }
+  }
+
+  let changedFiles;
+  try {
+    changedFiles = getChangedFiles(rootDir, baseSha, includeWorkingTree);
+  } catch (error) {
+    return [...errors, error instanceof Error ? error.message : String(error)];
   }
 
   const knownStaticRoutes = new Set(
@@ -201,7 +257,6 @@ export function checkSitemapDates({
       (route) => route === '/' || /^\/[^/]+$/.test(route),
     ),
   );
-  const changedFiles = getChangedFiles(rootDir, baseSha, includeWorkingTree);
   const routesNeedingBump = new Map();
 
   for (const filePath of changedFiles) {
@@ -260,9 +315,11 @@ function parseArgs(argv) {
   let includeWorkingTree = false;
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
-    if (arg === '--base' && argv[i + 1]) {
+    if (arg === '--base') {
+      if (!argv[i + 1]) throw new Error('Missing value for --base.');
       baseRef = argv[++i];
-    } else if (arg === '--root' && argv[i + 1]) {
+    } else if (arg === '--root') {
+      if (!argv[i + 1]) throw new Error('Missing value for --root.');
       rootDir = resolve(argv[++i]);
     } else if (arg === '--include-working-tree') {
       includeWorkingTree = true;
