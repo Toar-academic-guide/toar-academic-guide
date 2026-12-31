@@ -722,19 +722,17 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                 <h1 className="mt-2 text-3xl font-black sm:text-4xl">
                   <ProgramName
                     name={
-                      fashionPageCopy
-                        ? fashionPageCopy.heading
-                        : isDataScienceHub
-                          ? 'לימודי מדעי הנתונים (B.Sc.)'
-                          : isAccountingHub
-                            ? 'לימודי חשבונאות (B.A.)'
-                            : isEconomicsHub
-                              ? 'לימודי כלכלה (B.A.)'
-                              : isCriminologyHub
-                                ? criminologyHeading
-                                : programId === 'fine_arts'
-                                  ? fineArtsGuide.heading
-                                  : program.name
+                      isDataScienceHub
+                        ? 'לימודי מדעי הנתונים (B.Sc.)'
+                        : isAccountingHub
+                          ? 'לימודי חשבונאות (B.A.)'
+                          : isEconomicsHub
+                            ? 'לימודי כלכלה (B.A.)'
+                            : isCriminologyHub
+                              ? criminologyHeading
+                              : programId === 'fine_arts'
+                                ? fineArtsGuide.heading
+                                : (fashionPageCopy?.heading ?? program.name)
                     }
                   />
                 </h1>{' '}

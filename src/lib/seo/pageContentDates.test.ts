@@ -64,6 +64,15 @@ describe('authored sitemap content dates', () => {
     expect(
       before.find((entry) => new URL(entry.url).pathname === '/psychometric-dates')?.lastModified,
     ).toBe('2026-12-30');
+    expect(
+      before.find((entry) => new URL(entry.url).pathname === '/psychometric-accommodations')
+        ?.lastModified,
+    ).toBe('2026-12-29');
+    for (const path of ['/programs/softwareeng', '/programs/shenkar_softwareeng']) {
+      expect(before.find((entry) => new URL(entry.url).pathname === path)?.lastModified, path).toBe(
+        '2026-12-16',
+      );
+    }
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime('2031-04-01T10:00:00Z');
     expect(await sitemap()).toEqual(before);
@@ -90,5 +99,26 @@ describe('authored sitemap content dates', () => {
         path,
       ).toBe(updatedAt);
     }
+  });
+  it('preserves newer live DB timestamps over authored 2026-12-16 dates for shenkar_softwareeng and softwareeng', async () => {
+    const updatedAt = '2026-12-17T08:56:55.319Z';
+    vi.mocked(listCataloguePrograms).mockResolvedValue({
+      data: getStaticCataloguePrograms().map((program) =>
+        program.id === 'shenkar_softwareeng' ? { ...program, updatedAt } : program,
+      ),
+      meta: { catalogueSource: 'database' },
+    });
+    const entries = await sitemap();
+    for (const path of ['/programs/shenkar_softwareeng', '/programs/softwareeng']) {
+      expect(
+        entries.find((entry) => new URL(entry.url).pathname === path)?.lastModified,
+        path,
+      ).toBe(updatedAt);
+    }
+    expect(
+      entries.find((entry) => new URL(entry.url).pathname === '/institutions/shenkar')
+        ?.lastModified,
+      '/institutions/shenkar',
+    ).toBe('2026-12-29');
   });
 });

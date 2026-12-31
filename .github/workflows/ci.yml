@@ -170,6 +170,8 @@ jobs:
       - name: Checkout repository
         if: ${{ github.event_name != 'pull_request' || needs.production-sensitive-paths.outputs.docs_only != 'true' }}
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         if: ${{ github.event_name != 'pull_request' || needs.production-sensitive-paths.outputs.docs_only != 'true' }}
@@ -185,6 +187,19 @@ jobs:
       - name: Run tests with coverage
         if: ${{ github.event_name != 'pull_request' || needs.production-sensitive-paths.outputs.docs_only != 'true' }}
         run: npm run test:coverage
+
+      - name: Check sitemap content date freshness
+        if: ${{ github.event_name != 'pull_request' || needs.production-sensitive-paths.outputs.docs_only != 'true' }}
+        env:
+          BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: |
+          if [[ -n "$BASE_REF" && "$BASE_REF" != "0000000000000000000000000000000000000000" ]]; then
+            node scripts/check-sitemap-dates.mjs --base "$BASE_REF"
+          elif git rev-parse --verify HEAD^ >/dev/null 2>&1; then
+            node scripts/check-sitemap-dates.mjs --base HEAD^
+          else
+            node scripts/check-sitemap-dates.mjs
+          fi
 
       - name: Validate catalogue seed (dry-run)
         if: ${{ github.event_name != 'pull_request' || needs.production-sensitive-paths.outputs.docs_only != 'true' }}

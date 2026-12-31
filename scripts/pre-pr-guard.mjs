@@ -401,6 +401,9 @@ function assertPdfLocations() {
 console.log('Pre-PR guard: checking PDF locations.');
 assertPdfLocations();
 
+console.log('Pre-PR guard: checking sitemap content date freshness.');
+run('node', ['scripts/check-sitemap-dates.mjs', '--include-working-tree']);
+
 const changedFiles = getChangedFiles();
 const highRiskChanges = [
   ...new Set([
