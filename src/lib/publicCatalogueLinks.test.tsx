@@ -409,7 +409,7 @@ describe('server-rendered crawl paths', () => {
     const description = async (programId: string) =>
       (await generateMetadata({ params: Promise.resolve({ programId }) })).description;
     expect(await description('chemistry')).toContain('במסלול לימוד אחד');
-    expect(await description('civil')).toContain('מסלולי לימוד');
+    expect(await description('complementary_medicine')).toContain('מסלולי לימוד');
   });
 
   it('links Reidman to the complementary-medicine hub and its new school siblings', async () => {
