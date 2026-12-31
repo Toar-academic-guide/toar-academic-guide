@@ -320,7 +320,7 @@ describe('crawl policy', () => {
     }
     expect(entries.find((entry) => entry.url === `${SITE_URL}/amirnet`)).toMatchObject({
       url: `${SITE_URL}/amirnet`,
-      lastModified: '2026-11-19',
+      lastModified: '2026-12-31',
       changeFrequency: 'weekly',
     });
     expect(entries.find((entry) => entry.url === `${SITE_URL}/psychometric-dates`)).toMatchObject({
@@ -584,8 +584,9 @@ describe('metadata', () => {
       const markup = renderToStaticMarkup(
         await InstitutionPage({ params: Promise.resolve({ institutionId: institution.id }) }),
       );
+      const expectedArchLink = ['haifa', 'sce', 'bezalel'].includes(institution.id) ? 1 : 0;
       expect(markup.match(/href="\/programs\//g) ?? []).toHaveLength(
-        page.programs.length + (page.categoryPages?.length ?? 0),
+        page.programs.length + (page.categoryPages?.length ?? 0) + expectedArchLink,
       );
       const ld = institutionLd(page).hasOfferCatalog;
       const doc = new DOMParser().parseFromString(markup, 'text/html');

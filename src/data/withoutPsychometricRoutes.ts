@@ -408,4 +408,12 @@ export const withoutPsychometricRoutes: readonly WithoutPsychometricRoute[] = [
     status: 'הנתונים מתייחסים לסמסטר א׳ תשפ״ז.',
     source: 'https://go.tau.ac.il/he/education/ba?v=requirements',
   },
+  {
+    institutionId: 'haifa',
+    institution: 'אוניברסיטת חיפה',
+    programme: 'אדריכלות',
+    conditions:
+      'מסלולים ללא פסיכומטרי: ממוצע 85 ומעלה במכינת אוניברסיטת חיפה; אפיק מיוחד למשרתי מילואים, זרועות הביטחון ומפונים עם תעודת בגרות מלאה; תואר ראשון קודם ממוסד מוכר. בכל המסלולים: מבחן מעשי (23.02.2027) וריאיון קבלה (2–3.03.2027).',
+    source: 'https://admissions.haifa.ac.il/nb-haifa-design/program/3014/',
+  },
 ].sort((a, b) => (a.average ?? Infinity) - (b.average ?? Infinity));
