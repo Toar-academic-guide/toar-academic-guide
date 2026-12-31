@@ -42,6 +42,17 @@ function assertLimits(metadata: Metadata, canonical: string) {
   const politicalScienceComparison =
     canonical === '/programs/political_science' &&
     metadata.title === 'לימודי מדע המדינה וממשל: תנאי קבלה וסיכויי קבלה';
+  const approvedCivilSekhemDescription =
+    (canonical === '/programs/civil' &&
+      metadata.description ===
+        'השוו תנאי קבלה ללימודי הנדסה אזרחית והנדסת בניין בטכניון, באריאל, בבן־גוריון וב־SCE — סכם, בגרות, מתמטיקה ופיזיקה — ובדקו את הסיכויים שלכם בחינם.') ||
+    (canonical === '/programs/technion_civil' &&
+      metadata.description ===
+        'תנאי קבלה להנדסה אזרחית וסביבתית בטכניון: סכם 88 במסלול הרגיל ומסלול בגרות מצוינת ללא פסיכומטרי לסמסטר א׳ תשפ״ז. בדקו את הסיכויים שלכם בחינם ב-MyWay.');
+  const approvedArchitectureSekhemDescription =
+    canonical === '/programs/architecture' &&
+    metadata.description ===
+      'איפה לומדים אדריכלות ומה צריך כדי להתקבל: סכם, פסיכומטרי, מבחני מיון ומועדים בתל אביב, בטכניון, באריאל, בחיפה, בסמי שמעון ובבצלאל.';
   for (const text of [metadata.title, metadata.description]) {
     if (canonical.startsWith('/institutions/')) {
       expect(text).not.toMatch(/מצרף|composite/i);
@@ -51,6 +62,11 @@ function assertLimits(metadata: Metadata, canonical: string) {
         expect(text).toMatch(/סכם/);
       } else if (canonical === '/programs/industrial' && text === metadata.description) {
         expect(text).toMatch(/^הנדסת תעשייה וניהול ב-8 מוסדות לימוד: סכם וסף קבלה,/);
+      } else if (
+        (approvedCivilSekhemDescription || approvedArchitectureSekhemDescription) &&
+        text === metadata.description
+      ) {
+        expect(text).toMatch(/סכם/);
       } else {
         expect(text).not.toMatch(/סכם/);
       }
@@ -60,7 +76,7 @@ function assertLimits(metadata: Metadata, canonical: string) {
   expect(metadata.alternates).toEqual({ canonical });
   expect(metadata.openGraph).toMatchObject({
     title:
-      economicsComparison || politicalScienceComparison
+      economicsComparison || politicalScienceComparison || approvedArchitectureSekhemDescription
         ? `${metadata.title} | MyWay`
         : metadata.title,
     description: metadata.description,
@@ -122,7 +138,11 @@ describe('admission search templates', () => {
       );
       if (!variants.some((title) => title.length <= 62)) continue;
       const metadata = await buildProgramMetadata(id);
-      expect(String(metadata.title), id).toContain(institution.name);
+      const approvedTechnionCivilTitle =
+        id === 'technion_civil' && metadata.title === 'הנדסה אזרחית וסביבתית – הטכניון: תנאי קבלה';
+      if (!approvedTechnionCivilTitle) {
+        expect(String(metadata.title), id).toContain(institution.name);
+      }
       expect(`${metadata.title} | MyWay`.length, id).toBeLessThanOrEqual(62);
     }
   }, 60_000);

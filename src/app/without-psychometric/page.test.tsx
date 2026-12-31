@@ -197,3 +197,13 @@ it('links all three accounting routes to the comparison and uses the HUJI scale'
       );
   }
 });
+
+it('isolates the Haifa architecture interview date range in LTR bdi', async () => {
+  render(await Page());
+  const row = screen
+    .getAllByRole('heading', { name: 'אדריכלות' })
+    .map((heading) => heading.closest('tr')!)
+    .find((tr) => tr.textContent?.includes('אוניברסיטת חיפה'))!;
+  const bdiTexts = [...row.querySelectorAll('bdi[dir="ltr"]')].map((el) => el.textContent);
+  expect(bdiTexts).toContain('2–3.03.2027');
+});

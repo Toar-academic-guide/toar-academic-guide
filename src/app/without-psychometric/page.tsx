@@ -161,7 +161,9 @@ export default async function WithoutPsychometricPage() {
                       <td>
                         <h3>{route.programme}</h3>
                         <p className={styles.institution}>{route.institution}</p>
-                        <p>{route.conditions}</p>
+                        <p>
+                          <AdmissionGuidanceText text={route.conditions} />
+                        </p>
                         {route.status && <p className={styles.status}>{route.status}</p>}
                         <div className={styles.links}>
                           {programHref && <Link href={programHref}>עמוד התוכנית</Link>}
