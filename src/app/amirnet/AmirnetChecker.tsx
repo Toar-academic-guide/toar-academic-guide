@@ -114,7 +114,7 @@ export default function AmirnetChecker() {
                     }`}
                   >
                     {item.level ? (
-                      item.level
+                      isolatedNumbers(item.level)
                     ) : (
                       <>
                         <span aria-hidden="true">—</span>

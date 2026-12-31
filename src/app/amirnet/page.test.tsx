@@ -215,6 +215,28 @@ it('matches all 18 boundary vectors and rejects invalid inputs in the interactiv
   expect(within(checker).queryByRole('list')).toBeNull();
   Object.defineProperty(input, 'validity', { configurable: true, value: { badInput: false } });
 
+  for (const [score, expectedRange] of [
+    ['55', '50–55'],
+    ['58', '56–59'],
+    ['65', '60–69'],
+    ['84', '70–84'],
+  ] as const) {
+    fireEvent.change(input, { target: { value: score } });
+    const openuCard = within(checker)
+      .getAllByRole('listitem')
+      .find((item) => item.textContent?.includes('האוניברסיטה הפתוחה'))!;
+    const bdi = openuCard.querySelector('bdi[dir="ltr"]');
+    expect(bdi?.textContent, `openu range for ${score}`).toBe(expectedRange);
+  }
+
+  for (const score of [100, 103, 104, 119]) {
+    expect(amirnetSummary(score, evaluateAmirnetScore(score))).toBe(
+      `בציון ${score}: שימו לב לתנאי הקבלה במוסד אחד.`,
+    );
+  }
+  expect(amirnetSummary(85, evaluateAmirnetScore(85))).not.toContain('ב־1 מוסדות');
+  expect(amirnetSummary(100, evaluateAmirnetScore(100))).not.toContain('ב־1 מוסדות');
+
   for (const score of ['50', '85', '103', '104', '120', '134']) {
     fireEvent.change(input, { target: { value: score } });
     expect(within(checker).getAllByRole('listitem')).toHaveLength(9);

@@ -579,5 +579,6 @@ export function amirnetSummary(score: number, placements: readonly AmirnetPlacem
     return `בציון ${score}: מתקדמים ב׳ בכל 9 המוסדות, ללא חסימת קבלה.`;
   }
   const noteCount = placements.filter((item) => item.admissionNote.length > 0).length;
-  return `בציון ${score}: שימו לב לתנאי הקבלה ב־${noteCount} מוסדות.`;
+  const institutionPhrase = noteCount === 1 ? 'במוסד אחד' : `ב־${noteCount} מוסדות`;
+  return `בציון ${score}: שימו לב לתנאי הקבלה ${institutionPhrase}.`;
 }
