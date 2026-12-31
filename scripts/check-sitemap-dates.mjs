@@ -420,6 +420,169 @@ function parseUnifiedDiffHunks(diffText) {
 }
 
 /**
+ * Return the set of 1-indexed line numbers belonging to single-line or multi-line import statements.
+ * @param {string} source
+ * @returns {Set<number>}
+ */
+function computeImportLineNumbers(source) {
+  const importLines = new Set();
+  const lines = source.split(/\r?\n/);
+  let inImport = false;
+  for (let i = 0; i < lines.length; i += 1) {
+    const trimmed = lines[i].trim();
+    if (!inImport && /^import\b/.test(trimmed)) {
+      inImport = true;
+    }
+    if (inImport) {
+      importLines.add(i + 1);
+      if (/;\s*(?:\/\/.*)?$/.test(trimmed) || /\bfrom\s+['"][^'"]+['"]\s*;?\s*$/.test(trimmed)) {
+        inImport = false;
+      }
+    }
+  }
+  return importLines;
+}
+
+/**
+ * Mask string literals and comments with spaces while keeping exact character offsets and newlines,
+ * so structural brace/paren matching never confuses punctuation inside strings or comments.
+ * Template expression interpolations (`${...}`) stay unmasked.
+ * @param {string} source
+ * @returns {string}
+ */
+function maskStringsAndComments(source) {
+  const out = new Array(source.length);
+  let i = 0;
+  let inLineComment = false;
+  let inBlockComment = false;
+  let inSingle = false;
+  let inDouble = false;
+  /** @type {number[]} */
+  const templateBraceDepths = [];
+  let inTemplateText = false;
+
+  const maskChar = (ch) => (ch === '\n' || ch === '\r' ? ch : ' ');
+
+  while (i < source.length) {
+    const ch = source[i];
+    const next = source[i + 1];
+
+    if (inLineComment) {
+      out[i] = maskChar(ch);
+      if (ch === '\n') inLineComment = false;
+      i += 1;
+      continue;
+    }
+    if (inBlockComment) {
+      out[i] = maskChar(ch);
+      if (ch === '*' && next === '/') {
+        out[i + 1] = ' ';
+        inBlockComment = false;
+        i += 2;
+        continue;
+      }
+      i += 1;
+      continue;
+    }
+    if (inSingle) {
+      out[i] = maskChar(ch);
+      if (ch === '\\' && i + 1 < source.length) {
+        out[i + 1] = maskChar(next);
+        i += 2;
+        continue;
+      }
+      if (ch === "'") inSingle = false;
+      i += 1;
+      continue;
+    }
+    if (inDouble) {
+      out[i] = maskChar(ch);
+      if (ch === '\\' && i + 1 < source.length) {
+        out[i + 1] = maskChar(next);
+        i += 2;
+        continue;
+      }
+      if (ch === '"') inDouble = false;
+      i += 1;
+      continue;
+    }
+    if (inTemplateText) {
+      if (ch === '\\' && i + 1 < source.length) {
+        out[i] = ' ';
+        out[i + 1] = maskChar(next);
+        i += 2;
+        continue;
+      }
+      if (ch === '$' && next === '{') {
+        out[i] = ' ';
+        out[i + 1] = '{';
+        templateBraceDepths.push(0);
+        inTemplateText = false;
+        i += 2;
+        continue;
+      }
+      out[i] = maskChar(ch);
+      if (ch === '`') inTemplateText = false;
+      i += 1;
+      continue;
+    }
+
+    if (ch === '/' && next === '/') {
+      out[i] = ' ';
+      out[i + 1] = ' ';
+      inLineComment = true;
+      i += 2;
+      continue;
+    }
+    if (ch === '/' && next === '*') {
+      out[i] = ' ';
+      out[i + 1] = ' ';
+      inBlockComment = true;
+      i += 2;
+      continue;
+    }
+    if (ch === "'") {
+      out[i] = ' ';
+      inSingle = true;
+      i += 1;
+      continue;
+    }
+    if (ch === '"') {
+      out[i] = ' ';
+      inDouble = true;
+      i += 1;
+      continue;
+    }
+    if (ch === '`') {
+      out[i] = ' ';
+      inTemplateText = true;
+      i += 1;
+      continue;
+    }
+
+    if (templateBraceDepths.length > 0) {
+      if (ch === '{') {
+        templateBraceDepths[templateBraceDepths.length - 1] += 1;
+      } else if (ch === '}') {
+        if (templateBraceDepths[templateBraceDepths.length - 1] === 0) {
+          templateBraceDepths.pop();
+          out[i] = '}';
+          inTemplateText = true;
+          i += 1;
+          continue;
+        }
+        templateBraceDepths[templateBraceDepths.length - 1] -= 1;
+      }
+    }
+
+    out[i] = ch;
+    i += 1;
+  }
+
+  return out.join('');
+}
+
+/**
  * Discover route mappings for imported symbols & boolean flags in a dynamic route/metadata file.
  * @param {string} source
  */
@@ -429,7 +592,7 @@ function buildDynamicFileMaps(source) {
 
   // Map symbols imported from src/components/seo/* or hub data files.
   for (const match of source.matchAll(
-    /import\s+(?:([A-Za-z0-9_$]+)\s*,?\s*)?(?:\{([\s\S]*?)\})?\s*from\s*'@\/(components\/seo\/[^']+|data\/[^']+|lib\/[^']+)';/g,
+    /import\s+(?:([A-Za-z0-9_$]+)\s*,?\s*)?(?:\{([^}]*)\})?\s*from\s*'@\/(components\/seo\/[^']+|data\/[^']+|lib\/[^']+)';/g,
   )) {
     const defaultImport = match[1];
     const namedBlock = match[2] ?? '';
@@ -455,8 +618,9 @@ function buildDynamicFileMaps(source) {
   }
 
   // Map local flags like `const isCsHub = isGeneral && program.id === 'cs';`.
+  // Never match `institution.id === '...'` or other non-programme `.id` properties.
   for (const match of source.matchAll(
-    /\bconst\s+(is[A-Z][A-Za-z0-9_]*)\s*=\s*[^;\n]*?(?:program\.id|programId|id)\s*===\s*'([a-z0-9_]+)'/g,
+    /\bconst\s+(is[A-Z][A-Za-z0-9_]*)\s*=\s*[^;\n]*?(?:(?<![.\w])(?:programId|sourceProgramId|id)|\b(?:program|source)\.id)\s*===\s*'([a-z0-9_]+)'/g,
   )) {
     flagToRoutes.set(match[1], [`/programs/${match[2]}`]);
   }
@@ -465,44 +629,185 @@ function buildDynamicFileMaps(source) {
 }
 
 /**
- * Extract programme/hub routes directly referenced in a code snippet (conditions, flags, hub components).
+ * Count programme/hub route references in a code snippet.
+ * Only matches programme identifiers (`programId`, `sourceProgramId`, `program.id`, `source.id`,
+ * or bare `id`) — never `institution.id` or other member `.id` lookups.
  */
-function extractRoutesFromCode(snippet, { symbolToRoutes, flagToRoutes, includeNegated = false }) {
-  const routes = new Set();
+function countRoutesInCode(
+  snippet,
+  { symbolToRoutes, flagToRoutes, includeNegated = false, includeSymbols = true },
+) {
+  const counts = new Map();
+  const bump = (route) => counts.set(route, (counts.get(route) ?? 0) + 1);
+
   const op = includeNegated ? '[!=]==?' : '===?';
   const idCondRegex = new RegExp(
-    `(?:programId|program\\.id|sourceProgramId|\\bid)\\s*${op}\\s*'([a-z0-9_]+)'`,
+    `(?:(?<![.\\w])(?:programId|sourceProgramId|id)|\\b(?:program|source)\\.id)\\s*${op}\\s*'([a-z0-9_]+)'`,
     'g',
   );
   for (const match of snippet.matchAll(idCondRegex)) {
-    routes.add(`/programs/${match[1]}`);
+    bump(`/programs/${match[1]}`);
   }
 
   for (const [flag, mapped] of flagToRoutes.entries()) {
-    const flagRegex = new RegExp(`\\b${flag}\\b`);
-    if (flagRegex.test(snippet)) {
-      for (const route of mapped) routes.add(route);
+    const flagRegex = includeNegated
+      ? new RegExp(`\\b${flag}\\b`, 'g')
+      : new RegExp(`(?<![!\\w])${flag}\\b`, 'g');
+    const matches = snippet.match(flagRegex);
+    if (matches) {
+      for (const route of mapped) {
+        counts.set(route, (counts.get(route) ?? 0) + matches.length);
+      }
     }
   }
 
-  for (const [symbol, mapped] of symbolToRoutes.entries()) {
-    // Match JSX tags `<Symbol` or direct calls/references (skip import lines).
-    if (/^\s*import\b/.test(snippet.trim())) continue;
-    const symRegex = new RegExp(`\\b${symbol}\\b`);
-    if (symRegex.test(snippet)) {
-      for (const route of mapped) routes.add(route);
+  if (includeSymbols) {
+    for (const [symbol, mapped] of symbolToRoutes.entries()) {
+      const symRegex = new RegExp(`\\b${symbol}\\b`, 'g');
+      const matches = snippet.match(symRegex);
+      if (matches) {
+        for (const route of mapped) {
+          counts.set(route, (counts.get(route) ?? 0) + matches.length);
+        }
+      }
     }
   }
 
-  return routes;
+  return counts;
 }
 
 /**
- * Walk backwards from a 1-indexed line in a source file to find enclosing programme/hub
- * `if (...)` guards, JSX `{cond && ...}` guards, or known subject-map object keys.
+ * Extract programme/hub routes directly referenced in a code snippet.
+ */
+function extractRoutesFromCode(
+  snippet,
+  { symbolToRoutes, flagToRoutes, includeNegated = false, includeSymbols = true },
+) {
+  return new Set(
+    countRoutesInCode(snippet, {
+      symbolToRoutes,
+      flagToRoutes,
+      includeNegated,
+      includeSymbols,
+    }).keys(),
+  );
+}
+
+/**
+ * Compute character start offsets for each 0-indexed line in a source string.
+ * @param {string} source
+ * @returns {number[]}
+ */
+function computeLineOffsets(source) {
+  const offsets = [0];
+  for (let i = 0; i < source.length; i += 1) {
+    if (source[i] === '\n') {
+      offsets.push(i + 1);
+    }
+  }
+  return offsets;
+}
+
+function skipWhitespaceBackward(text, index) {
+  let pos = index;
+  while (pos >= 0 && /\s/.test(text[pos])) {
+    pos -= 1;
+  }
+  return pos;
+}
+
+/**
+ * Given a closing `)` at `closeIdx` in masked text, find its matching `(`.
+ */
+function findMatchingOpenParen(masked, closeIdx) {
+  let depth = 0;
+  for (let i = closeIdx; i >= 0; i -= 1) {
+    if (masked[i] === ')') depth += 1;
+    else if (masked[i] === '(') {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Extract the condition expression directly preceding `&&` or `?` before an enclosing `(` at `parenPos`.
+ */
+function extractGuardBeforeParen(source, masked, parenPos) {
+  const beforeParen = skipWhitespaceBackward(masked, parenPos - 1);
+  if (beforeParen < 0) return null;
+
+  let guardEnd = -1;
+  if (masked[beforeParen] === '?') {
+    guardEnd = beforeParen;
+  } else if (beforeParen >= 1 && masked[beforeParen] === '&' && masked[beforeParen - 1] === '&') {
+    guardEnd = beforeParen - 1;
+  } else {
+    // Not a `cond && (` or `cond ? (` guard (for example `: (` ternary else branch or `map((x) => (`).
+    return null;
+  }
+
+  let depthParen = 0;
+  let depthBrace = 0;
+  let depthBracket = 0;
+  let guardStart = 0;
+  for (let i = guardEnd - 1; i >= 0; i -= 1) {
+    const ch = masked[i];
+    if (ch === ')') depthParen += 1;
+    else if (ch === '(') {
+      if (depthParen === 0) {
+        guardStart = i + 1;
+        break;
+      }
+      depthParen -= 1;
+    } else if (ch === '}') depthBrace += 1;
+    else if (ch === '{') {
+      if (depthBrace === 0) {
+        guardStart = i + 1;
+        break;
+      }
+      depthBrace -= 1;
+    } else if (ch === ']') depthBracket += 1;
+    else if (ch === '[') {
+      if (depthBracket === 0) {
+        guardStart = i + 1;
+        break;
+      }
+      depthBracket -= 1;
+    } else if (depthParen === 0 && depthBrace === 0 && depthBracket === 0) {
+      if (ch === ';' || ch === ':' || ch === '=') {
+        // Allow `===` / `!==` / `==` / `!=` / `<=` / `>=` inside the condition itself.
+        if (
+          ch === '=' &&
+          (masked[i - 1] === '=' ||
+            masked[i - 1] === '!' ||
+            masked[i - 1] === '<' ||
+            masked[i - 1] === '>' ||
+            masked[i + 1] === '=')
+        ) {
+          continue;
+        }
+        guardStart = i + 1;
+        break;
+      }
+    }
+  }
+  return source.slice(guardStart, guardEnd).trim();
+}
+
+/**
+ * Structurally walk enclosing `{ ... }` and `( ... )` scopes around `oneIndexedLine`
+ * to find ONLY conditional guards (`if (...) {`, `{cond && (...)}`, `cond ? (...) : ...`)
+ * or subject-map entries (`softwareeng: ...`) that actually wrap the line.
+ * Never reads closed sibling statements, JSX attributes (`className={...}`), negated guards,
+ * or ternary else branches.
  */
 function findEnclosingRoutes(
+  source,
+  masked,
   lines,
+  lineOffsets,
   oneIndexedLine,
   { symbolToRoutes, flagToRoutes, knownProgramIds },
 ) {
@@ -510,39 +815,141 @@ function findEnclosingRoutes(
   if (!lines.length || oneIndexedLine < 1) return routes;
 
   const startIdx = Math.min(oneIndexedLine - 1, lines.length - 1);
+  const currentLine = lines[startIdx] ?? '';
+
+  // Check if the changed line itself is an entry in a subject lookup map (`softwareeng: '...'`).
+  const keyMatch = currentLine.match(/^\s*([a-z0-9_]+)\s*:\s*['"`]/);
+  if (keyMatch && knownProgramIds.has(keyMatch[1])) {
+    routes.add(`/programs/${keyMatch[1]}`);
+  }
+
+  const startOffset = lineOffsets[startIdx] ?? 0;
   let braceDepth = 0;
+  let parenDepth = 0;
 
-  for (let i = startIdx; i >= 0; i -= 1) {
-    const line = lines[i];
+  for (let pos = startOffset - 1; pos >= 0; pos -= 1) {
+    const ch = masked[pos];
 
-    // Check if the changed line itself is an entry in a subject lookup map (`softwareeng: '...'`).
-    if (i === startIdx) {
-      const keyMatch = line.match(/^\s*([a-z0-9_]+)\s*:\s*['"`]/);
-      if (keyMatch && knownProgramIds.has(keyMatch[1])) {
-        routes.add(`/programs/${keyMatch[1]}`);
+    if (ch === '}') {
+      braceDepth += 1;
+      continue;
+    }
+    if (ch === '{') {
+      if (braceDepth > 0) {
+        braceDepth -= 1;
+        continue;
       }
+      // Enclosing `{` at `pos`!
+      const prev = skipWhitespaceBackward(masked, pos - 1);
+
+      // Skip JSX attribute expressions (`className={...}`, `href={...}`).
+      if (prev >= 0 && masked[prev] === '=') {
+        continue;
+      }
+
+      // Case 1: `if (<cond>) {` or `else if (<cond>) {` or top-level function declaration.
+      if (prev >= 0 && masked[prev] === ')') {
+        const condStart = findMatchingOpenParen(masked, prev);
+        if (condStart >= 0) {
+          const beforeCond = masked.slice(Math.max(0, condStart - 80), condStart);
+          if (/\bif\s*$/.test(beforeCond)) {
+            const condText = source.slice(condStart + 1, prev);
+            for (const r of extractRoutesFromCode(condText, {
+              symbolToRoutes,
+              flagToRoutes,
+              includeNegated: false,
+              includeSymbols: false,
+            })) {
+              routes.add(r);
+            }
+          } else if (/\bexport\s+(?:default\s+)?(?:async\s+)?function\b/.test(beforeCond)) {
+            break;
+          }
+        }
+        continue;
+      }
+
+      // Case 2: Object entry keyed by a known programme id (`softwareeng: { ... }`).
+      if (prev >= 0 && masked[prev] === ':') {
+        const keyWindow = source.slice(Math.max(0, prev - 60), prev);
+        const objKey = keyWindow.match(/(?:^|[,{\s])([a-z0-9_]+)\s*$/);
+        if (objKey && knownProgramIds.has(objKey[1])) {
+          routes.add(`/programs/${objKey[1]}`);
+        }
+        continue;
+      }
+
+      // Case 3: JSX conditional expression `{<cond> && ...}` or `{<cond> ? ... : ...}`
+      // where the target line is inside the guarded branch.
+      let dParen = 0;
+      let dBrace = 0;
+      let dBracket = 0;
+      let condEnd = -1;
+      let isTernary = false;
+      let sawColonAfterTernary = false;
+      for (let k = pos + 1; k < startOffset; k += 1) {
+        const c = masked[k];
+        if (c === '(') dParen += 1;
+        else if (c === ')') dParen -= 1;
+        else if (c === '{') dBrace += 1;
+        else if (c === '}') dBrace -= 1;
+        else if (c === '[') dBracket += 1;
+        else if (c === ']') dBracket -= 1;
+        else if (dParen === 0 && dBrace === 0 && dBracket === 0) {
+          if (condEnd === -1) {
+            if (c === '&' && masked[k + 1] === '&') {
+              condEnd = k;
+              break;
+            }
+            if (c === '?') {
+              condEnd = k;
+              isTernary = true;
+              continue;
+            }
+            if (c === '<' || c === ';') {
+              break;
+            }
+          } else if (isTernary && c === ':') {
+            sawColonAfterTernary = true;
+            break;
+          }
+        }
+      }
+      if (condEnd !== -1 && (!isTernary || !sawColonAfterTernary)) {
+        const condText = source.slice(pos + 1, condEnd);
+        for (const r of extractRoutesFromCode(condText, {
+          symbolToRoutes,
+          flagToRoutes,
+          includeNegated: false,
+          includeSymbols: false,
+        })) {
+          routes.add(r);
+        }
+      }
+      continue;
     }
 
-    for (let j = line.length - 1; j >= 0; j -= 1) {
-      const ch = line[j];
-      if (ch === '}') braceDepth += 1;
-      else if (ch === '{') braceDepth -= 1;
+    if (ch === ')') {
+      parenDepth += 1;
+      continue;
     }
-
-    if (braceDepth < 0) {
-      // We just crossed into an enclosing block starting on or just before line i.
-      const headerWindow = lines.slice(Math.max(0, i - 2), i + 1).join('\n');
-      const found = extractRoutesFromCode(headerWindow, {
-        symbolToRoutes,
-        flagToRoutes,
-        includeNegated: false,
-      });
-      for (const route of found) routes.add(route);
-      // Stop walking once we reach top-level function declarations.
-      if (/\bexport\s+(?:default\s+)?(?:async\s+)?function\b/.test(line)) {
-        break;
+    if (ch === '(') {
+      if (parenDepth > 0) {
+        parenDepth -= 1;
+        continue;
       }
-      braceDepth = 0;
+      // Enclosing `(` at `pos` (handles chained ternaries like `) : isArchitectureHub ? (\n ... \n)`).
+      const guard = extractGuardBeforeParen(source, masked, pos);
+      if (guard) {
+        for (const r of extractRoutesFromCode(guard, {
+          symbolToRoutes,
+          flagToRoutes,
+          includeNegated: false,
+          includeSymbols: false,
+        })) {
+          routes.add(r);
+        }
+      }
     }
   }
 
@@ -567,6 +974,12 @@ function attributeDynamicRouteChanges(
   const baseSource = runGitRaw(rootDir, ['show', `${baseSha}:${filePath}`]) ?? '';
   const headLines = headSource.split(/\r?\n/);
   const baseLines = baseSource.split(/\r?\n/);
+  const headMasked = maskStringsAndComments(headSource);
+  const baseMasked = maskStringsAndComments(baseSource);
+  const headOffsets = computeLineOffsets(headSource);
+  const baseOffsets = computeLineOffsets(baseSource);
+  const headImportLines = computeImportLineNumbers(headSource);
+  const baseImportLines = computeImportLineNumbers(baseSource);
   const headMaps = buildDynamicFileMaps(headSource);
   const baseMaps = buildDynamicFileMaps(baseSource);
 
@@ -574,40 +987,102 @@ function attributeDynamicRouteChanges(
   const hunks = parseUnifiedDiffHunks(diffText);
 
   for (const hunk of hunks) {
-    const changedAdded = hunk.added.filter((line) => !/^\s*import\b/.test(line));
-    const changedRemoved = hunk.removed.filter((line) => !/^\s*import\b/.test(line));
-    const directText = [...changedAdded, ...changedRemoved].join('\n');
-    const directAdded = extractRoutesFromCode(directText, {
+    const changedAdded = [];
+    for (let i = 0; i < hunk.added.length; i += 1) {
+      if (!headImportLines.has(hunk.newStart + i)) {
+        changedAdded.push(hunk.added[i]);
+      }
+    }
+    const changedRemoved = [];
+    for (let i = 0; i < hunk.removed.length; i += 1) {
+      if (!baseImportLines.has(hunk.oldStart + i)) {
+        changedRemoved.push(hunk.removed[i]);
+      }
+    }
+
+    if (changedAdded.length === 0 && changedRemoved.length === 0) {
+      continue;
+    }
+
+    // Diff-aware direct route attribution: only attribute programme/hub identifiers whose
+    // occurrence count actually changed in the hunk (never untouched flags in a reformatted
+    // condition or shared className expression such as `!isMedicineHub` or `isCsHub || ...`).
+    const addedCounts = countRoutesInCode(changedAdded.join('\n'), {
       ...headMaps,
       includeNegated: true,
     });
-    const directRemoved = extractRoutesFromCode(changedRemoved.join('\n'), {
+    const removedCounts = countRoutesInCode(changedRemoved.join('\n'), {
       ...baseMaps,
       includeNegated: true,
     });
-    for (const r of directAdded) routes.add(r);
-    for (const r of directRemoved) routes.add(r);
+    const diffDirectRoutes = new Set();
+    for (const route of new Set([...addedCounts.keys(), ...removedCounts.keys()])) {
+      if ((addedCounts.get(route) ?? 0) !== (removedCounts.get(route) ?? 0)) {
+        diffDirectRoutes.add(route);
+        routes.add(route);
+      }
+    }
 
     // Check key entries in subject maps on added/removed lines.
+    let sawSubjectMapKey = false;
     for (const line of [...changedAdded, ...changedRemoved]) {
       const keyMatch = line.match(/^\s*([a-z0-9_]+)\s*:\s*['"`]/);
       if (keyMatch && knownProgramIds.has(keyMatch[1])) {
         routes.add(`/programs/${keyMatch[1]}`);
+        sawSubjectMapKey = true;
+      }
+    }
+
+    // If a hunk modified body copy on a single-line guarded expression without adding/removing
+    // any route identifier (e.g. `{program.id === 'law' && <p>New copy</p>}`), attribute its
+    // positive guard. Skip shared className/boolean-attribute lines.
+    if (diffDirectRoutes.size === 0 && !sawSubjectMapKey) {
+      for (const line of changedAdded) {
+        if (/\bclassName\s*=/.test(line)) continue;
+        for (const r of extractRoutesFromCode(line, { ...headMaps, includeNegated: false })) {
+          routes.add(r);
+        }
+      }
+      for (const line of changedRemoved) {
+        if (/\bclassName\s*=/.test(line)) continue;
+        for (const r of extractRoutesFromCode(line, { ...baseMaps, includeNegated: false })) {
+          routes.add(r);
+        }
       }
     }
 
     if (hunk.newCount > 0) {
       for (let lineNo = hunk.newStart; lineNo < hunk.newStart + hunk.newCount; lineNo += 1) {
-        if (/^\s*import\b/.test(headLines[lineNo - 1] ?? '')) continue;
-        for (const r of findEnclosingRoutes(headLines, lineNo, { ...headMaps, knownProgramIds })) {
+        if (headImportLines.has(lineNo)) continue;
+        for (const r of findEnclosingRoutes(
+          headSource,
+          headMasked,
+          headLines,
+          headOffsets,
+          lineNo,
+          {
+            ...headMaps,
+            knownProgramIds,
+          },
+        )) {
           routes.add(r);
         }
       }
     }
     if (hunk.oldCount > 0) {
       for (let lineNo = hunk.oldStart; lineNo < hunk.oldStart + hunk.oldCount; lineNo += 1) {
-        if (/^\s*import\b/.test(baseLines[lineNo - 1] ?? '')) continue;
-        for (const r of findEnclosingRoutes(baseLines, lineNo, { ...baseMaps, knownProgramIds })) {
+        if (baseImportLines.has(lineNo)) continue;
+        for (const r of findEnclosingRoutes(
+          baseSource,
+          baseMasked,
+          baseLines,
+          baseOffsets,
+          lineNo,
+          {
+            ...baseMaps,
+            knownProgramIds,
+          },
+        )) {
           routes.add(r);
         }
       }
@@ -640,7 +1115,7 @@ function inferRoutesForSeoFile(rootDir, filePath, includeWorkingTree, knownProgr
   const importSpecifier = filePath.replace(/^src\//, '@/').replace(/\.(?:ts|tsx|json)$/, '');
   const escaped = importSpecifier.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const importRegex = new RegExp(
-    `import\\s+(?:([A-Za-z0-9_$]+)\\s*,?\\s*)?(?:\\{([\\s\\S]*?)\\})?\\s*from\\s*'${escaped}(?:\\.json)?';`,
+    `import\\s+(?:([A-Za-z0-9_$]+)\\s*,?\\s*)?(?:\\{([^}]*)\\})?\\s*from\\s*'${escaped}(?:\\.json)?';`,
     'g',
   );
   const importedSymbols = new Set();
@@ -656,14 +1131,26 @@ function inferRoutesForSeoFile(rootDir, filePath, includeWorkingTree, knownProgr
   if (importedSymbols.size === 0) return [];
 
   const pageLines = pageSource.split(/\r?\n/);
+  const pageMasked = maskStringsAndComments(pageSource);
+  const pageOffsets = computeLineOffsets(pageSource);
+  const pageImportLines = computeImportLineNumbers(pageSource);
   const pageMaps = buildDynamicFileMaps(pageSource);
   for (let idx = 0; idx < pageLines.length; idx += 1) {
+    if (pageImportLines.has(idx + 1)) continue;
     const line = pageLines[idx];
-    if (/^\s*import\b/.test(line)) continue;
     for (const sym of importedSymbols) {
       if (new RegExp(`\\b${sym}\\b`).test(line)) {
-        for (const r of extractRoutesFromCode(line, pageMaps)) inferred.add(r);
-        for (const r of findEnclosingRoutes(pageLines, idx + 1, { ...pageMaps, knownProgramIds })) {
+        for (const r of extractRoutesFromCode(line, { ...pageMaps, includeNegated: false })) {
+          inferred.add(r);
+        }
+        for (const r of findEnclosingRoutes(
+          pageSource,
+          pageMasked,
+          pageLines,
+          pageOffsets,
+          idx + 1,
+          { ...pageMaps, knownProgramIds },
+        )) {
           inferred.add(r);
         }
       }

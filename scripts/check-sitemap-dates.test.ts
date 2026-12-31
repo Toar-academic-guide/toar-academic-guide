@@ -558,4 +558,133 @@ describe('checkSitemapDates guard', () => {
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain('/programs/architecture');
   });
+
+  it('does not attribute neighbouring sibling guards, untouched negated flags, shared classNames, institution.id, or earlier imports', () => {
+    const { dir, git, write } = createFixtureRepo();
+    write(
+      'src/lib/seo/pageContentDates.ts',
+      [
+        'export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {',
+        "  '/': '2026-11-11',",
+        "  '/psychometric-accommodations': '2026-12-29',",
+        "  '/programs/architecture': '2026-11-18',",
+        "  '/programs/civil': '2026-11-19',",
+        "  '/programs/technion_civil': '2026-11-19',",
+        "  '/programs/cs': '2026-12-16',",
+        "  '/programs/industrial': '2026-12-16',",
+        "  '/programs/law': '2026-11-19',",
+        "  '/programs/medicine': '2026-12-29',",
+        "  '/programs/psychology': '2026-11-19',",
+        "  '/programs/softwareeng': '2026-12-16',",
+        '};',
+        '',
+      ].join('\n'),
+    );
+    write(
+      'src/app/programs/[programId]/page.tsx',
+      [
+        "import { MedicineAnswer } from '@/components/seo/MedicineGuide';",
+        "import { industrialGuide } from '@/components/seo/IndustrialGuide';",
+        'export default function ProgramPage({ programId, program, institution, isGeneral }: any) {',
+        '  const isCsHub = isGeneral && program.id === "cs";',
+        "  const isMedicineHub = isGeneral && program.id === 'medicine';",
+        "  const isPsychologyHub = isGeneral && program.id === 'psychology';",
+        "  if (programId === 'industrial') {",
+        '    return industrialGuide();',
+        '  }',
+        '  return (',
+        '    <section className={`wrap ${isCsHub || isMedicineHub ? "max-w-6xl" : "max-w-4xl"}`}>',
+        "      {isGeneral && program.id === 'law' && <div>law</div>}",
+        '      {!isPsychologyHub && <div>general</div>}',
+        '      {!isMedicineHub && (',
+        '        <div>alert</div>',
+        '      )}',
+        '      {isMedicineHub && <MedicineAnswer />}',
+        '      {institutions.map((item: any) => {',
+        '        return <div key={item.id}>{item.name}</div>;',
+        '      })}',
+        '    </section>',
+        '  );',
+        '}',
+        '',
+      ].join('\n'),
+    );
+    git('add', '.');
+    git('commit', '--quiet', '-m', 'base dynamic page with sibling guards');
+    const base = git('rev-parse', 'HEAD');
+
+    // Add architecture guide (no explicit *_HUB_PATH, inferred from page.tsx),
+    // add civil + technion_civil beside industrial and !isMedicineHub,
+    // add institution.id === 'ariel' under isArchitectureHub,
+    // and bump ONLY architecture, civil, and technion_civil.
+    write(
+      'src/components/seo/ArchitectureGuide.tsx',
+      'export function ArchitectureAnswer() { return <div>arch</div>; }\n',
+    );
+    write(
+      'src/app/programs/[programId]/page.tsx',
+      [
+        "import { MedicineAnswer } from '@/components/seo/MedicineGuide';",
+        "import { industrialGuide } from '@/components/seo/IndustrialGuide';",
+        'import {',
+        '  ArchitectureAnswer,',
+        "} from '@/components/seo/ArchitectureGuide';",
+        'export default function ProgramPage({ programId, program, institution, isGeneral }: any) {',
+        '  const isCsHub = isGeneral && program.id === "cs";',
+        "  const isMedicineHub = isGeneral && program.id === 'medicine';",
+        "  const isPsychologyHub = isGeneral && program.id === 'psychology';",
+        "  const isArchitectureHub = isGeneral && program.id === 'architecture';",
+        "  if (programId === 'industrial') {",
+        '    return industrialGuide();',
+        '  }',
+        "  if (programId === 'civil') {",
+        '    return <div>civil</div>;',
+        '  }',
+        '  return (',
+        '    <section className={`wrap ${isCsHub || isMedicineHub || isArchitectureHub ? "max-w-6xl" : "max-w-4xl"}`}>',
+        "      {isGeneral && program.id === 'law' && <div>law</div>}",
+        '      {!isPsychologyHub && <div>general</div>}',
+        '      {isArchitectureHub && <ArchitectureAnswer />}',
+        '      {!isMedicineHub &&',
+        "        program.id !== 'technion_civil' && (",
+        '          <div>alert</div>',
+        '        )}',
+        '      {isMedicineHub && <MedicineAnswer />}',
+        '      {institutions.map((item: any) => {',
+        "        return isArchitectureHub && institution.id === 'ariel' ? (",
+        '          <div key={item.id}>ariel arch</div>',
+        '        ) : (',
+        '          <div key={item.id}>{item.name}</div>',
+        '        );',
+        '      })}',
+        '    </section>',
+        '  );',
+        '}',
+        '',
+      ].join('\n'),
+    );
+    write(
+      'src/lib/seo/pageContentDates.ts',
+      [
+        'export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {',
+        "  '/': '2026-11-11',",
+        "  '/psychometric-accommodations': '2026-12-29',",
+        "  '/programs/architecture': '2026-12-31',",
+        "  '/programs/civil': '2026-12-31',",
+        "  '/programs/technion_civil': '2026-12-31',",
+        "  '/programs/cs': '2026-12-16',",
+        "  '/programs/industrial': '2026-12-16',",
+        "  '/programs/law': '2026-11-19',",
+        "  '/programs/medicine': '2026-12-29',",
+        "  '/programs/psychology': '2026-11-19',",
+        "  '/programs/softwareeng': '2026-12-16',",
+        '};',
+        '',
+      ].join('\n'),
+    );
+    git('add', '.');
+    git('commit', '--quiet', '-m', 'add architecture and civil with exact bumps only');
+
+    expect(checkSitemapDates({ rootDir: dir, baseRef: base })).toEqual([]);
+  });
 });
