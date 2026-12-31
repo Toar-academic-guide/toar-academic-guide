@@ -185,6 +185,68 @@
 .journey-home {
   max-width: 1184px;
 }
+.journey-home-links {
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: 40px 24px 56px;
+  text-align: right;
+}
+.journey-home-links h2 {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 0 0 20px;
+  color: #172445;
+}
+.journey-home-links-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.journey-home-links-grid a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  height: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid #dce4f7;
+  background: #fff;
+  color: #172445;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.journey-home-links-grid a:hover {
+  border-color: #b7c6f2;
+  background: #edf2ff;
+}
+.journey-home-links-grid bdi {
+  white-space: nowrap;
+}
+@media (max-width: 960px) {
+  .journey-home-links-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .journey-home-links {
+    padding: 32px 20px 44px;
+  }
+  .journey-home-links h2 {
+    font-size: 22px;
+  }
+  .journey-home-links-grid {
+    grid-template-columns: 1fr;
+  }
+}
 
 .journey-intent h1 {
   text-align: center;

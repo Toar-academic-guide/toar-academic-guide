@@ -190,6 +190,204 @@ export default function CalculatorLandingPage() {
           </div>
         </header>
 
+        <section
+          id="core-answers"
+          aria-labelledby="psychometric-650"
+          className="mt-16 scroll-mt-28 space-y-8 rounded-2xl border border-[#dce4f7] bg-white/85 p-6 shadow-sm sm:p-8"
+        >
+          <div>
+            <h2 id="psychometric-650" className="scroll-mt-28 text-2xl font-semibold sm:text-3xl">
+              לאן אני יכול להתקבל עם פסיכומטרי <bdi dir="ltr">650</bdi>?
+            </h2>
+            <p className="mt-3 max-w-3xl leading-8 text-[#435072]">
+              עם פסיכומטרי <bdi dir="ltr">650</bdi>, התשובה לשאלה לאן אתם יכולים להתקבל נקבעת יחד עם
+              ממוצע הבגרות שלכם. הפסיכומטרי מצטרף לציוני הבגרות ונכנס לסכם לפי הכללים של כל תוכנית,
+              ולכן אותו <bdi dir="ltr">650</bdi> נותן תוצאה שונה בכל תוכנית. הזינו את הבגרות ואת
+              הפסיכומטרי{' '}
+              <Link
+                href="/app/calculator"
+                className="text-[#365bc8] underline underline-offset-4 hover:text-[#2945cb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2945cb]"
+              >
+                במחשבון סיכויי הקבלה
+              </Link>
+              , וראו בכל תוכנית שבחרתם אם אתם עומדים בתנאי הציון.
+            </p>
+          </div>
+
+          <div className="grid gap-7 border-t border-[#dce4f7] pt-7 md:grid-cols-2">
+            <div>
+              <h3 id="sekhem-calculator-answer" className="scroll-mt-28 text-xl font-semibold">
+                איך מחשבים סכם?
+              </h3>
+              <p className="mt-2 leading-8 text-[#435072]">
+                <Link
+                  href="/sekhem-calculator"
+                  className="text-[#365bc8] underline underline-offset-4 hover:text-[#2945cb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2945cb]"
+                >
+                  מחשבון הסכם של <bdi dir="ltr">MyWay</bdi>
+                </Link>{' '}
+                מחשב את הסכם שלכם לתוכנית אחת ומראה אותו מול הסף שפורסם לה. מזינים את ציוני הבגרות
+                ואת הפסיכומטרי, והשקלול נעשה לפי הכללים של המוסד בתוכנית שבחרתם. רוצים לראות בכמה
+                תוכניות אתם עומדים בתנאי הציון? בדקו את כולן יחד{' '}
+                <Link
+                  href="/app/calculator"
+                  className="text-[#365bc8] underline underline-offset-4 hover:text-[#2945cb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2945cb]"
+                >
+                  במחשבון סיכויי הקבלה
+                </Link>
+                .
+              </p>
+            </div>
+
+            <div>
+              <h3 id="compare-universities" className="scroll-mt-28 text-xl font-semibold">
+                איך משווים בין אוניברסיטאות?
+              </h3>
+              <p className="mt-2 leading-8 text-[#435072]">
+                כדי להשוות בין אוניברסיטאות, משווים את תנאי הקבלה של אותו תחום לימוד.{' '}
+                <Link
+                  href="/programs"
+                  className="text-[#365bc8] underline underline-offset-4 hover:text-[#2945cb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2945cb]"
+                >
+                  בעמודי התחומים
+                </Link>{' '}
+                תמצאו טבלת השוואה של מסלולי הקבלה והסף של כל תוכנית, בסולם של המוסד שלה. אחר כך
+                מזינים את הציונים שלכם{' '}
+                <Link
+                  href="/app/calculator"
+                  className="text-[#365bc8] underline underline-offset-4 hover:text-[#2945cb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2945cb]"
+                >
+                  במחשבון סיכויי הקבלה
+                </Link>{' '}
+                ורואים איפה אתם עומדים בכל תוכנית.
+              </p>
+            </div>
+
+            <div>
+              <h3 id="psychology-admission" className="scroll-mt-28 text-xl font-semibold">
+                מה תנאי הקבלה לפסיכולוגיה?
+              </h3>
+              <p className="mt-2 leading-8 text-[#435072]">
+                תנאי הקבלה לפסיכולוגיה נקבעים בכל מוסד ובכל מסלול קבלה בנפרד, בסולם של אותו מוסד:
+                סכם, ציון התאמה, ציון פסיכומטרי או ממוצע בגרות.{' '}
+                <Link
+                  href="/programs/psychology"
+                  className="text-[#365bc8] underline underline-offset-4 hover:text-[#2945cb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2945cb]"
+                >
+                  בעמוד הפסיכולוגיה של <bdi dir="ltr">MyWay</bdi>
+                </Link>{' '}
+                תמצאו טבלת השוואה של המסלולים והספים, ואז תוכלו להזין את הציונים שלכם ולראות איפה
+                אתם עומדים.
+              </p>
+            </div>
+
+            <div>
+              <h3 id="cs-admission" className="scroll-mt-28 text-xl font-semibold">
+                מה תנאי הקבלה למדעי המחשב?
+              </h3>
+              <p className="mt-2 leading-8 text-[#435072]">
+                תנאי הקבלה למדעי המחשב משתנים בין המוסדות, וכל מוסד מפרסם אותם בסולם שלו: סכם, ציון
+                התאמה, ציון מתואם או ממוצע בגרות.{' '}
+                <Link
+                  href="/programs/cs"
+                  className="text-[#365bc8] underline underline-offset-4 hover:text-[#2945cb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2945cb]"
+                >
+                  בעמוד מדעי המחשב של <bdi dir="ltr">MyWay</bdi>
+                </Link>{' '}
+                תמצאו טבלת ספים לפי מוסד ומסלול, ואז תוכלו לבדוק{' '}
+                <Link
+                  href="/app/calculator"
+                  className="text-[#365bc8] underline underline-offset-4 hover:text-[#2945cb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2945cb]"
+                >
+                  במחשבון סיכויי הקבלה
+                </Link>{' '}
+                אם הציונים שלכם עומדים בתנאי הציון.
+              </p>
+            </div>
+
+            <div>
+              <h3 id="two-domain-psychometric" className="scroll-mt-28 text-xl font-semibold">
+                מה זה פסיכומטרי דו־תחומי?
+              </h3>
+              <p className="mt-2 leading-8 text-[#435072]">
+                ממועד דצמבר <bdi dir="ltr">2026</bdi> הבחינה הפסיכומטרית היא דו־תחומית: חשיבה
+                מילולית וחשיבה כמותית, במשקל שווה בציון הדו־תחומי, שניתן בסולם{' '}
+                <bdi dir="ltr" className="whitespace-nowrap">
+                  200–800
+                </bdi>
+                . האנגלית נבחנת בנפרד בבחינת אמירנט.{' '}
+                <Link
+                  href="/psychometric-two-domain"
+                  className="text-[#365bc8] underline underline-offset-4 hover:text-[#2945cb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2945cb]"
+                >
+                  בעמוד הפסיכומטרי הדו־תחומי
+                </Link>{' '}
+                תראו מה השתנה בבחינה ואיזה ציון נחשב בקבלה בכל מוסד, ואז תזינו את הציון שלכם במחשבון
+                סיכויי הקבלה.
+              </p>
+            </div>
+
+            <div>
+              <h3 id="psychometric-dates-answer" className="scroll-mt-28 text-xl font-semibold">
+                מתי הפסיכומטרי הבא?
+              </h3>
+              <p className="mt-2 leading-8 text-[#435072]">
+                המועד הבא של הבחינה הפסיכומטרית הוא{' '}
+                <bdi dir="ltr" className="whitespace-nowrap">
+                  18–19.4.2027
+                </bdi>
+                , וההרשמה אליו נסגרת ב־
+                <bdi dir="ltr" className="whitespace-nowrap">
+                  10.2.2027
+                </bdi>
+                . אחריו מתקיימים מועדים ב־
+                <bdi dir="ltr" className="whitespace-nowrap">
+                  1.7.2027
+                </bdi>
+                , ב־
+                <bdi dir="ltr" className="whitespace-nowrap">
+                  6–7.9.2027
+                </bdi>{' '}
+                וב־
+                <bdi dir="ltr" className="whitespace-nowrap">
+                  24,26.12.2027
+                </bdi>
+                .{' '}
+                <Link
+                  href="/psychometric-dates"
+                  className="text-[#365bc8] underline underline-offset-4 hover:text-[#2945cb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2945cb]"
+                >
+                  בעמוד מועדי הפסיכומטרי
+                </Link>{' '}
+                תמצאו את כל התאריכים, את מועד סיום ההרשמה לכל מועד ואת המועד הפסיכומטרי שנחשב לכל
+                סמסטר, כדי שתבחרו את המועד שמתאים לתוכנית שלכם.
+              </p>
+            </div>
+          </div>
+
+          <div className="border-t border-[#dce4f7] pt-6">
+            <h3 className="text-lg font-semibold">כל מה שצריך כדי לבדוק לאן אתם מתקבלים</h3>
+            <div className="mt-4 flex flex-wrap gap-3">
+              {[
+                { label: 'מחשבון סכם', href: '/sekhem-calculator' },
+                { label: 'השוואת מוסדות לימוד לפי תחום', href: '/institutions' },
+                { label: 'תנאי קבלה לפסיכולוגיה', href: '/programs/psychology' },
+                { label: 'תנאי קבלה למדעי המחשב', href: '/programs/cs' },
+                { label: 'פסיכומטרי דו־תחומי', href: '/psychometric-two-domain' },
+                { label: 'מועדי פסיכומטרי 2027', href: '/psychometric-dates' },
+              ].map(({ label, href }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="inline-flex min-h-11 items-center rounded-xl border border-[#dce4f7] bg-[#f6f8ff] px-4 py-2 text-sm font-medium text-[#172445] hover:border-[#b7c6f2] hover:bg-[#edf2ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2945cb]"
+                >
+                  {label}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section className="mt-20" aria-labelledby="how-it-works">
           <h2 id="how-it-works" className="text-3xl font-semibold">
             איך זה עובד
