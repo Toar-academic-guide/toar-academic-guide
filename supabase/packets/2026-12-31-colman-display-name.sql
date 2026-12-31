@@ -2,13 +2,13 @@
 -- to "המסלול האקדמי המכללה למינהל". Safe to run repeatedly.
 BEGIN;
 
-UPDATE institutions
+UPDATE public.institutions
 SET name = 'המסלול האקדמי המכללה למינהל',
     updated_at = now()
 WHERE id = 'colman'
   AND name <> 'המסלול האקדמי המכללה למינהל';
 
-UPDATE programs
+UPDATE public.programs
 SET institution_name = 'המסלול האקדמי המכללה למינהל',
     updated_at = now()
 WHERE institution_id = 'colman'

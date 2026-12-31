@@ -87,7 +87,7 @@ for (const width of [1440, 390]) {
     // Approved copy update, Amit via Jorje 2026-10-29 (sales-copy rows 16)
     await page.getByRole('link', { name: 'קבלו שיחה מהמוסד', exact: true }).click();
     await expect(page).toHaveURL(/\/enquiry\?program=colmgmt_cs&institution=colman/);
-    await expect(page.getByRole('dialog', { name: 'מכללת ניהול – לימודים אקדמיים' })).toBeVisible(); // Approved test update, Jorje 2026-10-26
+    await expect(page.getByRole('dialog', { name: 'המסלול האקדמי המכללה למינהל' })).toBeVisible(); // Approved Colman rename (#582)
     await expect(page.locator('form input:not([type="checkbox"])')).toHaveCount(2);
     await expect(page.getByLabel('שם', { exact: true })).toBeVisible(); // Approved test update, Jorje 2026-10-26
     await expect(page.getByLabel('טלפון נייד', { exact: true })).toBeVisible(); // Approved test update, Jorje 2026-10-26
