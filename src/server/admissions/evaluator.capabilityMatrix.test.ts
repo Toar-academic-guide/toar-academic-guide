@@ -524,15 +524,16 @@ function comparePairs(a: MatrixRow, b: MatrixRow): number {
 
 it('preserves the pre-college capability matrix except approved medicine and duplicate-ID corrections', async () => {
   capture.rows.length = 0;
-  // This frozen matrix predates the sourced college routes and Ono's
-  // behavioural-sciences route and the three fine-arts programmes. Their
+  // This frozen matrix predates the sourced college routes, Ono's
+  // behavioural-sciences route, the three fine-arts programmes, and haifa_fashion. Their
   // no-formula behavior is checked separately, including exact programme IDs.
   const newCollegeIds = new Set([
     ...collegeProgrammes.map((program) => program.id),
     ...fineArtsProgrammes.map((program) => program.id),
+    'haifa_fashion',
     'ono_psychology',
   ]);
-  expect(newCollegeIds.size).toBe(34);
+  expect(newCollegeIds.size).toBe(35);
   const staticPrograms = getStaticCataloguePrograms().filter(
     (program) => !newCollegeIds.has(program.id),
   );

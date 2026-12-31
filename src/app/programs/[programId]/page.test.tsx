@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { readFileSync } from 'node:fs';
 import { haifaNursingPathways } from '@/data/haifaNursingPathways';
 
 import { fireEvent, render, screen, within } from '@testing-library/react';
@@ -53,7 +54,9 @@ import { prepFundingUrl } from '@/components/seo/PrepGuide';
 import { lawBarOutcomes } from '@/data/lawBarOutcomes';
 import { nursingInstitutions, nursingSource, nursingTrackLabels } from '@/data/nursingInstitutions';
 
-import ProgramPage, { generateMetadata } from './page';
+import { PAGE_CONTENT_DATES } from '@/lib/seo/pageContentDates';
+
+import ProgramPage, { generateMetadata, revalidate } from './page';
 
 describe('ProgramPage', () => {
   it.each([
@@ -378,8 +381,231 @@ describe('ProgramPage', () => {
       expect(
         schema('ItemList').itemListElement.map(({ url }: { url: string }) => new URL(url).pathname),
       ).toEqual(links.map((link) => link.getAttribute('href')));
+      if (programId !== 'non_formal_education') {
+        const nav = within(main).getByRole('navigation', { name: 'מסלולים קרובים' });
+        expect(nav.querySelectorAll('a[href="/programs/special_early_childhood"]')).toHaveLength(1);
+      }
     },
   );
+
+  it('renders the /programs/special_early_childhood hub verbatim with table, FAQs, schema and metadata', async () => {
+    expect(revalidate).toBe(3600);
+    expect(PAGE_CONTENT_DATES['/programs/special_early_childhood']).toBe('2026-12-29');
+    expect(readFileSync('public/llms.txt', 'utf8')).toContain(
+      '- [חינוך מיוחד בגיל הרך (B.Ed.)](https://findmyway.co.il/programs/special_early_childhood): תנאי קבלה בבית ברל, לוינסקי־וינגייט, אורנים וסמינר הקיבוצים',
+    );
+
+    const params = Promise.resolve({ programId: 'special_early_childhood' });
+    const metadata = await generateMetadata({ params });
+    const expectedTitle = 'חינוך מיוחד בגיל הרך: תואר B.Ed. ותנאי קבלה בלי פסיכומטרי';
+    const expectedDescription =
+      'רוצים לעבוד בגני ילדים בחינוך המיוחד? השוו תנאי קבלה ל-B.Ed. בחינוך מיוחד בגיל הרך, עם ממוצע בגרות 85 עד 92 בלי פסיכומטרי, ובדקו את הסיכויים שלכם בחינם.';
+    expect(metadata.title).toBe(expectedTitle);
+    expect(metadata.description).toBe(expectedDescription);
+    expect(metadata.description).not.toContain('התנאים המחייבים');
+    expect(metadata.alternates?.canonical).toBe('/programs/special_early_childhood');
+    expect(metadata.robots).toBeUndefined();
+    expect(metadata.openGraph).toMatchObject({
+      title: expectedTitle,
+      description: expectedDescription,
+      url: '/programs/special_early_childhood',
+    });
+    expect(metadata.twitter).toMatchObject({
+      title: expectedTitle,
+      description: expectedDescription,
+    });
+
+    const { container } = render(await ProgramPage({ params }));
+    const main = screen.getByRole('main');
+    expect(main.querySelector('h1')?.textContent).toBe('לימודי חינוך מיוחד בגיל הרך (B.Ed.)');
+
+    const answerH2 = within(main).getByRole('heading', {
+      level: 2,
+      name: 'איך לומדים חינוך מיוחד בגיל הרך?',
+    });
+    const expectedAnswer =
+      'חינוך מיוחד בגיל הרך הוא תואר B.Ed. שמכשיר אתכם לעבוד בגני ילדים בחינוך המיוחד, ובחלק מהמסלולים גם בגן הרגיל: בסיום מקבלים תואר ותעודת הוראה לגילי הגן. בכל המכללות שבטבלה אפשר להתקבל בלי פסיכומטרי, עם ממוצע בגרות של 85 עד 92, לפי המכללה. הכניסו את הציונים שלכם למחשבון ותראו איפה אתם עומדים.';
+    const answerParagraph = answerH2.nextElementSibling!;
+    expect(answerParagraph.tagName).toBe('P');
+    expect(answerParagraph.textContent).toBe(expectedAnswer);
+    expect(expectedAnswer.split(/\s+/).length).toBeGreaterThanOrEqual(40);
+    expect(expectedAnswer.split(/\s+/).length).toBeLessThanOrEqual(60);
+    const calcLink = within(answerParagraph as HTMLElement).getByRole('link', { name: 'למחשבון' });
+    expect(calcLink.getAttribute('href')).toBe('/calculator');
+
+    const tableH2 = within(main).getByRole('heading', {
+      level: 2,
+      name: 'תנאי קבלה לחינוך מיוחד בגיל הרך לפי מכללה',
+    });
+    expect(
+      answerParagraph.compareDocumentPosition(tableH2) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    const table = within(main).getByRole('table', {
+      name: 'תנאי קבלה לחינוך מיוחד בגיל הרך לפי מכללה',
+    });
+    const headers = [...table.querySelectorAll('thead th')].map((th) => th.textContent);
+    expect(headers).toEqual([
+      'מוסד',
+      'תואר',
+      'תעודת הוראה',
+      'בלי פסיכומטרי',
+      'עם פסיכומטרי',
+      'עוד תנאים',
+    ]);
+
+    const expectedRows = [
+      {
+        inst: 'בית ברל',
+        href: '/programs/beit_berl_special_early_childhood',
+        cells: [
+          'B.Ed. (נתיב משולב)',
+          'כן, לגן בחינוך המיוחד ובחינוך הרגיל (לידה עד 6)',
+          'ממוצע בגרות 85 ומעלה',
+          'לא פורסם',
+          'מגיל 30 אפשר גם בלי בגרות, אחרי תוכנית ההכנה של המכללה',
+        ],
+      },
+      {
+        inst: 'לוינסקי־וינגייט',
+        href: null,
+        cells: [
+          'B.Ed. בגיל הרך עם התמחות בחינוך מיוחד ורגיל (4 שנים)',
+          'כן, לגיל הרך בחינוך המיוחד ובחינוך הרגיל (לידה עד 6)',
+          'ממוצע בגרות 92 ומעלה',
+          'ציון התאמה 540 ומעלה בתנאי המסלול, לעומת 550 ומעלה בתנאי הקמפוס',
+          '4 יח״ל לפחות באנגלית וועדת קבלה',
+        ],
+      },
+      {
+        inst: 'אורנים',
+        href: null,
+        cells: [
+          'B.Ed. בחינוך מיוחד לגיל הרך',
+          'כן, בחינוך המיוחד ובחינוך הרגיל (גילאי 3–6)',
+          'ממוצע בגרות או מכינה 92 ומעלה, 4 יח״ל באנגלית ומקצוע מוגבר של 5 יח״ל',
+          'ציון משולב 525 ומעלה',
+          'אמירנט לפני תחילת הלימודים למי שנרשמים בלי פסיכומטרי',
+        ],
+      },
+      {
+        inst: 'סמינר הקיבוצים',
+        href: null,
+        cells: [
+          'B.Ed.',
+          'כן',
+          'ממוצע בגרות 85 ומעלה',
+          'ציון משולב 524 ומעלה',
+          'מיון נוסף בכל מסלול ואמירנט למי שנרשמים בלי פסיכומטרי',
+        ],
+      },
+    ];
+    const bodyRows = [...table.querySelectorAll('tbody tr')];
+    expect(bodyRows).toHaveLength(4);
+    for (const [index, expectedRow] of expectedRows.entries()) {
+      const row = bodyRows[index];
+      const rowHeader = row.querySelector('th')!;
+      expect(rowHeader.textContent).toBe(expectedRow.inst);
+      const rowLink = rowHeader.querySelector('a');
+      if (expectedRow.href) {
+        expect(rowLink?.getAttribute('href')).toBe(expectedRow.href);
+      } else {
+        expect(rowLink).toBeNull();
+      }
+      const cellValues = [...row.querySelectorAll('td')].map(
+        (td) => td.querySelector('span:last-child')?.textContent ?? td.textContent,
+      );
+      expect(cellValues).toEqual(expectedRow.cells);
+    }
+
+    const faqHeading = within(main).getByRole('heading', {
+      level: 2,
+      name: 'שאלות נפוצות על לימודי חינוך מיוחד בגיל הרך',
+    });
+    const faqSection = faqHeading.closest('section')!;
+    const expectedFaq: [string, string][] = [
+      [
+        'מה ההבדל בין חינוך מיוחד בגיל הרך לחינוך מיוחד?',
+        'חינוך מיוחד בגיל הרך מכשיר אתכם לעבודה בגני ילדים, עד גיל 6. מסלול החינוך המיוחד מכשיר להוראה בבית הספר, ובחלק מהמכללות לגילי 6–21.',
+      ],
+      [
+        'אפשר ללמוד חינוך מיוחד בגיל הרך בלי פסיכומטרי?',
+        'כן. בכל המכללות שבטבלה אפשר להתקבל בלי פסיכומטרי: בבית ברל ובסמינר הקיבוצים עם ממוצע בגרות מ־85, ובלוינסקי־וינגייט ובאורנים מ־92.',
+      ],
+      [
+        'מקבלים גם תעודת הוראה לגן הרגיל?',
+        'כן, ברוב המסלולים. בבית ברל, בלוינסקי־וינגייט ובאורנים מקבלים תעודת הוראה גם לחינוך המיוחד וגם לחינוך הרגיל בגילי הגן.',
+      ],
+    ];
+    const faqQuestions = [...faqSection.querySelectorAll('h3')];
+    expect(faqQuestions.map((q) => [q.textContent, q.nextElementSibling!.textContent])).toEqual(
+      expectedFaq,
+    );
+    expect(
+      faqQuestions[0].nextElementSibling!.querySelector('a[href="/programs/special_education"]'),
+    ).toBeTruthy();
+    expect(faqSection.querySelector('a[href="/programs/special_early_childhood"]')).toBeNull();
+
+    const relatedNav = within(main).getByRole('navigation', { name: 'מסלולים קרובים' });
+    expect(
+      [...relatedNav.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.textContent]),
+    ).toEqual([
+      ['/programs/education', 'כל מסלולי החינוך וההוראה'],
+      ['/programs/early_childhood', 'חינוך לגיל הרך'],
+      ['/programs/special_education', 'חינוך מיוחד'],
+      ['/without-psychometric', 'תארים בלי פסיכומטרי'],
+      ['/calculator', 'בדקו את הסיכויים שלכם'],
+    ]);
+
+    const graph = JSON.parse(
+      container.querySelector('script[type="application/ld+json"]')!.textContent!,
+    )['@graph'];
+    const schema = (type: string) =>
+      graph.find((item: { '@type': string }) => item['@type'] === type);
+    expect(graph.map((node: { '@type': string }) => node['@type'])).toEqual([
+      'BreadcrumbList',
+      'ItemList',
+      'FAQPage',
+    ]);
+    expect(
+      schema('BreadcrumbList').itemListElement.map(
+        ({ item }: { item: string }) => new URL(item).pathname,
+      ),
+    ).toEqual(['/', '/programs/education', '/programs/special_early_childhood']);
+    expect(schema('ItemList').itemListElement).toEqual([
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'בית ברל – חינוך מיוחד בגיל הרך',
+        url: 'https://findmyway.co.il/programs/beit_berl_special_early_childhood',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'לוינסקי־וינגייט – חינוך מיוחד בגיל הרך',
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: 'אורנים – חינוך מיוחד בגיל הרך',
+      },
+      {
+        '@type': 'ListItem',
+        position: 4,
+        name: 'סמינר הקיבוצים – חינוך מיוחד בגיל הרך',
+      },
+    ]);
+    expect(schema('FAQPage').mainEntity).toEqual(
+      expectedFaq.map(([question, answer]) => ({
+        '@type': 'Question',
+        name: question,
+        acceptedAnswer: { '@type': 'Answer', text: answer },
+      })),
+    );
+
+    expect(main.querySelector('a[href^="http"]')).toBeNull();
+    expect(main.textContent).not.toMatch(/מקור|נבדק|שבדקנו|עודכן|התנאים המחייבים באתר המוסד|שלך/);
+  });
 
   it('renders the sourced nursing hub with 15 programme rows and matching FAQ schema', async () => {
     const params = Promise.resolve({ programId: 'nursing' });
@@ -689,44 +915,288 @@ describe('ProgramPage', () => {
     ).toBe(false);
   });
 
-  it('shows seven prep comparisons with only verified facts and a Bagrut calculator link', async () => {
-    const { container } = render(
-      await ProgramPage({ params: Promise.resolve({ programId: 'prep' }) }),
+  it('shows seven prep comparisons with BIU, Ruppin and SCE filled, engineering mechina section, and 4-item FAQ schema', async () => {
+    const params = Promise.resolve({ programId: 'prep' });
+    const metadata = await generateMetadata({ params });
+    expect(metadata.title).toBe('מכינה קדם־אקדמית ומכינה להנדסה: השוואה ותנאי קבלה');
+    expect(metadata.openGraph?.title).toBe('מכינה קדם־אקדמית ומכינה להנדסה: השוואה ותנאי קבלה');
+    expect(metadata.description).toBe(
+      'בחרו את המכינה הקדם־אקדמית שתכין אתכם לתואר. השוו תחומי לימוד, משך לימודים ותנאי קבלה, כולל מכינות להנדסה, ומצאו את המסלול שלכם.',
     );
+    expect(metadata.openGraph?.description).toBe(metadata.description);
+    expect(metadata.twitter?.description).toBe(metadata.description);
+    expect(metadata.alternates?.canonical).toBe('/programs/prep');
+
+    const { container } = render(await ProgramPage({ params }));
+    const main = screen.getByRole('main');
+    const h1 = within(main).getByRole('heading', {
+      level: 1,
+      name: 'מכינה קדם־אקדמית: מה כל מכינה מחליפה, ומה צריך כדי להיכנס',
+    });
+    const answerBlock = h1.nextElementSibling!;
+    expect(answerBlock.tagName).toBe('P');
+    expect(answerBlock.textContent).toBe(
+      'בחרו מכינה קדם־אקדמית שתכין אתכם לתואר שאתם רוצים. במכינה תבנו בסיס לימודי חזק ותרכשו הרגלי למידה אקדמיים. בטבלה תשוו בין המכינות לפי התחומים, משך הלימודים, מה תעודת המכינה מחליפה ומה נדרש כדי להיכנס. מצאו את המסלול שלכם והתחילו את הדרך לתואר.',
+    );
+    const answerWords = answerBlock.textContent!.trim().split(/\s+/).length;
+    expect(answerWords).toBeGreaterThanOrEqual(40);
+    expect(answerWords).toBeLessThanOrEqual(60);
 
     const table = screen.getByRole('table', { name: 'השוואת מכינות' });
     expect(within(table).getAllByRole('row')).toHaveLength(8);
     expect(within(table).getByText('תעודת הבגרות')).toBeTruthy();
     expect(within(table).getByText('500 לפחות בפסיכומטרי או במימ״ד')).toBeTruthy();
-    for (const id of ['biu_prep', 'ruppin_prep', 'sapir_prep', 'sce_prep']) {
-      const row = table.querySelector(`a[href="/programs/${id}"]`)!.closest('tr')!;
-      expect(row.querySelectorAll('td')).toHaveLength(4);
-      expect([...row.querySelectorAll('td')].slice(0, 4).every((cell) => !cell.textContent)).toBe(
-        true,
+
+    const cellValues = (id: string) =>
+      [
+        ...table.querySelector(`a[href="/programs/${id}"]`)!.closest('tr')!.querySelectorAll('td'),
+      ].map((cell) =>
+        [...cell.childNodes]
+          .filter((node) => !(node instanceof HTMLElement && node.classList.contains('md:hidden')))
+          .map((node) => node.textContent)
+          .join(''),
       );
-    }
+
+    expect(cellValues('biu_prep')).toEqual([
+      'תעודת הבגרות בלבד בקבלה לתואר ראשון באוניברסיטת בר־אילן ובאוניברסיטת תל־אביב. המכינה אינה מחליפה את הפסיכומטרי.',
+      '',
+      'מדעי החברה והרוח, מדעי הטבע והחיים, הנדסה ומדעים מדויקים',
+      '9 חודשים (11.10.2026–31.07.2027, כולל בחינות)',
+    ]);
+    const prepBdiTexts = [...main.querySelectorAll('bdi[dir="ltr"]')].map(
+      (node) => node.textContent,
+    );
+    expect(prepBdiTexts).toContain('11.10.2026–31.07.2027');
+    expect(prepBdiTexts).toContain('55–64');
+    expect(cellValues('ruppin_prep')).toEqual([
+      '',
+      'קבלה למכינה ללא פסיכומטרי',
+      'הנדסה ומדעים; ניהול, כלכלה ומדעי החברה',
+      '8 חודשים (שנתית) או 21 שבועות (סמסטריאלית, מפברואר)',
+    ]);
+    expect(cellValues('sce_prep')).toEqual([
+      '',
+      '500 לפחות בפסיכומטרי או בפסיכוטכני',
+      'הנדסה',
+      '9 חודשים (מכינה דו־סמסטריאלית)',
+    ]);
+    const sapirCells = [
+      ...table
+        .querySelector('a[href="/programs/sapir_prep"]')!
+        .closest('tr')!
+        .querySelectorAll('td'),
+    ];
+    expect(sapirCells).toHaveLength(4);
+    expect(sapirCells.every((cell) => cell.innerHTML === '')).toBe(true);
+
+    const comparisonSection = table.closest('section')!;
+    const engineeringHeading = within(main).getByRole('heading', {
+      level: 2,
+      name: 'מכינה להנדסה',
+    });
+    expect(engineeringHeading.id).toBe('engineering');
+    const engineeringSection = engineeringHeading.closest('section')!;
+    expect(engineeringSection.getAttribute('aria-labelledby')).toBe('engineering');
+    const fundingSection = within(main)
+      .getByRole('heading', { level: 2, name: 'סיוע במימון המכינה' })
+      .closest('section')!;
+    expect(comparisonSection.nextElementSibling).toBe(engineeringSection);
+    expect(engineeringSection.nextElementSibling).toBe(fundingSection);
+
+    const engAnswer = engineeringHeading.nextElementSibling!;
+    expect(engAnswer.tagName).toBe('P');
+    expect(engAnswer.textContent).toBe(
+      'מחפשים מכינה להנדסה? מכינה להנדסה מכינה אתכם לדרישות האקדמיות של לימודי הנדסה ומחזקת את הבסיס הלימודי שלכם לפני התואר. ברשימה כאן תמצאו מסלולי מכינה להנדסה, ותשוו בין משך הלימודים ובין הדרישות בפסיכומטרי. בחרו מסלול, בדקו את תנאי הקבלה והתקדמו בדרך שלכם להנדסה.',
+    );
+    const engWords = engAnswer.textContent!.trim().split(/\s+/).length;
+    expect(engWords).toBeGreaterThanOrEqual(40);
+    expect(engWords).toBeLessThanOrEqual(60);
+
+    const engItems = within(engineeringSection).getAllByRole('listitem');
+    expect(engItems).toHaveLength(5);
+    expect(
+      engItems.map((item) => {
+        const anchor = item.querySelector('a')!;
+        return [anchor.getAttribute('href'), anchor.textContent];
+      }),
+    ).toEqual([
+      ['/programs/huji_prep', 'מכינה למדעים מדויקים ולהנדסה באוניברסיטה העברית'],
+      ['/programs/biu_prep', 'מכינה להנדסה ולמדעים מדויקים באוניברסיטת בר־אילן'],
+      ['/programs/braude_prep', 'מכינה ייעודית להנדסה באורט בראודה'],
+      ['/programs/ruppin_prep', 'מכינה להנדסה ולמדעים במרכז האקדמי רופין'],
+      ['/programs/sce_prep', 'מכינה דו־סמסטריאלית להנדסה ב-SCE'],
+    ]);
+    expect(engineeringSection.querySelector('a[href="/programs/telhai_prep"]')).toBeNull();
+    expect(engineeringSection.querySelector('a[href="/programs/sapir_prep"]')).toBeNull();
+    expect(
+      within(engineeringSection)
+        .getByRole('link', { name: 'תחומי לימודי ההנדסה והמוסדות שמציעים אותם' })
+        .getAttribute('href'),
+    ).toBe('/programs/engineering');
+
     expect(
       screen.getByRole('link', { name: 'חישוב סכם מהבגרות והפסיכומטרי' }).getAttribute('href'),
     ).toBe('/sekhem-calculator');
     expect(screen.queryByText(/ציון מכינה במחשבון/)).toBeNull();
-    expect(screen.queryByText(/נבדק|עודכן לאחרונה/)).toBeNull();
-    expect(screen.getByRole('heading', { name: 'סיוע במימון המכינה' })).toBeTruthy();
+    expect(container.textContent).not.toMatch(
+      /מקור|נבדק|שבדקנו|עודכן לאחרונה|התנאים המחייבים באתר המוסד/,
+    );
     expect(
       screen.queryByRole('link', { name: 'תנאי הזכאות ואופן ההגשה באתר משרד הביטחון' }),
     ).toBeNull();
     expect(prepFundingUrl).toMatch(/mod\.gov\.il/);
     expect(container.textContent).toContain('80%');
-    const faq = JSON.parse(
+
+    const graph = JSON.parse(
       container.querySelector('script[type="application/ld+json"]')!.textContent!,
-    )['@graph'][0];
-    const visibleFaq = screen.getByRole('heading', { name: 'שאלה נפוצה' }).closest('section')!;
-    expect([
-      visibleFaq.querySelector('dt')?.textContent,
-      visibleFaq.querySelector('dd')?.textContent,
-    ]).toEqual([faq.mainEntity[0].name, faq.mainEntity[0].acceptedAnswer.text]);
+    )['@graph'];
+    const faqs = graph.filter((node: { '@type': string }) => node['@type'] === 'FAQPage');
+    expect(faqs).toHaveLength(1);
+    expect(faqs[0].mainEntity).toHaveLength(4);
+    const visibleFaq = screen
+      .getByRole('heading', { level: 2, name: 'שאלות נפוצות על מכינות קדם־אקדמיות' })
+      .closest('section')!;
+    expect(visibleFaq.querySelector('h2')?.id).toBe('prep-faq');
+    expect([...visibleFaq.querySelectorAll('dt, dd')].map((node) => node.textContent)).toEqual(
+      faqs[0].mainEntity.flatMap((item: { name: string; acceptedAnswer: { text: string } }) => [
+        item.name,
+        item.acceptedAnswer.text,
+      ]),
+    );
   });
 
-  it('links verified prep children to their mechina pages and removes Sapir’s law link', async () => {
+  it('renders prep child admission content, updated meta descriptions, and internal links across all 7 prep pages', async () => {
+    const expectedDescriptions: Record<string, string> = {
+      huji_prep:
+        'המכינה הקדם־אקדמית באוניברסיטה העברית מחליפה את תעודת הבגרות ונמשכת כ־9 חודשים. הכירו את המסלולים ותנאי הכניסה ובחרו את הדרך שלכם לתואר.',
+      biu_prep:
+        'המכינה הקדם־אקדמית באוניברסיטת בר־אילן מחליפה את תעודת הבגרות. בחרו אחד משלושה מסלולים של 9 חודשים, או התחילו בקדם־מכינה.',
+      braude_prep:
+        'המכינה הייעודית להנדסה באורט בראודה מחליפה את תעודת הבגרות ומכינה אתכם ללימודי הנדסה. בדקו את תנאי הקבלה והתחילו את הדרך לתואר.',
+      ruppin_prep:
+        'התחילו מכינה קדם־אקדמית ברופין ללא פסיכומטרי: 8 חודשים במסלול השנתי או 21 שבועות במסלול של פברואר. בדקו את תנאי הקבלה ובחרו מסלול.',
+      sapir_prep:
+        'מתעניינים במכינה קדם־אקדמית במכללה האקדמית ספיר? השאירו פרטים לשיחה עם המוסד, והשוו בין המכינות הקדם־אקדמיות ב-MyWay כדי לבחור את הדרך שלכם לתואר.',
+      telhai_prep:
+        'המכינה הקדם־אקדמית בתל־חי מחליפה את תעודת הבגרות לצורך קבלה לפקולטה למדעי הרוח והחברה. הכירו את תנאי הקבלה והתחילו את הדרך שלכם לתואר.',
+      sce_prep:
+        'המכינה הדו־סמסטריאלית להנדסה ב-SCE מכינה אתכם ללימודי הנדסה במשך 9 חודשים, באשדוד ובבאר שבע. בדקו את תנאי הקבלה ומועדי הפתיחה.',
+    };
+    const expectedLinks: Record<string, { href: string; anchor: string; sentence: string }> = {
+      huji_prep: {
+        href: '/programs/prep#engineering',
+        anchor: 'השוואת מכינות להנדסה',
+        sentence: 'מתכוונים ללמוד הנדסה? עברו אל השוואת מכינות להנדסה ובחרו את המסלול שלכם.',
+      },
+      biu_prep: {
+        href: '/programs/prep#engineering',
+        anchor: 'השוואת מכינות להנדסה',
+        sentence: 'מתכוונים ללמוד הנדסה? עברו אל השוואת מכינות להנדסה ובחרו את המסלול שלכם.',
+      },
+      braude_prep: {
+        href: '/programs/prep#engineering',
+        anchor: 'השוואת מכינות להנדסה',
+        sentence: 'מתכוונים ללמוד הנדסה? עברו אל השוואת מכינות להנדסה ובחרו את המסלול שלכם.',
+      },
+      ruppin_prep: {
+        href: '/programs/prep#engineering',
+        anchor: 'השוואת מכינות להנדסה',
+        sentence: 'מתכוונים ללמוד הנדסה? עברו אל השוואת מכינות להנדסה ובחרו את המסלול שלכם.',
+      },
+      telhai_prep: {
+        href: '/programs/prep#engineering',
+        anchor: 'השוו את המכינות להנדסה',
+        sentence: 'מחפשים מכינה להנדסה? השוו את המכינות להנדסה.',
+      },
+      sce_prep: {
+        href: '/programs/prep#engineering',
+        anchor: 'השוואת מכינות להנדסה',
+        sentence: 'מתכוונים ללמוד הנדסה? עברו אל השוואת מכינות להנדסה ובחרו את המסלול שלכם.',
+      },
+      sapir_prep: {
+        href: '/programs/prep',
+        anchor: 'השוואת מכינות קדם־אקדמיות לפי תחום ומשך לימודים',
+        sentence: 'בוחרים מכינה לתואר? כאן תמצאו השוואת מכינות קדם־אקדמיות לפי תחום ומשך לימודים.',
+      },
+    };
+
+    for (const [programId, expectedDesc] of Object.entries(expectedDescriptions)) {
+      const params = Promise.resolve({ programId });
+      const metadata = await generateMetadata({ params });
+      expect(metadata.description, programId).toBe(expectedDesc);
+      expect(metadata.openGraph?.description, programId).toBe(expectedDesc);
+      expect(metadata.twitter?.description, programId).toBe(expectedDesc);
+      expect(JSON.stringify(metadata), programId).not.toContain('התנאים המחייבים באתר המוסד');
+
+      const { container, unmount } = render(await ProgramPage({ params }));
+      const html = container.innerHTML;
+      expect(html, programId).not.toContain('התנאים המחייבים באתר המוסד');
+      expect(container.textContent, programId).not.toMatch(/מקור|נבדק|שבדקנו/);
+      const graph = JSON.parse(
+        container.querySelector('script[type="application/ld+json"]')!.textContent!,
+      )['@graph'];
+      expect(
+        graph.some((node: { '@type': string }) => node['@type'] === 'FAQPage'),
+        programId,
+      ).toBe(false);
+
+      const allPrepsLink = screen.getByRole('link', { name: 'השוואת כל המכינות' });
+      expect(allPrepsLink.getAttribute('href')).toBe('/programs/prep');
+      const linkParagraph = allPrepsLink.nextElementSibling!;
+      expect(linkParagraph.tagName).toBe('P');
+      expect(linkParagraph.textContent).toBe(expectedLinks[programId].sentence);
+      const inlineLink = within(linkParagraph as HTMLElement).getByRole('link', {
+        name: expectedLinks[programId].anchor,
+      });
+      expect(inlineLink.getAttribute('href')).toBe(expectedLinks[programId].href);
+
+      if (['biu_prep', 'ruppin_prep', 'sce_prep'].includes(programId)) {
+        const h1 = screen.getByRole('heading', { level: 1 });
+        const answer = h1.nextElementSibling!;
+        expect(answer.tagName).toBe('P');
+        const words = answer.textContent!.trim().split(/\s+/).length;
+        expect(words, programId).toBeGreaterThanOrEqual(40);
+        expect(words, programId).toBeLessThanOrEqual(60);
+        const contentBox = container.querySelector(`[data-prep-content="${programId}"]`)!;
+        expect(contentBox, programId).toBeTruthy();
+        expect(
+          contentBox.compareDocumentPosition(allPrepsLink) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+        if (programId === 'biu_prep') {
+          expect(container.textContent).not.toContain('עדכנו אותי כשיתפרסמו תנאי הקבלה');
+          expect(contentBox.textContent).toContain('תעודת הבגרות בלבד');
+          expect(contentBox.textContent).toContain('המכינה אינה מחליפה את הפסיכומטרי.');
+          expect(contentBox.textContent).toContain('תנאי קבלה לקדם־מכינה');
+          expect(contentBox.textContent).toContain('ציון 105 במבחן יע״ל');
+          const bdiTexts = [...contentBox.querySelectorAll('bdi[dir="ltr"]')].map(
+            (node) => node.textContent,
+          );
+          expect(bdiTexts).toContain('11.10.2026–31.07.2027');
+          expect(bdiTexts).toContain('30–38');
+        }
+        if (programId === 'ruppin_prep') {
+          expect(contentBox.textContent).toContain('תנאי קבלה למכינה השנתית, תשפ״ח');
+          expect(contentBox.textContent).toContain('תנאי קבלה למכינה הסמסטריאלית, פברואר 2027');
+          expect(contentBox.textContent).toContain(
+            'מהמכינה השנתית לתואר בהנדסה או במדעי המחשב, תשפ״ט',
+          );
+          expect(contentBox.textContent).toContain('ציון 60 לפחות באנגלית');
+        }
+        if (programId === 'sce_prep') {
+          expect(contentBox.textContent).toContain('תנאי קבלה למכינה הדו־סמסטריאלית');
+          expect(contentBox.textContent).toContain('אשדוד או באר שבע.');
+          expect(contentBox.textContent).toContain('אמירנט (אמיר״ם בעבר)');
+          const bdiTexts = [...contentBox.querySelectorAll('bdi[dir="ltr"]')].map(
+            (node) => node.textContent,
+          );
+          expect(bdiTexts).toContain('55–64');
+        }
+      } else {
+        expect(container.querySelector(`[data-prep-content]`)).toBeNull();
+      }
+      unmount();
+    }
+
     for (const [programId, path] of [
       ['huji_prep', 'mechina.huji.ac.il/'],
       ['braude_prep', 'w3.braude.ac.il/department/mechina/'],
@@ -734,14 +1204,33 @@ describe('ProgramPage', () => {
     ]) {
       const { unmount } = render(await ProgramPage({ params: Promise.resolve({ programId }) }));
       expect(screen.getByRole('link', { name: 'לאתר המוסד' }).getAttribute('href')).toContain(path);
-      expect(screen.getByRole('link', { name: 'השוואת כל המכינות' }).getAttribute('href')).toBe(
-        '/programs/prep',
-      );
       unmount();
     }
-    render(await ProgramPage({ params: Promise.resolve({ programId: 'sapir_prep' }) }));
+    const sapir = render(
+      await ProgramPage({ params: Promise.resolve({ programId: 'sapir_prep' }) }),
+    );
     expect(screen.queryByRole('link', { name: 'לאתר המוסד' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'השוואת כל המכינות' })).toBeTruthy();
+    expect(sapir.container.querySelector('[data-prep-content]')).toBeNull();
+    sapir.unmount();
+  });
+
+  it('links from /programs/engineering to the engineering mechina section in the exact placement', async () => {
+    render(await ProgramPage({ params: Promise.resolve({ programId: 'engineering' }) }));
+    const cyberParagraph = screen
+      .getByRole('link', { name: 'לעמוד אבטחת מידע וסייבר' })
+      .closest('p')!;
+    const prepParagraph = cyberParagraph.nextElementSibling!;
+    expect(prepParagraph.tagName).toBe('P');
+    expect(prepParagraph.textContent).toBe(
+      'רוצים להכין את עצמכם לתואר? קראו על מכינה להנדסה: השוואת מסלולים ותנאי קבלה.',
+    );
+    expect(
+      within(prepParagraph as HTMLElement)
+        .getByRole('link', { name: 'מכינה להנדסה: השוואת מסלולים ותנאי קבלה' })
+        .getAttribute('href'),
+    ).toBe('/programs/prep#engineering');
+    expect(prepParagraph.nextElementSibling?.tagName).toBe('H2');
+    expect(prepParagraph.nextElementSibling?.textContent).toBe('הנדסת תוכנה או מדעי המחשב?');
   });
   it('renders Danon’s culinary programme link and the existing beginner note', async () => {
     render(await ProgramPage({ params: Promise.resolve({ programId: 'danon_culinary' }) }));

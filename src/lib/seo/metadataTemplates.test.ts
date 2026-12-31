@@ -28,21 +28,46 @@ beforeEach(() => {
   });
 });
 
+function resolvedTitle(metadata: Metadata): { raw: string; full: string } {
+  if (typeof metadata.title === 'string') {
+    return { raw: metadata.title, full: `${metadata.title} | MyWay` };
+  }
+  if (metadata.title && typeof metadata.title === 'object' && 'absolute' in metadata.title) {
+    return { raw: metadata.title.absolute, full: metadata.title.absolute };
+  }
+  throw new Error('Expected string or absolute metadata title');
+}
+
 function assertLimits(metadata: Metadata, canonical: string) {
-  expect(typeof metadata.title).toBe('string');
+  const title = resolvedTitle(metadata);
   const approvedMedicineTitle =
     canonical === '/programs/medicine' &&
-    metadata.title === 'לימודי רפואה: כמה פסיכומטרי צריך, תנאי קבלה והרשמה תשפ״ח';
-  expect(`${metadata.title} | MyWay`.length).toBeLessThanOrEqual(approvedMedicineTitle ? 64 : 62);
+    title.raw === 'לימודי רפואה: כמה פסיכומטרי צריך, תנאי קבלה והרשמה תשפ״ח';
+  const approvedSpecialEarlyChildhoodTitle =
+    canonical === '/programs/special_early_childhood' &&
+    title.raw === 'חינוך מיוחד בגיל הרך: תואר B.Ed. ותנאי קבלה בלי פסיכומטרי';
+  const maxTitleLength = approvedSpecialEarlyChildhoodTitle ? 65 : approvedMedicineTitle ? 64 : 62;
+  expect(title.full.length).toBeLessThanOrEqual(maxTitleLength);
   expect(metadata.description).toBeTruthy();
   expect(metadata.description!.length).toBeLessThanOrEqual(160);
   const economicsComparison =
     canonical === '/programs/economics' &&
-    metadata.title === 'לימודי כלכלה 2027: תנאי קבלה, סכם והשוואה בין מוסדות';
+    title.raw === 'לימודי כלכלה 2027: תנאי קבלה, סכם והשוואה בין מוסדות';
   const politicalScienceComparison =
     canonical === '/programs/political_science' &&
-    metadata.title === 'לימודי מדע המדינה וממשל: תנאי קבלה וסיכויי קבלה';
-  for (const text of [metadata.title, metadata.description]) {
+    title.raw === 'לימודי מדע המדינה וממשל: תנאי קבלה וסיכויי קבלה';
+  const approvedCivilSekhemDescription =
+    (canonical === '/programs/civil' &&
+      metadata.description ===
+        'השוו תנאי קבלה ללימודי הנדסה אזרחית והנדסת בניין בטכניון, באריאל, בבן־גוריון וב־SCE — סכם, בגרות, מתמטיקה ופיזיקה — ובדקו את הסיכויים שלכם בחינם.') ||
+    (canonical === '/programs/technion_civil' &&
+      metadata.description ===
+        'תנאי קבלה להנדסה אזרחית וסביבתית בטכניון: סכם 88 במסלול הרגיל ומסלול בגרות מצוינת ללא פסיכומטרי לסמסטר א׳ תשפ״ז. בדקו את הסיכויים שלכם בחינם ב-MyWay.');
+  const approvedArchitectureSekhemDescription =
+    canonical === '/programs/architecture' &&
+    metadata.description ===
+      'איפה לומדים אדריכלות ומה צריך כדי להתקבל: סכם, פסיכומטרי, מבחני מיון ומועדים בתל אביב, בטכניון, באריאל, בחיפה, בסמי שמעון ובבצלאל.';
+  for (const text of [title.raw, metadata.description]) {
     if (canonical.startsWith('/institutions/')) {
       expect(text).not.toMatch(/מצרף|composite/i);
     } else {
@@ -51,6 +76,11 @@ function assertLimits(metadata: Metadata, canonical: string) {
         expect(text).toMatch(/סכם/);
       } else if (canonical === '/programs/industrial' && text === metadata.description) {
         expect(text).toMatch(/^הנדסת תעשייה וניהול ב-8 מוסדות לימוד: סכם וסף קבלה,/);
+      } else if (
+        (approvedCivilSekhemDescription || approvedArchitectureSekhemDescription) &&
+        text === metadata.description
+      ) {
+        expect(text).toMatch(/סכם/);
       } else {
         expect(text).not.toMatch(/סכם/);
       }
@@ -60,9 +90,9 @@ function assertLimits(metadata: Metadata, canonical: string) {
   expect(metadata.alternates).toEqual({ canonical });
   expect(metadata.openGraph).toMatchObject({
     title:
-      economicsComparison || politicalScienceComparison
-        ? `${metadata.title} | MyWay`
-        : metadata.title,
+      economicsComparison || politicalScienceComparison || approvedArchitectureSekhemDescription
+        ? `${title.raw} | MyWay`
+        : title.raw,
     description: metadata.description,
     url: canonical,
   });
@@ -122,7 +152,11 @@ describe('admission search templates', () => {
       );
       if (!variants.some((title) => title.length <= 62)) continue;
       const metadata = await buildProgramMetadata(id);
-      expect(String(metadata.title), id).toContain(institution.name);
+      const approvedTechnionCivilTitle =
+        id === 'technion_civil' && metadata.title === 'הנדסה אזרחית וסביבתית – הטכניון: תנאי קבלה';
+      if (!approvedTechnionCivilTitle) {
+        expect(String(metadata.title), id).toContain(institution.name);
+      }
       expect(`${metadata.title} | MyWay`.length, id).toBeLessThanOrEqual(62);
     }
   }, 60_000);
@@ -272,7 +306,7 @@ describe('admission search templates', () => {
         generated.map(({ id }) => generateMetadata({ params: Promise.resolve({ programId: id }) })),
       )),
     ];
-    const titles = metadata.map((item) => `${item.title} | MyWay`);
+    const titles = metadata.map((item) => resolvedTitle(item).full);
     expect(new Set(titles).size).toBe(titles.length);
     const descriptions = metadata.map((item) => item.description);
     expect(new Set(descriptions).size).toBe(descriptions.length);

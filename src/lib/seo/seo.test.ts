@@ -305,9 +305,14 @@ describe('crawl policy', () => {
     }
     expect(urls.filter((url) => url.endsWith('_engineering'))).toEqual([]);
     expect(urls).toContain(`${SITE_URL}/programs/shenkar_softwareeng`);
-    expect(urls).toHaveLength(437);
+    expect(urls).toHaveLength(438);
     expect(urls).toContain(`${SITE_URL}/bagrut-improvement`);
-    for (const id of ['haifa_fine_arts', 'shenkar_fine_arts', 'tau_multidisciplinary_arts']) {
+    for (const id of [
+      'haifa_fashion',
+      'haifa_fine_arts',
+      'shenkar_fine_arts',
+      'tau_multidisciplinary_arts',
+    ]) {
       expect(urls).toContain(`${SITE_URL}/programs/${id}`);
     }
     for (const retired of [
@@ -320,12 +325,12 @@ describe('crawl policy', () => {
     }
     expect(entries.find((entry) => entry.url === `${SITE_URL}/amirnet`)).toMatchObject({
       url: `${SITE_URL}/amirnet`,
-      lastModified: '2026-11-19',
+      lastModified: '2026-12-31',
       changeFrequency: 'weekly',
     });
     expect(entries.find((entry) => entry.url === `${SITE_URL}/psychometric-dates`)).toMatchObject({
       url: `${SITE_URL}/psychometric-dates`,
-      lastModified: '2026-12-16',
+      lastModified: '2026-12-30',
       changeFrequency: 'weekly',
     });
     const subjectIndex = entries.find((entry) => entry.url === `${SITE_URL}/programs`)!;
@@ -584,8 +589,13 @@ describe('metadata', () => {
       const markup = renderToStaticMarkup(
         await InstitutionPage({ params: Promise.resolve({ institutionId: institution.id }) }),
       );
+      const extraPrepHubLink = ['ruppin', 'biu', 'sce'].includes(institution.id) ? 1 : 0;
+      const expectedArchLink = ['haifa', 'sce', 'bezalel'].includes(institution.id) ? 1 : 0;
       expect(markup.match(/href="\/programs\//g) ?? []).toHaveLength(
-        page.programs.length + (page.categoryPages?.length ?? 0),
+        page.programs.length +
+          (page.categoryPages?.length ?? 0) +
+          extraPrepHubLink +
+          expectedArchLink,
       );
       const ld = institutionLd(page).hasOfferCatalog;
       const doc = new DOMParser().parseFromString(markup, 'text/html');

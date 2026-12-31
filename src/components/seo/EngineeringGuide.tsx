@@ -148,6 +148,13 @@ export default function EngineeringGuide({
           לעמוד אבטחת מידע וסייבר
         </Link>
       </p>
+      <p className="mt-2">
+        רוצים להכין את עצמכם לתואר? קראו על{' '}
+        <Link className={link} href="/programs/prep#engineering">
+          מכינה להנדסה: השוואת מסלולים ותנאי קבלה
+        </Link>
+        .
+      </p>
       <h2 className="mt-6 mb-2 text-2xl font-bold">הנדסת תוכנה או מדעי המחשב?</h2>
       <p className="text-pretty leading-8">
         מתלבטים בין הנדסת תוכנה למדעי המחשב? בשני התחומים תנאי הקבלה משתנים ממוסד למוסד. השוו את

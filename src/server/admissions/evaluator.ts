@@ -25,6 +25,7 @@ import { evaluateTauPhysiotherapyResult } from './tauPhysiotherapyEvaluation';
 import { evaluateMtaComputerScience } from './mtaComputerScienceEvaluation';
 import { evaluateMtaPublishedRoutes } from './mtaPublishedRoutesEvaluation';
 import { evaluateColmanPublishedRoutes } from './colmanPublishedRoutesEvaluation';
+import { evaluateClbLawRoutes } from './clbLawEvaluation';
 import { canonicalProgramId } from '@/lib/seo/programAliases';
 import {
   evaluateReichmanPublishedRoutes,
@@ -380,7 +381,7 @@ async function evaluateCapabilityEntries(args: {
     }
 
     let input = args.input;
-    if (isSourcedFineArtsProgrammeId(program.id)) {
+    if (isSourcedFineArtsProgrammeId(program.id) || program.id === 'haifa_fashion') {
       results[index] = evaluateNonExactResult({ input, program, institution, entry });
       continue;
     }
@@ -396,7 +397,8 @@ async function evaluateCapabilityEntries(args: {
       extra?.psychometricFormat === 'two_domain' &&
       program.type === 'academic' &&
       program.isListed !== false &&
-      entry.capability !== 'open_admission'
+      entry.capability !== 'open_admission' &&
+      !(program.id === 'ramat_gan_law' && institution.id === 'ramat_gan')
     ) {
       if (institution.id !== 'technion') {
         const guidance =
@@ -585,6 +587,11 @@ async function evaluateCapabilityEntries(args: {
         input: { ...input, degreeId: canonicalProgramId(input.degreeId) },
         institution,
       });
+      continue;
+    }
+
+    if (program.id === 'ramat_gan_law' && institution.id === 'ramat_gan') {
+      results[index] = evaluateClbLawRoutes({ input, institution });
       continue;
     }
 
@@ -2284,6 +2291,7 @@ function evaluateNonExactResult(args: {
   const evidenceRecord =
     isSourcedCollegeProgrammeId(program.id) ||
     isSourcedFineArtsProgrammeId(program.id) ||
+    program.id === 'haifa_fashion' ||
     ISSUE_370_LINK_ONLY_PROGRAM_IDS.has(program.id)
       ? undefined
       : (entry.evidence ?? getMondayAdmissionEvidenceByCatalogueInstitutionId(institution.id)[0]);

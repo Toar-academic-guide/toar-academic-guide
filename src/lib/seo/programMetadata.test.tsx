@@ -61,7 +61,8 @@ const unchangedPrograms = [
   {
     id: 'nursing',
     // Ono's provider catalogue links to ono_business once, without a generic business duplicate.
-    structuredDataSha256: 'f1ea8e09775716864fafab1d096461467c10b1a4452ba18547d9cb91d8ffc5e1',
+    // Haifa's nested provider OfferCatalog also includes haifa_fashion added in #614.
+    structuredDataSha256: '7e256d19c0b5c4c4515a3de4ed7011ea1884e1c00ad3709a98d8023da6f94727',
     name: 'סיעוד',
     title: 'לימודי סיעוד: תנאי קבלה וסיכויי קבלה',
     description:
@@ -192,6 +193,38 @@ describe('program institution attribution', () => {
           }),
         ]),
       );
+      const haifa = ld.provider.find((provider) => provider.name === 'אוניברסיטת חיפה');
+      expect(haifa?.hasOfferCatalog.itemListElement).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            url: 'https://findmyway.co.il/programs/haifa_fashion',
+          }),
+        ]),
+      );
+      const withoutHaifaFashion = {
+        ...ld,
+        provider: ld.provider.map((provider) => {
+          if (provider.name !== 'אוניברסיטת חיפה') return provider;
+          const items = provider.hasOfferCatalog.itemListElement
+            .filter((item) => item.url !== 'https://findmyway.co.il/programs/haifa_fashion')
+            .map((item, index) => ({ ...item, position: index + 1 }));
+          return {
+            ...provider,
+            hasOfferCatalog: {
+              ...provider.hasOfferCatalog,
+              numberOfItems: items.length,
+              itemListElement: items,
+            },
+          };
+        }),
+      };
+      expect(
+        createHash('sha256')
+          .update(
+            JSON.stringify({ ld: withoutHaifaFashion, breadcrumb: programBreadcrumbLd(page) }),
+          )
+          .digest('hex'),
+      ).toBe('f1ea8e09775716864fafab1d096461467c10b1a4452ba18547d9cb91d8ffc5e1');
     }
   });
 

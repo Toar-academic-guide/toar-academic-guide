@@ -5,6 +5,8 @@ import {
   FineArtsHubLink,
 } from '@/components/seo/FineArtsGuide';
 import fineArtsGuide from '@/data/fineArtsGuide.json';
+import FashionGuide, { FashionHubLink } from '@/components/seo/FashionGuide';
+import { FASHION_PROGRAM_IDS, getFashionPageCopy } from '@/data/fashionGuide';
 import HaifaNursingPathways from '@/components/seo/HaifaNursingPathways';
 import ProgramTrackedLink from '@/components/ProgramTrackedLink';
 import ProgramName from '@/components/ProgramName';
@@ -21,6 +23,7 @@ import {
   getPublicSubjectHub,
 } from '@/lib/publicCatalogueLinks';
 import EngineeringGuide from '@/components/seo/EngineeringGuide';
+import CivilGuide from '@/components/seo/CivilGuide';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import WayPageShell from '@/components/WayPageShell';
@@ -38,6 +41,8 @@ import {
   BusinessAnswer,
   businessConditions,
 } from '@/components/seo/BusinessAdmissions';
+import ClbLawAdmissions from '@/components/seo/ClbLawAdmissions';
+import { CLB_LAW_INSTITUTION_ID, CLB_LAW_PROGRAM_ID } from '@/data/admissions/clbLawRoutes';
 import { catalogueAdmissionRequirements } from '@/lib/catalogueDisplayText';
 import { ROUTES } from '@/lib/routes';
 import { buildProgramMetadata } from '@/lib/seo/metadata';
@@ -89,10 +94,10 @@ import {
   NursingRelatedLink,
 } from '@/components/seo/NursingGuide';
 import { nursingInstitutionCount, nursingInstitutions } from '@/data/nursingInstitutions';
-import PrepGuide, { prepFaqLd } from '@/components/seo/PrepGuide';
+import PrepGuide, { prepFaqLd, PrepText } from '@/components/seo/PrepGuide';
 import PharmacyGuide, { pharmacyTitle } from '@/components/seo/PharmacyGuide';
 import SocialHumanitiesGuide from '@/components/seo/SocialHumanitiesGuide';
-import { prepRow } from '@/lib/prepGuide';
+import { PREP_HUB_DESCRIPTION, PREP_HUB_TITLE, prepRow } from '@/lib/prepGuide';
 import { EducationHubIntro, EducationHubFooter } from '@/components/seo/EducationHubGuide';
 import { educationHubs } from '@/data/educationHubs';
 import ThresholdAlertCta from '@/components/ThresholdAlertCta';
@@ -112,6 +117,18 @@ import { industrialPrograms } from '@/data/industrialEngineering';
 import { EeComparison, eeItemList } from '@/components/seo/EeComparison';
 import { eeAnswer, eeRows, eeTitle, eeDescription } from '@/data/eeComparison';
 import {
+  CriminologyAnswer,
+  CriminologyComparison,
+  CriminologyFaq,
+  criminologySchema,
+} from '@/components/seo/CriminologyComparison';
+import {
+  criminologyChildDescriptions,
+  criminologyDescription,
+  criminologyHeading,
+  criminologyTitle,
+} from '@/data/criminologyComparison';
+import {
   MedicineAnswer,
   MedicineFaq,
   MedicineHubLink,
@@ -120,6 +137,13 @@ import {
   medicineItemListLd,
 } from '@/components/seo/MedicineGuide';
 import { MEDICINE_PROGRAM_IDS, medicineMeta, stripMedicineDisclaimer } from '@/data/medicineGuide';
+import {
+  ArchitectureAnswer,
+  ArchitectureComparisonTable,
+  ArchitectureFaq,
+  architectureFaqLd,
+} from '@/components/seo/ArchitectureGuide';
+import { architectureMeta } from '@/data/architectureGuide';
 
 const nursingRelatedSubjects = new Set(['medicine', 'physiotherapy', 'occupational_therapy']);
 
@@ -169,6 +193,75 @@ export async function generateMetadata({ params }: ProgramPageProps) {
     };
   }
   const metadata = await buildProgramMetadata(programId);
+  const fashionCopy = getFashionPageCopy(programId);
+  if (fashionCopy) {
+    return {
+      ...metadata,
+      title: { absolute: fashionCopy.title },
+      description: fashionCopy.description,
+      openGraph: {
+        ...metadata.openGraph,
+        title: fashionCopy.title,
+        description: fashionCopy.description,
+      },
+      twitter: {
+        ...metadata.twitter,
+        card: 'summary_large_image' as const,
+        title: fashionCopy.title,
+        description: fashionCopy.description,
+      },
+    };
+  }
+  if (programId === 'criminology') {
+    return {
+      ...metadata,
+      title: criminologyTitle,
+      description: criminologyDescription,
+      openGraph: {
+        ...metadata.openGraph,
+        title: criminologyTitle,
+        description: criminologyDescription,
+      },
+      twitter: {
+        ...metadata.twitter,
+        title: criminologyTitle,
+        description: criminologyDescription,
+      },
+    };
+  }
+  const criminologyChildDescription = criminologyChildDescriptions[programId];
+  if (criminologyChildDescription) {
+    return {
+      ...metadata,
+      description: criminologyChildDescription,
+      openGraph: {
+        ...metadata.openGraph,
+        description: criminologyChildDescription,
+      },
+      twitter: {
+        ...metadata.twitter,
+        description: criminologyChildDescription,
+      },
+    };
+  }
+  if (programId === 'architecture') {
+    return {
+      ...metadata,
+      title: architectureMeta.title,
+      description: architectureMeta.description,
+      openGraph: {
+        ...metadata.openGraph,
+        title: architectureMeta.ogTitle,
+        description: architectureMeta.description,
+      },
+      twitter: {
+        ...metadata.twitter,
+        card: 'summary_large_image' as const,
+        title: architectureMeta.ogTitle,
+        description: architectureMeta.description,
+      },
+    };
+  }
   if (programId === 'medicine') {
     return {
       ...metadata,
@@ -280,14 +373,14 @@ export async function generateMetadata({ params }: ProgramPageProps) {
     };
   }
   if (programId === 'prep') {
-    const title = 'מכינה קדם־אקדמית: מה היא מחליפה ומה נדרש להיכנס';
-    const description =
-      'השוואת מכינות קדם־אקדמיות: מה התעודה מחליפה, מה נדרש כדי להיכנס, לאילו תחומים היא מיועדת וכמה זמן היא נמשכת, עם קישורים למוסדות.';
+    const title = PREP_HUB_TITLE;
+    const description = PREP_HUB_DESCRIPTION;
     return {
       ...metadata,
       title,
       description,
       openGraph: { ...metadata.openGraph, title, description },
+      twitter: { ...metadata.twitter, title, description },
     };
   }
   if (programId === 'cs') {
@@ -392,6 +485,13 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
     if (programId === 'industrial') {
       return <WayPageShell>{await industrialGuide(subject.hub)}</WayPageShell>;
     }
+    if (programId === 'civil') {
+      return (
+        <WayPageShell>
+          <CivilGuide />
+        </WayPageShell>
+      );
+    }
     if (programId === 'engineering') {
       const { hubs } = await getPublicBrowseLinks();
       return (
@@ -411,6 +511,13 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             <JsonLd data={prepFaqLd} />
             <PrepGuide programIds={subject.hub.programs.map((program) => program.id)} />
           </main>
+        </WayPageShell>
+      );
+    }
+    if (programId === 'fashion') {
+      return (
+        <WayPageShell>
+          <FashionGuide />
         </WayPageShell>
       );
     }
@@ -544,9 +651,18 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
     'shenkar_fine_arts',
     'tau_multidisciplinary_arts',
   ].includes(program.id);
+  const isFashionProgramme = FASHION_PROGRAM_IDS.has(program.id);
+  const fashionPageCopy = isFashionProgramme ? getFashionPageCopy(program.id) : undefined;
   const isAccountingHub = isGeneral && program.id === 'accounting';
+  const isCriminologyHub = isGeneral && program.id === 'criminology';
+  const isCriminologyChild = Object.hasOwn(criminologyChildDescriptions, program.id);
+  const hasPublishedSingleProgrammeRequirements =
+    !isGeneral &&
+    institutions.length === 1 &&
+    (institutionRequirementSources[institutions[0].id]?.requirements.length ?? 0) > 0;
   const isMedicineHub = isGeneral && program.id === 'medicine';
   const isMedicineProgramme = !isGeneral && MEDICINE_PROGRAM_IDS.has(program.id);
+  const isArchitectureHub = isGeneral && program.id === 'architecture';
 
   if (isGeneral && program.id === 'pharmacy' && program.isListed !== false) {
     return (
@@ -571,7 +687,9 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           await programLd(data),
           isPoliticalScience ? politicalScienceList(data) : programBreadcrumbLd(data),
           ...(isEeHub ? [eeItemList] : []),
+          ...(isCriminologyHub ? criminologySchema : []),
           ...(isMedicineHub ? [medicineItemListLd, medicineFaqLd] : []),
+          ...(isArchitectureHub ? [architectureFaqLd] : []),
           ...(isEducationHub ? [educationFaqLd] : []),
           ...(isCsHub ? [csFaqLd()] : []),
           ...(isDataScienceHub ? [dataScienceFaqLd] : []),
@@ -586,10 +704,10 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
         dir="rtl"
         // Lets crawl tests tell subject pages from institution programme pages.
         data-page-kind={isGeneral ? 'subject' : 'programme'}
-        className={`px-4 py-10 text-right text-slate-900 sm:px-6 ${isEducationHub || isBusinessHub || businessDetail || isSourcedCollegeProgrammeId(program.id) || isFineArtsProgramme || isMedicineProgramme || industrial || economicsPage || isEeHub || eeRow ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:max-w-full' : ''} ${isSourcedCollegeProgrammeId(program.id) ? '[&_a]:gap-1 [&_summary]:min-h-11' : ''}`}
+        className={`px-4 py-10 text-right text-slate-900 sm:px-6 ${isEducationHub || isBusinessHub || businessDetail || isSourcedCollegeProgrammeId(program.id) || isFineArtsProgramme || isFashionProgramme || isMedicineProgramme || industrial || economicsPage || isEeHub || eeRow ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:max-w-full' : ''} ${isSourcedCollegeProgrammeId(program.id) ? '[&_a]:gap-1 [&_summary]:min-h-11' : ''}`}
       >
         <section
-          className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub || isMedicineHub || isEconomicsHub || isEeHub || isAccountingHub || isDataScienceHub || isPoliticalScience ? 'max-w-6xl' : 'max-w-4xl'} ${isDataScience || isPoliticalScience || isAccountingHub || programId === 'huji_accounting' ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center' : ''} ${isDataScience ? '[&_summary]:min-h-11' : ''}`}
+          className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub || isMedicineHub || isArchitectureHub || isEconomicsHub || isEeHub || isAccountingHub || isDataScienceHub || isPoliticalScience || isCriminologyHub ? 'max-w-6xl' : 'max-w-4xl'} ${isDataScience || isPoliticalScience || isAccountingHub || programId === 'huji_accounting' ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center' : ''} ${isDataScience ? '[&_summary]:min-h-11' : ''}`}
         >
           <Link
             href={ROUTES.home}
@@ -612,14 +730,17 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                           ? 'לימודי חשבונאות (B.A.)'
                           : isEconomicsHub
                             ? 'לימודי כלכלה (B.A.)'
-                            : programId === 'fine_arts'
-                              ? fineArtsGuide.heading
-                              : program.name
+                            : isCriminologyHub
+                              ? criminologyHeading
+                              : programId === 'fine_arts'
+                                ? fineArtsGuide.heading
+                                : (fashionPageCopy?.heading ?? program.name)
                     }
                   />
                 </h1>{' '}
               </>
             )}
+            {isArchitectureHub && <ArchitectureAnswer />}
             {isBusinessHub && <BusinessAnswer />}
             {isAccountingHub && (
               <p className="mt-4 max-w-3xl leading-7 text-slate-700">
@@ -627,6 +748,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
               </p>
             )}
             {isEconomicsHub && <EconomicsAnswer />}
+            {isCriminologyHub && <CriminologyAnswer />}
             {isEeHub && <p className="mt-4 max-w-3xl leading-7 text-slate-700">{eeAnswer}</p>}
             {isGeneral && programId === 'fine_arts' && <FineArtsIntroduction />}
             {isGeneral && programId !== 'fine_arts' && <ArtHubLinks current={programId} />}
@@ -659,6 +781,9 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             {isNursingHub && <NursingAnswer />}
             {isPoliticalScience && (
               <p className="mt-4 max-w-3xl leading-7 text-slate-700">{politicalScienceAnswer}</p>
+            )}
+            {prep?.answer && (
+              <p className="mt-4 max-w-3xl leading-7 text-slate-700">{prep.answer}</p>
             )}
             <div className="mt-6 flex flex-wrap gap-3">
               {hasCalculator && !hasUnreviewedHubRoute && (
@@ -695,17 +820,23 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                 מה מתאים לי?{' '}
               </Link>
             </div>
-            {!isMedicineHub && !isMedicineProgramme && (
-              <div className="mt-4">
-                <ThresholdAlertCta
-                  surface="program_page"
-                  programId={program.id}
-                  institutionId={institutions.length === 1 ? institutions[0]?.id : undefined}
-                />
-              </div>
-            )}
+            {!isMedicineHub &&
+              !isMedicineProgramme &&
+              program.id !== 'technion_civil' &&
+              program.id !== 'ariel_civil_eng' &&
+              program.id !== 'biu_prep' &&
+              !(isCriminologyChild && hasPublishedSingleProgrammeRequirements) && (
+                <div className="mt-4">
+                  <ThresholdAlertCta
+                    surface="program_page"
+                    programId={program.id}
+                    institutionId={institutions.length === 1 ? institutions[0]?.id : undefined}
+                  />
+                </div>
+              )}
             {isMedicineHub && <MedicineAnswer />}
           </div>
+          {isArchitectureHub && <ArchitectureComparisonTable />}
           {isMedicineHub && <MedicineQuestionsAndTable />}
           {isDataScienceHub && (
             <DataScienceComparison rows={dataScienceRows(data, institutionRequirementSources)} />
@@ -808,6 +939,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           {isEconomicsHub && (
             <EconomicsComparison data={data} sources={institutionRequirementSources} />
           )}
+          {isCriminologyHub && <CriminologyComparison />}
           {isCsHub && (
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
               <h2 className="text-xl font-bold">מתלבטים בין מדעי המחשב למדעי הנתונים?</h2>
@@ -849,12 +981,29 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                     key={institution.id}
                     className={`flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3 ${industrial ? 'max-sm:flex-col max-sm:items-start' : ''}`}
                   >
-                    <Link
-                      className={isGeneral ? 'inline-flex min-h-11 items-center' : undefined}
-                      href={institutionProgramPaths[institution.id]}
-                    >
-                      {institution.name}{' '}
-                    </Link>
+                    {isArchitectureHub && institution.id === 'ariel' ? (
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <Link
+                          className="inline-flex min-h-11 items-center"
+                          href="/institutions/ariel"
+                        >
+                          {institution.name}{' '}
+                        </Link>
+                        <Link
+                          href={institutionProgramPaths[institution.id]}
+                          className="inline-flex min-h-11 items-center text-sm font-semibold text-[#6554b8] underline underline-offset-2"
+                        >
+                          לפרטי המסלול
+                        </Link>
+                      </div>
+                    ) : (
+                      <Link
+                        className={isGeneral ? 'inline-flex min-h-11 items-center' : undefined}
+                        href={institutionProgramPaths[institution.id]}
+                      >
+                        {institution.name}{' '}
+                      </Link>
+                    )}
                     {!eeRow?.card && (
                       <ProgramTrackedLink
                         event="program_contact_cta_clicked"
@@ -915,6 +1064,12 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                     );
                   }
                   if (
+                    program.id === CLB_LAW_PROGRAM_ID &&
+                    institution.id === CLB_LAW_INSTITUTION_ID
+                  ) {
+                    return <ClbLawAdmissions key={institution.id} />;
+                  }
+                  if (
                     program.id === 'law' &&
                     lawBarOutcomes.additionalHubProgramIds.some(
                       (id) => institutionProgramPaths[institution.id] === `/programs/${id}`,
@@ -958,11 +1113,14 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                     !isPoliticalScience &&
                     !isDataScience &&
                     !isFineArtsProgramme &&
+                    !isFashionProgramme &&
                     !isMedicineHub &&
                     !isMedicineProgramme &&
+                    !isArchitectureHub &&
                     !industrial &&
                     !isEconomicsHub &&
                     !isAccountingHub &&
+                    !isCriminologyHub &&
                     officialLinkHref && (
                       <ProgramTrackedLink
                         event="institution_site_clicked"
@@ -1001,13 +1159,57 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                       )}
                       {prep ? (
                         <div className="mt-3 space-y-3 text-sm leading-6 text-[#35415b]">
-                          {prep.replaces && (
-                            <p>
-                              תעודת המכינה מחליפה את {prep.replaces}.{' '}
-                              {prep.entry && `מבחן מיון לכניסה למכינה: ${prep.entry}`}
-                            </p>
+                          {prep.childContent ? (
+                            <div data-prep-content={prep.id} className="space-y-4">
+                              <p>
+                                <PrepText text={prep.childContent.intro} />
+                              </p>
+                              <ul className="list-disc space-y-1.5 pr-5">
+                                {prep.childContent.bullets.map((bullet) => (
+                                  <li key={bullet}>
+                                    <PrepText text={bullet} />
+                                  </li>
+                                ))}
+                              </ul>
+                              {prep.childContent.subsections.map((section) => (
+                                <div key={section.heading} className="space-y-2 pt-2">
+                                  <h3 className="text-base font-bold text-slate-900">
+                                    {section.heading}
+                                  </h3>
+                                  <p>
+                                    <PrepText text={section.intro} />
+                                  </p>
+                                  <ul className="list-disc space-y-1.5 pr-5">
+                                    {section.bullets.map((bullet) => (
+                                      <li key={bullet}>
+                                        <PrepText text={bullet} />
+                                      </li>
+                                    ))}
+                                  </ul>
+                                  {section.closing && (
+                                    <p>
+                                      <PrepText text={section.closing} />
+                                    </p>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <>
+                              {prep.replaces && (
+                                <p>
+                                  <PrepText
+                                    text={`תעודת המכינה מחליפה את ${prep.replaces}.${prep.entry ? ` מבחן מיון לכניסה למכינה: ${prep.entry}` : ''}`}
+                                  />
+                                </p>
+                              )}
+                              {prep.afterCompletion && (
+                                <p>
+                                  <PrepText text={prep.afterCompletion} />
+                                </p>
+                              )}
+                            </>
                           )}
-                          {prep.afterCompletion && <p>{prep.afterCompletion}</p>}
                           {officialLink && <p>{officialLink}</p>}
                           <Link
                             href="/programs/prep"
@@ -1015,6 +1217,16 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                           >
                             השוואת כל המכינות
                           </Link>
+                          <p>
+                            {prep.hubLink.before}
+                            <Link
+                              href={prep.hubLink.href}
+                              className="font-semibold text-[#6554b8] underline"
+                            >
+                              {prep.hubLink.anchor}
+                            </Link>
+                            {prep.hubLink.after}
+                          </p>
                         </div>
                       ) : displayRequirements.length > 0 ? (
                         <>
@@ -1068,6 +1280,15 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                             >
                               לפרטים על המסלול{' '}
                             </Link>
+                          ) : isArchitectureHub ? (
+                            <Link
+                              href={institutionProgramPaths[institution.id]}
+                              className="font-semibold text-[#6554b8] underline"
+                            >
+                              {institutionProgramPaths[institution.id].startsWith('/programs/')
+                                ? 'לפרטי המסלול'
+                                : 'לדף המוסד'}{' '}
+                            </Link>
                           ) : (
                             <>
                               תנאי הקבלה מפורטים באתר המוסד.{' '}
@@ -1088,6 +1309,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                 })}
               </div>
               {isFineArtsProgramme && <FineArtsHubLink />}
+              {isFashionProgramme && <FashionHubLink />}
               {isMedicineProgramme && <MedicineHubLink />}
               {isNursingProgramme && (
                 <div className="mt-4 text-sm">
@@ -1118,6 +1340,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           {isCsHub && <CsFaq />}
           {isDataScienceHub && <DataScienceFaq />}
           {isEconomicsHub && <EconomicsFaq />}
+          {isCriminologyHub && <CriminologyFaq />}
           {(isEconomicsHub || (isGeneral && program.id === 'business')) && (
             <EconomicsLinks fromBusiness={!isEconomicsHub} />
           )}
@@ -1145,6 +1368,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           {isNursingHub && <NursingFaq />}
           {isAccountingHub && <AccountingFaq />}
           {isMedicineHub && <MedicineFaq />}
+          {isArchitectureHub && <ArchitectureFaq />}
           {isNursingRelatedSubject && <NursingRelatedLink />}
         </section>
       </main>

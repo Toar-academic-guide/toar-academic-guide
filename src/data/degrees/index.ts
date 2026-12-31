@@ -1,4 +1,5 @@
 import { fineArtsProgrammes, applyFineArtsCopy } from './fineArtsProgrammes';
+import { applyFashionCopy } from '../fashionGuide';
 export type { Program } from './types';
 export { ACADEMIC_PROGRAMS } from './academic';
 export { academicPrograms } from './academicPrograms';
@@ -1165,8 +1166,12 @@ export const programsWithLegacyAdmissionFacts = [
 // Verified display copy is deliberately separate from inferred legacy calculation facts.
 export const allPrograms = [
   ...programsWithLegacyAdmissionFacts.map((program) => {
-    const repaired = applyFineArtsCopy(
-      applyCollegeProgrammeDispositions(applyJamdCurriculum(applyCatalogueContentRepair(program))),
+    const repaired = applyFashionCopy(
+      applyFineArtsCopy(
+        applyCollegeProgrammeDispositions(
+          applyJamdCurriculum(applyCatalogueContentRepair(program)),
+        ),
+      ),
     );
     return repaired.institutionId === 'spieldocs' ? repairSamSpiegelUrls(repaired) : repaired;
   }),
