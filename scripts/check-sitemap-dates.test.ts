@@ -23,10 +23,7 @@ function createFixtureRepo() {
   git('config', 'user.email', 'test@example.com');
   git('config', 'commit.gpgsign', 'false');
 
-  write(
-    'src/app/sitemap.ts',
-    `export default function sitemap() { return []; }\n`,
-  );
+  write('src/app/sitemap.ts', `export default function sitemap() { return []; }\n`);
   write(
     'src/lib/seo/pageContentDates.ts',
     [
@@ -42,10 +39,7 @@ function createFixtureRepo() {
     'src/app/psychometric-accommodations/page.tsx',
     'export default function Page() { return null; }\n',
   );
-  write(
-    'src/app/psychometric-accommodations/page.test.tsx',
-    'export {};\n',
-  );
+  write('src/app/psychometric-accommodations/page.test.tsx', 'export {};\n');
   write(
     'src/data/degrees/collegeProgrammes.ts',
     `export const collegeProgrammes = [\n  {\n    id: 'existing_prog',\n  },\n];\n`,
@@ -274,5 +268,294 @@ describe('checkSitemapDates guard', () => {
     const errors = checkSitemapDates({ rootDir: dir, baseRef: baseSha });
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain('new_college_prog');
+  });
+
+  it('fails when a hub guide component in src/components/seo/ changes without bumping its hub date', () => {
+    const { dir, git, write } = createFixtureRepo();
+    write(
+      'src/lib/seo/pageContentDates.ts',
+      [
+        'export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {',
+        "  '/': '2026-11-11',",
+        "  '/psychometric-accommodations': '2026-12-29',",
+        "  '/programs/engineering': '2026-12-16',",
+        "  '/programs/softwareeng': '2026-12-16',",
+        '};',
+        '',
+      ].join('\n'),
+    );
+    write(
+      'src/components/seo/EngineeringGuide.tsx',
+      'export default function EngineeringGuide() { return "v1"; }\n',
+    );
+    git('add', '.');
+    git('commit', '--quiet', '-m', 'add engineering guide');
+    const hubBase = git('rev-parse', 'HEAD');
+
+    write(
+      'src/components/seo/EngineeringGuide.tsx',
+      'export default function EngineeringGuide() { return "v2"; }\n',
+    );
+    git('add', '.');
+    git('commit', '--quiet', '-m', 'update engineering guide copy without date bump');
+
+    const errors = checkSitemapDates({ rootDir: dir, baseRef: hubBase });
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain('/programs/engineering');
+    expect(errors[0]).toContain('EngineeringGuide.tsx');
+
+    write(
+      'src/lib/seo/pageContentDates.ts',
+      [
+        'export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {',
+        "  '/': '2026-11-11',",
+        "  '/psychometric-accommodations': '2026-12-29',",
+        "  '/programs/engineering': '2026-12-31',",
+        "  '/programs/softwareeng': '2026-12-16',",
+        '};',
+        '',
+      ].join('\n'),
+    );
+    git('add', '.');
+    git('commit', '--quiet', '-m', 'bump engineering hub date');
+    expect(checkSitemapDates({ rootDir: dir, baseRef: hubBase })).toEqual([]);
+  });
+
+  it('catches the 16.12 softwareeng/shenkar_softwareeng change in dynamic page.tsx and degree data', () => {
+    const { dir, git, write } = createFixtureRepo();
+    write(
+      'src/lib/seo/pageContentDates.ts',
+      [
+        'export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {',
+        "  '/': '2026-11-11',",
+        "  '/psychometric-accommodations': '2026-12-29',",
+        "  '/programs/softwareeng': '2026-11-19',",
+        '};',
+        '',
+      ].join('\n'),
+    );
+    write(
+      'src/app/programs/[programId]/page.tsx',
+      [
+        'export async function generateMetadata(programId: string) {',
+        '  return {};',
+        '}',
+        'export default function ProgramPage({ programId }: { programId: string }) {',
+        '  return programId;',
+        '}',
+        '',
+      ].join('\n'),
+    );
+    git('add', '.');
+    git('commit', '--quiet', '-m', 'base before softwareeng update');
+    const beforeSha = git('rev-parse', 'HEAD');
+
+    write(
+      'src/app/programs/[programId]/page.tsx',
+      [
+        'export async function generateMetadata(programId: string) {',
+        "  if (programId === 'softwareeng' || programId === 'shenkar_softwareeng') {",
+        "    return { description: 'השוואת תנאי קבלה להנדסת תוכנה בשנקר ובאפקה' };",
+        '  }',
+        '  return {};',
+        '}',
+        'export default function ProgramPage({ programId }: { programId: string }) {',
+        "  if (programId === 'softwareeng') return 'softwareeng cards';",
+        '  return programId;',
+        '}',
+        '',
+      ].join('\n'),
+    );
+    write(
+      'src/data/degrees/collegeProgrammes.ts',
+      [
+        'export const collegeProgrammes = [',
+        "  { id: 'existing_prog' },",
+        "  { id: 'shenkar_softwareeng', name: 'הנדסת תוכנה' },",
+        '];',
+        '',
+      ].join('\n'),
+    );
+    git('add', '.');
+    git('commit', '--quiet', '-m', 'update softwareeng without bumping dates');
+
+    const errors = checkSitemapDates({ rootDir: dir, baseRef: beforeSha });
+    expect(errors.some((e) => e.includes('/programs/softwareeng'))).toBe(true);
+    expect(errors.some((e) => e.includes('/programs/shenkar_softwareeng'))).toBe(true);
+
+    write(
+      'src/lib/seo/pageContentDates.ts',
+      [
+        'export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {',
+        "  '/': '2026-11-11',",
+        "  '/psychometric-accommodations': '2026-12-29',",
+        "  '/programs/shenkar_softwareeng': '2026-12-16',",
+        "  '/programs/softwareeng': '2026-12-16',",
+        '};',
+        '',
+      ].join('\n'),
+    );
+    git('add', '.');
+    git('commit', '--quiet', '-m', 'bump softwareeng and add shenkar_softwareeng date');
+    expect(checkSitemapDates({ rootDir: dir, baseRef: beforeSha })).toEqual([]);
+  });
+
+  it('attributes edits inside an existing programme branch of dynamic page.tsx without forcing bulk bumps', () => {
+    const { dir, git, write } = createFixtureRepo();
+    write(
+      'src/lib/seo/pageContentDates.ts',
+      [
+        'export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {',
+        "  '/': '2026-11-11',",
+        "  '/psychometric-accommodations': '2026-12-29',",
+        "  '/programs/cs': '2026-12-16',",
+        "  '/programs/softwareeng': '2026-12-16',",
+        '};',
+        '',
+      ].join('\n'),
+    );
+    write(
+      'src/app/programs/[programId]/page.tsx',
+      [
+        'export async function generateMetadata(programId: string) {',
+        "  if (programId === 'cs') {",
+        "    return { description: 'old cs copy' };",
+        '  }',
+        '  return {};',
+        '}',
+        '',
+      ].join('\n'),
+    );
+    git('add', '.');
+    git('commit', '--quiet', '-m', 'add cs branch');
+    const base = git('rev-parse', 'HEAD');
+
+    write(
+      'src/app/programs/[programId]/page.tsx',
+      [
+        'export async function generateMetadata(programId: string) {',
+        "  if (programId === 'cs') {",
+        "    return { description: 'new cs copy' };",
+        '  }',
+        '  return {};',
+        '}',
+        '',
+      ].join('\n'),
+    );
+    git('add', '.');
+    git('commit', '--quiet', '-m', 'edit copy inside cs if block');
+
+    const errors = checkSitemapDates({ rootDir: dir, baseRef: base });
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain('/programs/cs');
+    expect(errors[0]).not.toContain('/programs/softwareeng');
+  });
+
+  it('fails when an existing programme in a degree data file is edited without bumping its date', () => {
+    const { dir, git, write } = createFixtureRepo();
+    write(
+      'src/lib/seo/pageContentDates.ts',
+      [
+        'export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {',
+        "  '/': '2026-11-11',",
+        "  '/psychometric-accommodations': '2026-12-29',",
+        "  '/programs/existing_prog': '2026-11-19',",
+        "  '/programs/softwareeng': '2026-12-16',",
+        '};',
+        '',
+      ].join('\n'),
+    );
+    write(
+      'src/data/degrees/collegeProgrammes.ts',
+      [
+        'export const collegeProgrammes = [',
+        '  {',
+        "    id: 'existing_prog',",
+        "    notes: ['ממוצע בגרות 85'],",
+        '  },',
+        '];',
+        '',
+      ].join('\n'),
+    );
+    git('add', '.');
+    git('commit', '--quiet', '-m', 'seed existing_prog');
+    const base = git('rev-parse', 'HEAD');
+
+    write(
+      'src/data/degrees/collegeProgrammes.ts',
+      [
+        'export const collegeProgrammes = [',
+        '  {',
+        "    id: 'existing_prog',",
+        "    notes: ['ממוצע בגרות 90'],",
+        '  },',
+        '];',
+        '',
+      ].join('\n'),
+    );
+    git('add', '.');
+    git('commit', '--quiet', '-m', 'edit existing_prog requirement');
+
+    const errors = checkSitemapDates({ rootDir: dir, baseRef: base });
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain('/programs/existing_prog');
+
+    write(
+      'src/lib/seo/pageContentDates.ts',
+      [
+        'export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {',
+        "  '/': '2026-11-11',",
+        "  '/psychometric-accommodations': '2026-12-29',",
+        "  '/programs/existing_prog': '2026-12-31',",
+        "  '/programs/softwareeng': '2026-12-16',",
+        '};',
+        '',
+      ].join('\n'),
+    );
+    git('add', '.');
+    git('commit', '--quiet', '-m', 'bump existing_prog date');
+    expect(checkSitemapDates({ rootDir: dir, baseRef: base })).toEqual([]);
+  });
+
+  it('infers routes for newly added guide components and skips shared SEO primitives', () => {
+    const { dir, git, write } = createFixtureRepo();
+    write(
+      'src/lib/seo/pageContentDates.ts',
+      [
+        'export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {',
+        "  '/': '2026-11-11',",
+        "  '/psychometric-accommodations': '2026-12-29',",
+        "  '/programs/architecture': '2026-11-18',",
+        "  '/programs/softwareeng': '2026-12-16',",
+        '};',
+        '',
+      ].join('\n'),
+    );
+    write('src/components/seo/JsonLd.tsx', 'export default function JsonLd() { return null; }\n');
+    git('add', '.');
+    git('commit', '--quiet', '-m', 'add shared JsonLd');
+    const base = git('rev-parse', 'HEAD');
+
+    // Editing a shared primitive should not demand bulk bumps.
+    write('src/components/seo/JsonLd.tsx', 'export default function JsonLd() { return "ok"; }\n');
+    git('add', '.');
+    git('commit', '--quiet', '-m', 'edit shared JsonLd');
+    expect(checkSitemapDates({ rootDir: dir, baseRef: base })).toEqual([]);
+
+    // Adding/editing a hub-specific guide component with a canonical path demands bumping that hub.
+    write(
+      'src/components/seo/ArchitectureGuide.tsx',
+      [
+        "export const ARCHITECTURE_HUB_PATH = '/programs/architecture';",
+        'export default function ArchitectureGuide() { return "guide"; }',
+        '',
+      ].join('\n'),
+    );
+    git('add', '.');
+    git('commit', '--quiet', '-m', 'add ArchitectureGuide without bumping date');
+
+    const errors = checkSitemapDates({ rootDir: dir, baseRef: base });
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain('/programs/architecture');
   });
 });

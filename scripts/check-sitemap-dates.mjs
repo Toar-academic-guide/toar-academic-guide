@@ -1,13 +1,17 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REGISTRY_PATH = 'src/lib/seo/pageContentDates.ts';
 const SITEMAP_PATH = 'src/app/sitemap.ts';
 const REPAIR_PATH = 'src/data/admissions/catalogueContentRepair.json';
+const DYNAMIC_PROGRAM_ROUTE_PATH = 'src/app/programs/[programId]/page.tsx';
+const METADATA_PATH = 'src/lib/seo/metadata.ts';
+const EDUCATION_HUBS_DATA_PATH = 'src/data/educationHubs.ts';
 const STALE_DEFAULT_DATE = '2026-10-24';
+
 const DEGREE_FILES = new Set([
   'src/data/degrees/academic.ts',
   'src/data/degrees/academicPrograms.ts',
@@ -15,8 +19,64 @@ const DEGREE_FILES = new Set([
   'src/data/degrees/collegeProgrammes.ts',
   'src/data/degrees/fineArtsProgrammes.ts',
 ]);
+
 const NON_CONTENT_PAGE_FILES =
   /^(?:opengraph-image|twitter-image|error|global-error|loading|layout|not-found|default|template|route|icon|apple-icon|manifest|robots|sitemap)\.(?:ts|tsx)$|\.(?:test|spec)\.(?:ts|tsx)$/;
+
+const TEST_OR_STYLE_FILE = /\.(?:test|spec)\.(?:ts|tsx|js|mjs)$|\.css$/;
+
+/** Shared SEO primitives that render across many routes; edits must not force bulk bumps. */
+const SHARED_SEO_COMPONENTS = new Set([
+  'AdmissionGuidanceText.tsx',
+  'CatalogueLinks.tsx',
+  'JsonLd.tsx',
+  'SekhemCalculatorLink.tsx',
+]);
+
+/** Known single-hub / single-programme guide components under src/components/seo/. */
+const SEO_COMPONENT_ROUTES = {
+  'AccountingComparison.tsx': ['/programs/accounting'],
+  'BusinessAdmissions.tsx': ['/programs/business'],
+  'CivilGuide.tsx': ['/programs/civil'],
+  'CsComparison.tsx': ['/programs/cs'],
+  'DataScienceComparison.tsx': ['/programs/datascience'],
+  'EconomicsComparison.tsx': ['/programs/economics'],
+  'EducationGuide.tsx': ['/programs/education'],
+  'EeComparison.tsx': ['/programs/ee'],
+  'EngineeringGuide.tsx': ['/programs/engineering'],
+  'FineArtsGuide.tsx': ['/programs/fine_arts'],
+  'HaifaNursingPathways.tsx': ['/programs/haifa_nursing'],
+  'HaifaPsychologyOfek.tsx': ['/programs/haifa_psychology'],
+  'IndustrialGuide.tsx': ['/programs/industrial'],
+  'LawBarOutcomes.tsx': ['/programs/law'],
+  'MedicineGuide.tsx': ['/programs/medicine'],
+  'NursingGuide.tsx': ['/programs/nursing'],
+  'PharmacyGuide.tsx': ['/programs/pharmacy'],
+  'PoliticalScienceComparison.tsx': ['/programs/political_science'],
+  'PrepGuide.tsx': ['/programs/prep'],
+  'PsychologyComparison.tsx': ['/programs/psychology'],
+  'SocialHumanitiesGuide.tsx': ['/programs/social_humanities'],
+};
+
+/** Companion hub-content data files mapped to their primary hub/programme route(s). */
+const HUB_DATA_ROUTES = {
+  'src/data/civilGuide.ts': ['/programs/civil'],
+  'src/data/csComparison.ts': ['/programs/cs'],
+  'src/data/dataScienceAdmissions.ts': ['/programs/datascience'],
+  'src/data/economicsComparison.ts': ['/programs/economics'],
+  'src/data/eeComparison.ts': ['/programs/ee'],
+  'src/data/fineArtsGuide.json': ['/programs/fine_arts'],
+  'src/data/haifaNursingPathways.ts': ['/programs/haifa_nursing'],
+  'src/data/industrialEngineering.ts': ['/programs/industrial'],
+  'src/data/lawBarOutcomes.ts': ['/programs/law'],
+  'src/data/medicineGuide.ts': ['/programs/medicine'],
+  'src/data/nursingInstitutions.ts': ['/programs/nursing'],
+  'src/data/nursingRegions.ts': ['/programs/nursing'],
+  'src/data/politicalScience.ts': ['/programs/political_science'],
+  'src/data/psychologyComparison.ts': ['/programs/psychology'],
+  'src/lib/prepGuide.ts': ['/programs/prep'],
+  'src/lib/seo/socialHumanities.ts': ['/programs/social_humanities'],
+};
 
 const defaultRootDir = dirname(fileURLToPath(new URL('../package.json', import.meta.url)));
 
@@ -30,6 +90,14 @@ function isValidIsoDate(value) {
 
 function stripComments(source) {
   return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+}
+
+function normalizeCodeBlock(source) {
+  return stripComments(source)
+    .replace(/\s+/g, ' ')
+    .replace(/,\s*([}\]])/g, ' $1')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 export function parsePageContentDates(source, fileLabel = REGISTRY_PATH) {
@@ -71,6 +139,103 @@ function extractProgramIds(source) {
   return ids;
 }
 
+/**
+ * Extract top-level object literals in a degree data file keyed by their `id: '...'` field.
+ * Preserves full normalized object text so edits to existing programmes can be detected reliably.
+ *
+ * @param {string} source
+ * @returns {Map<string, string>}
+ */
+export function extractProgramBlocks(source) {
+  const blocks = new Map();
+  const stack = [];
+  let inSingle = false;
+  let inDouble = false;
+  let inTemplate = false;
+  let inLineComment = false;
+  let inBlockComment = false;
+
+  for (let i = 0; i < source.length; i += 1) {
+    const ch = source[i];
+    const next = source[i + 1];
+
+    if (inLineComment) {
+      if (ch === '\n') inLineComment = false;
+      continue;
+    }
+    if (inBlockComment) {
+      if (ch === '*' && next === '/') {
+        inBlockComment = false;
+        i += 1;
+      }
+      continue;
+    }
+    if (inSingle) {
+      if (ch === '\\') {
+        i += 1;
+      } else if (ch === "'") {
+        inSingle = false;
+      }
+      continue;
+    }
+    if (inDouble) {
+      if (ch === '\\') {
+        i += 1;
+      } else if (ch === '"') {
+        inDouble = false;
+      }
+      continue;
+    }
+    if (inTemplate) {
+      if (ch === '\\') {
+        i += 1;
+      } else if (ch === '`') {
+        inTemplate = false;
+      }
+      continue;
+    }
+
+    if (ch === '/' && next === '/') {
+      inLineComment = true;
+      i += 1;
+      continue;
+    }
+    if (ch === '/' && next === '*') {
+      inBlockComment = true;
+      i += 1;
+      continue;
+    }
+    if (ch === "'") {
+      inSingle = true;
+      continue;
+    }
+    if (ch === '"') {
+      inDouble = true;
+      continue;
+    }
+    if (ch === '`') {
+      inTemplate = true;
+      continue;
+    }
+
+    if (ch === '{') {
+      stack.push(i);
+    } else if (ch === '}' && stack.length > 0) {
+      const start = stack.pop();
+      const rawBlock = source.slice(start, i + 1);
+      // Match an object literal whose own `id` field appears at the top of the block.
+      const idMatch = rawBlock.match(
+        /^\{\s*(?:\/\/[^\n]*\n\s*|\/\*[\s\S]*?\*\/\s*)*id:\s*'([a-z0-9_]+)'/,
+      );
+      if (idMatch) {
+        blocks.set(idMatch[1], normalizeCodeBlock(rawBlock));
+      }
+    }
+  }
+
+  return blocks;
+}
+
 function readAllDegreeProgramIds(rootDir) {
   const ids = new Set();
   for (const filePath of DEGREE_FILES) {
@@ -83,13 +248,17 @@ function readAllDegreeProgramIds(rootDir) {
   return ids;
 }
 
-function readCheckedDates(rootDir) {
-  const repairFile = join(rootDir, REPAIR_PATH);
+function parseCheckedDates(source) {
   const checkedDates = new Map();
-  if (!existsSync(repairFile)) {
+  if (!source) {
     return checkedDates;
   }
-  const repair = JSON.parse(readFileSync(repairFile, 'utf8'));
+  let repair;
+  try {
+    repair = JSON.parse(source);
+  } catch {
+    return checkedDates;
+  }
   for (const row of repair.requirements ?? []) {
     if (!row?.programId || typeof row.checkedAt !== 'string') continue;
     const day = row.checkedAt.slice(0, 10);
@@ -102,6 +271,14 @@ function readCheckedDates(rootDir) {
   return checkedDates;
 }
 
+function readCheckedDates(rootDir) {
+  const repairFile = join(rootDir, REPAIR_PATH);
+  if (!existsSync(repairFile)) {
+    return new Map();
+  }
+  return parseCheckedDates(readFileSync(repairFile, 'utf8'));
+}
+
 function runGit(rootDir, args) {
   const result = spawnSync('git', args, {
     cwd: rootDir,
@@ -109,6 +286,15 @@ function runGit(rootDir, args) {
     stdio: 'pipe',
   });
   return result.status === 0 ? result.stdout.trim() : null;
+}
+
+function runGitRaw(rootDir, args) {
+  const result = spawnSync('git', args, {
+    cwd: rootDir,
+    encoding: 'utf8',
+    stdio: 'pipe',
+  });
+  return result.status === 0 ? result.stdout : null;
 }
 
 function splitLines(output) {
@@ -132,7 +318,12 @@ function resolveBaseRef(rootDir, explicitBase) {
 }
 
 function getChangedFiles(rootDir, baseSha, includeWorkingTree) {
-  const committedOut = runGit(rootDir, ['diff', '--name-only', '--no-renames', `${baseSha}...HEAD`]);
+  const committedOut = runGit(rootDir, [
+    'diff',
+    '--name-only',
+    '--no-renames',
+    `${baseSha}...HEAD`,
+  ]);
   if (committedOut === null) {
     throw new Error(`git diff failed comparing ${baseSha}...HEAD.`);
   }
@@ -156,6 +347,24 @@ function getChangedFiles(rootDir, baseSha, includeWorkingTree) {
   ].sort();
 }
 
+function getFileDiff(rootDir, baseSha, filePath, includeWorkingTree) {
+  const args = includeWorkingTree
+    ? ['diff', '-U0', '--no-renames', baseSha, '--', filePath]
+    : ['diff', '-U0', '--no-renames', `${baseSha}...HEAD`, '--', filePath];
+  return runGitRaw(rootDir, args) ?? '';
+}
+
+function readHeadOrWorkingFile(rootDir, filePath, includeWorkingTree) {
+  if (includeWorkingTree) {
+    const abs = join(rootDir, filePath);
+    return existsSync(abs) ? readFileSync(abs, 'utf8') : null;
+  }
+  const committed = runGitRaw(rootDir, ['show', `HEAD:${filePath}`]);
+  if (committed !== null) return committed;
+  const abs = join(rootDir, filePath);
+  return existsSync(abs) ? readFileSync(abs, 'utf8') : null;
+}
+
 function routeForStaticFile(filePath, knownRoutes) {
   if (filePath === 'src/app/page.tsx') {
     return '/';
@@ -168,6 +377,362 @@ function routeForStaticFile(filePath, knownRoutes) {
   }
   const route = `/${segment}`;
   return knownRoutes.has(route) ? route : null;
+}
+
+function addRouteReason(map, route, reason) {
+  const list = map.get(route) ?? [];
+  if (!list.includes(reason)) {
+    list.push(reason);
+  }
+  map.set(route, list);
+}
+
+/**
+ * Parse unified diff (`-U0`) into hunks with base/head line ranges and changed lines.
+ * @param {string} diffText
+ */
+function parseUnifiedDiffHunks(diffText) {
+  const hunks = [];
+  let current = null;
+  for (const line of diffText.split(/\r?\n/)) {
+    const header = line.match(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/);
+    if (header) {
+      if (current) hunks.push(current);
+      current = {
+        oldStart: Number(header[1]),
+        oldCount: header[2] === undefined ? 1 : Number(header[2]),
+        newStart: Number(header[3]),
+        newCount: header[4] === undefined ? 1 : Number(header[4]),
+        added: [],
+        removed: [],
+      };
+      continue;
+    }
+    if (!current) continue;
+    if (line.startsWith('+') && !line.startsWith('+++')) {
+      current.added.push(line.slice(1));
+    } else if (line.startsWith('-') && !line.startsWith('---')) {
+      current.removed.push(line.slice(1));
+    }
+  }
+  if (current) hunks.push(current);
+  return hunks;
+}
+
+/**
+ * Discover route mappings for imported symbols & boolean flags in a dynamic route/metadata file.
+ * @param {string} source
+ */
+function buildDynamicFileMaps(source) {
+  const symbolToRoutes = new Map();
+  const flagToRoutes = new Map();
+
+  // Map symbols imported from src/components/seo/* or hub data files.
+  for (const match of source.matchAll(
+    /import\s+(?:([A-Za-z0-9_$]+)\s*,?\s*)?(?:\{([\s\S]*?)\})?\s*from\s*'@\/(components\/seo\/[^']+|data\/[^']+|lib\/[^']+)';/g,
+  )) {
+    const defaultImport = match[1];
+    const namedBlock = match[2] ?? '';
+    const relImport = match[3];
+    let routes = null;
+    if (relImport.startsWith('components/seo/')) {
+      const fileName = `${basename(relImport)}.tsx`;
+      routes = SEO_COMPONENT_ROUTES[fileName] ?? null;
+    } else {
+      routes =
+        HUB_DATA_ROUTES[`src/${relImport}.ts`] ?? HUB_DATA_ROUTES[`src/${relImport}`] ?? null;
+    }
+    if (!routes) continue;
+    if (defaultImport) {
+      symbolToRoutes.set(defaultImport, routes);
+    }
+    for (const part of namedBlock.split(',')) {
+      const cleaned = part.trim().replace(/^type\s+/, '');
+      if (!cleaned) continue;
+      const local = cleaned.includes(' as ') ? cleaned.split(/\s+as\s+/)[1].trim() : cleaned;
+      if (local) symbolToRoutes.set(local, routes);
+    }
+  }
+
+  // Map local flags like `const isCsHub = isGeneral && program.id === 'cs';`.
+  for (const match of source.matchAll(
+    /\bconst\s+(is[A-Z][A-Za-z0-9_]*)\s*=\s*[^;\n]*?(?:program\.id|programId|id)\s*===\s*'([a-z0-9_]+)'/g,
+  )) {
+    flagToRoutes.set(match[1], [`/programs/${match[2]}`]);
+  }
+
+  return { symbolToRoutes, flagToRoutes };
+}
+
+/**
+ * Extract programme/hub routes directly referenced in a code snippet (conditions, flags, hub components).
+ */
+function extractRoutesFromCode(snippet, { symbolToRoutes, flagToRoutes, includeNegated = false }) {
+  const routes = new Set();
+  const op = includeNegated ? '[!=]==?' : '===?';
+  const idCondRegex = new RegExp(
+    `(?:programId|program\\.id|sourceProgramId|\\bid)\\s*${op}\\s*'([a-z0-9_]+)'`,
+    'g',
+  );
+  for (const match of snippet.matchAll(idCondRegex)) {
+    routes.add(`/programs/${match[1]}`);
+  }
+
+  for (const [flag, mapped] of flagToRoutes.entries()) {
+    const flagRegex = new RegExp(`\\b${flag}\\b`);
+    if (flagRegex.test(snippet)) {
+      for (const route of mapped) routes.add(route);
+    }
+  }
+
+  for (const [symbol, mapped] of symbolToRoutes.entries()) {
+    // Match JSX tags `<Symbol` or direct calls/references (skip import lines).
+    if (/^\s*import\b/.test(snippet.trim())) continue;
+    const symRegex = new RegExp(`\\b${symbol}\\b`);
+    if (symRegex.test(snippet)) {
+      for (const route of mapped) routes.add(route);
+    }
+  }
+
+  return routes;
+}
+
+/**
+ * Walk backwards from a 1-indexed line in a source file to find enclosing programme/hub
+ * `if (...)` guards, JSX `{cond && ...}` guards, or known subject-map object keys.
+ */
+function findEnclosingRoutes(
+  lines,
+  oneIndexedLine,
+  { symbolToRoutes, flagToRoutes, knownProgramIds },
+) {
+  const routes = new Set();
+  if (!lines.length || oneIndexedLine < 1) return routes;
+
+  const startIdx = Math.min(oneIndexedLine - 1, lines.length - 1);
+  let braceDepth = 0;
+
+  for (let i = startIdx; i >= 0; i -= 1) {
+    const line = lines[i];
+
+    // Check if the changed line itself is an entry in a subject lookup map (`softwareeng: '...'`).
+    if (i === startIdx) {
+      const keyMatch = line.match(/^\s*([a-z0-9_]+)\s*:\s*['"`]/);
+      if (keyMatch && knownProgramIds.has(keyMatch[1])) {
+        routes.add(`/programs/${keyMatch[1]}`);
+      }
+    }
+
+    for (let j = line.length - 1; j >= 0; j -= 1) {
+      const ch = line[j];
+      if (ch === '}') braceDepth += 1;
+      else if (ch === '{') braceDepth -= 1;
+    }
+
+    if (braceDepth < 0) {
+      // We just crossed into an enclosing block starting on or just before line i.
+      const headerWindow = lines.slice(Math.max(0, i - 2), i + 1).join('\n');
+      const found = extractRoutesFromCode(headerWindow, {
+        symbolToRoutes,
+        flagToRoutes,
+        includeNegated: false,
+      });
+      for (const route of found) routes.add(route);
+      // Stop walking once we reach top-level function declarations.
+      if (/\bexport\s+(?:default\s+)?(?:async\s+)?function\b/.test(line)) {
+        break;
+      }
+      braceDepth = 0;
+    }
+  }
+
+  return routes;
+}
+
+/**
+ * Attribute changes in src/app/programs/[programId]/page.tsx or src/lib/seo/metadata.ts
+ * to the specific programme/hub routes whose branches or copy were modified.
+ */
+function attributeDynamicRouteChanges(
+  rootDir,
+  baseSha,
+  filePath,
+  includeWorkingTree,
+  knownProgramIds,
+) {
+  const diffText = getFileDiff(rootDir, baseSha, filePath, includeWorkingTree);
+  if (!diffText) return new Set();
+
+  const headSource = readHeadOrWorkingFile(rootDir, filePath, includeWorkingTree) ?? '';
+  const baseSource = runGitRaw(rootDir, ['show', `${baseSha}:${filePath}`]) ?? '';
+  const headLines = headSource.split(/\r?\n/);
+  const baseLines = baseSource.split(/\r?\n/);
+  const headMaps = buildDynamicFileMaps(headSource);
+  const baseMaps = buildDynamicFileMaps(baseSource);
+
+  const routes = new Set();
+  const hunks = parseUnifiedDiffHunks(diffText);
+
+  for (const hunk of hunks) {
+    const changedAdded = hunk.added.filter((line) => !/^\s*import\b/.test(line));
+    const changedRemoved = hunk.removed.filter((line) => !/^\s*import\b/.test(line));
+    const directText = [...changedAdded, ...changedRemoved].join('\n');
+    const directAdded = extractRoutesFromCode(directText, {
+      ...headMaps,
+      includeNegated: true,
+    });
+    const directRemoved = extractRoutesFromCode(changedRemoved.join('\n'), {
+      ...baseMaps,
+      includeNegated: true,
+    });
+    for (const r of directAdded) routes.add(r);
+    for (const r of directRemoved) routes.add(r);
+
+    // Check key entries in subject maps on added/removed lines.
+    for (const line of [...changedAdded, ...changedRemoved]) {
+      const keyMatch = line.match(/^\s*([a-z0-9_]+)\s*:\s*['"`]/);
+      if (keyMatch && knownProgramIds.has(keyMatch[1])) {
+        routes.add(`/programs/${keyMatch[1]}`);
+      }
+    }
+
+    if (hunk.newCount > 0) {
+      for (let lineNo = hunk.newStart; lineNo < hunk.newStart + hunk.newCount; lineNo += 1) {
+        if (/^\s*import\b/.test(headLines[lineNo - 1] ?? '')) continue;
+        for (const r of findEnclosingRoutes(headLines, lineNo, { ...headMaps, knownProgramIds })) {
+          routes.add(r);
+        }
+      }
+    }
+    if (hunk.oldCount > 0) {
+      for (let lineNo = hunk.oldStart; lineNo < hunk.oldStart + hunk.oldCount; lineNo += 1) {
+        if (/^\s*import\b/.test(baseLines[lineNo - 1] ?? '')) continue;
+        for (const r of findEnclosingRoutes(baseLines, lineNo, { ...baseMaps, knownProgramIds })) {
+          routes.add(r);
+        }
+      }
+    }
+  }
+
+  return routes;
+}
+
+/**
+ * Dynamically infer hub/programme route(s) for a component under src/components/seo/
+ * or hub data file not listed in the static maps (for example newly added *Guide.tsx files).
+ */
+function inferRoutesForSeoFile(rootDir, filePath, includeWorkingTree, knownProgramIds) {
+  const source = readHeadOrWorkingFile(rootDir, filePath, includeWorkingTree) ?? '';
+  const inferred = new Set();
+
+  // 1. Explicit `*_HUB_PATH = '/programs/<id>'` or canonical path export in the file itself.
+  for (const match of source.matchAll(
+    /\b[A-Z0-9_]*PATH\s*=\s*'(\/programs\/[a-z0-9_]+)'|canonical:\s*'(\/programs\/[a-z0-9_]+)'/g,
+  )) {
+    inferred.add(match[1] ?? match[2]);
+  }
+  if (inferred.size > 0) return [...inferred];
+
+  // 2. Scan src/app/programs/[programId]/page.tsx for imports of this component/data module.
+  const pageSource = readHeadOrWorkingFile(rootDir, DYNAMIC_PROGRAM_ROUTE_PATH, includeWorkingTree);
+  if (!pageSource) return [];
+
+  const importSpecifier = filePath.replace(/^src\//, '@/').replace(/\.(?:ts|tsx|json)$/, '');
+  const escaped = importSpecifier.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const importRegex = new RegExp(
+    `import\\s+(?:([A-Za-z0-9_$]+)\\s*,?\\s*)?(?:\\{([\\s\\S]*?)\\})?\\s*from\\s*'${escaped}(?:\\.json)?';`,
+    'g',
+  );
+  const importedSymbols = new Set();
+  for (const match of pageSource.matchAll(importRegex)) {
+    if (match[1]) importedSymbols.add(match[1]);
+    for (const part of (match[2] ?? '').split(',')) {
+      const cleaned = part.trim().replace(/^type\s+/, '');
+      if (!cleaned) continue;
+      const local = cleaned.includes(' as ') ? cleaned.split(/\s+as\s+/)[1].trim() : cleaned;
+      if (local) importedSymbols.add(local);
+    }
+  }
+  if (importedSymbols.size === 0) return [];
+
+  const pageLines = pageSource.split(/\r?\n/);
+  const pageMaps = buildDynamicFileMaps(pageSource);
+  for (let idx = 0; idx < pageLines.length; idx += 1) {
+    const line = pageLines[idx];
+    if (/^\s*import\b/.test(line)) continue;
+    for (const sym of importedSymbols) {
+      if (new RegExp(`\\b${sym}\\b`).test(line)) {
+        for (const r of extractRoutesFromCode(line, pageMaps)) inferred.add(r);
+        for (const r of findEnclosingRoutes(pageLines, idx + 1, { ...pageMaps, knownProgramIds })) {
+          inferred.add(r);
+        }
+      }
+    }
+  }
+  return [...inferred];
+}
+
+/**
+ * Attribute edits in src/data/educationHubs.ts to the specific education hub slug(s) changed.
+ */
+function attributeEducationHubsChanges(rootDir, baseSha, includeWorkingTree) {
+  const headSource =
+    readHeadOrWorkingFile(rootDir, EDUCATION_HUBS_DATA_PATH, includeWorkingTree) ?? '';
+  const baseSource = runGitRaw(rootDir, ['show', `${baseSha}:${EDUCATION_HUBS_DATA_PATH}`]) ?? '';
+
+  const parseHubVars = (source) => {
+    const slugToVar = new Map();
+    for (const match of source.matchAll(/\[\s*'([a-z0-9_]+)'\s*,\s*([A-Za-z0-9_]+)\s*\]/g)) {
+      slugToVar.set(match[1], match[2]);
+    }
+    const varToBlock = new Map();
+    for (const match of source.matchAll(
+      /const\s+([A-Za-z0-9_]+)\s*:\s*EducationHub\s*=\s*(\{[\s\S]*?\n\});/g,
+    )) {
+      varToBlock.set(match[1], normalizeCodeBlock(match[2]));
+    }
+    const slugToBlock = new Map();
+    for (const [slug, varName] of slugToVar.entries()) {
+      if (varToBlock.has(varName)) {
+        slugToBlock.set(slug, varToBlock.get(varName));
+      }
+    }
+    return slugToBlock;
+  };
+
+  const headHubs = parseHubVars(headSource);
+  const baseHubs = parseHubVars(baseSource);
+  const routes = new Set();
+  for (const [slug, block] of headHubs.entries()) {
+    if (!baseHubs.has(slug) || baseHubs.get(slug) !== block) {
+      routes.add(`/programs/${slug}`);
+    }
+  }
+  return routes;
+}
+
+/**
+ * Attribute edits in EducationHubGuide.tsx to any specific education hub slug(s) referenced in its diff.
+ */
+function attributeEducationHubGuideComponentChanges(
+  rootDir,
+  baseSha,
+  filePath,
+  includeWorkingTree,
+  knownProgramIds,
+) {
+  const diffText = getFileDiff(rootDir, baseSha, filePath, includeWorkingTree);
+  const routes = new Set();
+  for (const hunk of parseUnifiedDiffHunks(diffText)) {
+    const text = [...hunk.added, ...hunk.removed].join('\n');
+    for (const match of text.matchAll(/'([a-z0-9_]+)'/g)) {
+      const candidate = match[1];
+      if (knownProgramIds.has(candidate)) {
+        routes.add(`/programs/${candidate}`);
+      }
+    }
+  }
+  return routes;
 }
 
 /**
@@ -257,51 +822,177 @@ export function checkSitemapDates({
       (route) => route === '/' || /^\/[^/]+$/.test(route),
     ),
   );
+  const knownProgramIds = new Set(activeDegreeIds);
+  for (const route of [...baseDates.keys(), ...headDates.keys()]) {
+    const match = route.match(/^\/programs\/([^/]+)$/);
+    if (match) knownProgramIds.add(match[1]);
+  }
+
   const routesNeedingBump = new Map();
 
   for (const filePath of changedFiles) {
     if (!existsSync(join(rootDir, filePath))) continue;
-    const route = routeForStaticFile(filePath, knownStaticRoutes);
-    if (!route) continue;
-    const files = routesNeedingBump.get(route) ?? [];
-    files.push(filePath);
-    routesNeedingBump.set(route, files);
+    if (TEST_OR_STYLE_FILE.test(filePath)) continue;
+
+    // 1. Static top-level app pages under src/app/<segment>/.
+    const staticRoute = routeForStaticFile(filePath, knownStaticRoutes);
+    if (staticRoute) {
+      addRouteReason(routesNeedingBump, staticRoute, filePath);
+      continue;
+    }
+
+    // 2. Dynamic programme / subject-hub route and metadata module.
+    if (filePath === DYNAMIC_PROGRAM_ROUTE_PATH || filePath === METADATA_PATH) {
+      const dynamicRoutes = attributeDynamicRouteChanges(
+        rootDir,
+        baseSha,
+        filePath,
+        includeWorkingTree,
+        knownProgramIds,
+      );
+      for (const route of dynamicRoutes) {
+        addRouteReason(routesNeedingBump, route, filePath);
+      }
+      continue;
+    }
+
+    // 3. Hub and programme guide components under src/components/seo/.
+    if (filePath.startsWith('src/components/seo/') && filePath.endsWith('.tsx')) {
+      const fileName = basename(filePath);
+      if (SHARED_SEO_COMPONENTS.has(fileName)) continue;
+      if (fileName === 'EducationHubGuide.tsx') {
+        const eduRoutes = attributeEducationHubGuideComponentChanges(
+          rootDir,
+          baseSha,
+          filePath,
+          includeWorkingTree,
+          knownProgramIds,
+        );
+        for (const route of eduRoutes) {
+          addRouteReason(routesNeedingBump, route, filePath);
+        }
+        continue;
+      }
+      const mapped =
+        SEO_COMPONENT_ROUTES[fileName] ??
+        inferRoutesForSeoFile(rootDir, filePath, includeWorkingTree, knownProgramIds);
+      for (const route of mapped) {
+        addRouteReason(routesNeedingBump, route, filePath);
+      }
+      continue;
+    }
+
+    // 4. Companion hub data files.
+    if (filePath === EDUCATION_HUBS_DATA_PATH) {
+      for (const route of attributeEducationHubsChanges(rootDir, baseSha, includeWorkingTree)) {
+        addRouteReason(routesNeedingBump, route, filePath);
+      }
+      continue;
+    }
+    if (Object.hasOwn(HUB_DATA_ROUTES, filePath)) {
+      for (const route of HUB_DATA_ROUTES[filePath]) {
+        addRouteReason(routesNeedingBump, route, filePath);
+      }
+      continue;
+    }
+    if (filePath.startsWith('src/data/') && /(?:Guide|Comparison)\.(?:ts|json)$/.test(filePath)) {
+      for (const route of inferRoutesForSeoFile(
+        rootDir,
+        filePath,
+        includeWorkingTree,
+        knownProgramIds,
+      )) {
+        addRouteReason(routesNeedingBump, route, filePath);
+      }
+    }
   }
+
+  const headCheckedDates = readCheckedDates(rootDir);
+  const baseCheckedDates = parseCheckedDates(
+    runGitRaw(rootDir, ['show', `${baseSha}:${REPAIR_PATH}`]),
+  );
 
   for (const [route, files] of routesNeedingBump.entries()) {
     const baseDate = baseDates.get(route);
     const headDate = headDates.get(route);
+    const programMatch = route.match(/^\/programs\/([^/]+)$/);
+    const programId = programMatch?.[1];
+    const baseChecked = programId ? baseCheckedDates.get(programId) : undefined;
+    const headChecked = programId ? headCheckedDates.get(programId) : undefined;
+    const checkedBumped =
+      Boolean(headChecked) &&
+      (baseChecked ? headChecked > baseChecked : headChecked > STALE_DEFAULT_DATE);
+
     if (!headDate) {
+      if (checkedBumped) continue;
       errors.push(
         `Missing sitemap content date for ${route} (changed: ${files.join(', ')}). Add '${route}' to ${REGISTRY_PATH}.`,
       );
     } else if (baseDate && headDate <= baseDate) {
+      if (checkedBumped) continue;
       errors.push(
         `Page content changed for ${route} (${files.join(', ')}) without bumping ${REGISTRY_PATH} above ${baseDate} (still ${headDate}). See docs/sitemap-content-dates.md.`,
+      );
+    } else if (!baseDate && headDate <= STALE_DEFAULT_DATE) {
+      if (checkedBumped) continue;
+      errors.push(
+        `Sitemap content date for ${route} (${files.join(', ')}) must be newer than stale default ${STALE_DEFAULT_DATE} (found ${headDate}).`,
       );
     }
   }
 
-  const checkedDates = readCheckedDates(rootDir);
+  // 5. Catalogue degree data files: check both newly added and edited existing programmes/hubs.
   for (const filePath of changedFiles) {
     if (!DEGREE_FILES.has(filePath)) continue;
     const absPath = join(rootDir, filePath);
     if (!existsSync(absPath)) continue;
-    const headIds = extractProgramIds(readFileSync(absPath, 'utf8'));
-    const baseSource = runGit(rootDir, ['show', `${baseSha}:${filePath}`]) ?? '';
-    const baseIds = extractProgramIds(baseSource);
+    const headSource = readHeadOrWorkingFile(rootDir, filePath, includeWorkingTree) ?? '';
+    const baseSource = runGitRaw(rootDir, ['show', `${baseSha}:${filePath}`]) ?? '';
+    const headBlocks = extractProgramBlocks(headSource);
+    const baseBlocks = extractProgramBlocks(baseSource);
+    const headIds = new Set([...extractProgramIds(headSource), ...headBlocks.keys()]);
+    const baseIds = new Set([...extractProgramIds(baseSource), ...baseBlocks.keys()]);
+
     for (const id of headIds) {
-      if (baseIds.has(id)) continue;
       const route = `/programs/${id}`;
-      const regDate = headDates.get(route);
-      const checkedDate = checkedDates.get(id);
-      const hasRealDate =
-        (regDate && regDate > STALE_DEFAULT_DATE) ||
-        (checkedDate && checkedDate > STALE_DEFAULT_DATE);
-      if (!hasRealDate) {
-        errors.push(
-          `New catalogue programme '${id}' in ${filePath} has no sitemap date newer than stale default ${STALE_DEFAULT_DATE}. Add '${route}' to ${REGISTRY_PATH} or a reviewed checkedAt entry in ${REPAIR_PATH}.`,
-        );
+      // Avoid duplicating an error already reported by routesNeedingBump above.
+      const baseRegDate = baseDates.get(route);
+      const headRegDate = headDates.get(route);
+      const baseChecked = baseCheckedDates.get(id);
+      const headChecked = headCheckedDates.get(id);
+
+      if (!baseIds.has(id)) {
+        const hasRealDate =
+          (headRegDate && headRegDate > STALE_DEFAULT_DATE) ||
+          (headChecked && headChecked > STALE_DEFAULT_DATE);
+        if (!hasRealDate && !routesNeedingBump.has(route)) {
+          errors.push(
+            `New catalogue programme '${id}' in ${filePath} has no sitemap date newer than stale default ${STALE_DEFAULT_DATE}. Add '${route}' to ${REGISTRY_PATH} or a reviewed checkedAt entry in ${REPAIR_PATH}.`,
+          );
+        }
+        continue;
+      }
+
+      const baseBlock = baseBlocks.get(id);
+      const headBlock = headBlocks.get(id);
+      if (baseBlock && headBlock && baseBlock !== headBlock) {
+        const regBumped =
+          Boolean(headRegDate) &&
+          (baseRegDate ? headRegDate > baseRegDate : headRegDate > STALE_DEFAULT_DATE);
+        const checkedBumped =
+          Boolean(headChecked) &&
+          (baseChecked ? headChecked > baseChecked : headChecked > STALE_DEFAULT_DATE);
+        if (!regBumped && !checkedBumped && !routesNeedingBump.has(route)) {
+          if (baseRegDate && headRegDate) {
+            errors.push(
+              `Catalogue content changed for ${route} (${filePath}) without bumping ${REGISTRY_PATH} above ${baseRegDate} (still ${headRegDate}). See docs/sitemap-content-dates.md.`,
+            );
+          } else {
+            errors.push(
+              `Catalogue content changed for ${route} (${filePath}) without recording a fresh date in ${REGISTRY_PATH} or ${REPAIR_PATH}.`,
+            );
+          }
+        }
       }
     }
   }
