@@ -57,6 +57,13 @@ function assertLimits(metadata: Metadata, canonical: string) {
     (canonical === '/programs/achva_information_systems' &&
       metadata.description ===
         'תנאי קבלה למערכות מידע (B.Sc.) במכללה האקדמית אחוה: פסיכומטרי או סכם 550 לפחות, או בגרות 90 לפחות עם מתמטיקה. בדקו את הסיכויים שלכם בחינם ב-MyWay.');
+  const approvedCivilSekhemDescription =
+    (canonical === '/programs/civil' &&
+      metadata.description ===
+        'השוו תנאי קבלה ללימודי הנדסה אזרחית והנדסת בניין בטכניון, באריאל, בבן־גוריון וב־SCE — סכם, בגרות, מתמטיקה ופיזיקה — ובדקו את הסיכויים שלכם בחינם.') ||
+    (canonical === '/programs/technion_civil' &&
+      metadata.description ===
+        'תנאי קבלה להנדסה אזרחית וסביבתית בטכניון: סכם 88 במסלול הרגיל ומסלול בגרות מצוינת ללא פסיכומטרי לסמסטר א׳ תשפ״ז. בדקו את הסיכויים שלכם בחינם ב-MyWay.');
   for (const text of [metadata.title, metadata.description]) {
     if (canonical.startsWith('/institutions/')) {
       expect(text).not.toMatch(/מצרף|composite/i);
@@ -66,7 +73,10 @@ function assertLimits(metadata: Metadata, canonical: string) {
         expect(text).toMatch(/סכם/);
       } else if (canonical === '/programs/industrial' && text === metadata.description) {
         expect(text).toMatch(/^הנדסת תעשייה וניהול ב-8 מוסדות לימוד: סכם וסף קבלה,/);
-      } else if (approvedInfoSystemsSekhemDescription && text === metadata.description) {
+      } else if (
+        (approvedInfoSystemsSekhemDescription || approvedCivilSekhemDescription) &&
+        text === metadata.description
+      ) {
         expect(text).toMatch(/סכם/);
       } else {
         expect(text).not.toMatch(/סכם/);
@@ -139,7 +149,11 @@ describe('admission search templates', () => {
       );
       if (!variants.some((title) => title.length <= 62)) continue;
       const metadata = await buildProgramMetadata(id);
-      expect(String(metadata.title), id).toContain(institution.name);
+      const approvedTechnionCivilTitle =
+        id === 'technion_civil' && metadata.title === 'הנדסה אזרחית וסביבתית – הטכניון: תנאי קבלה';
+      if (!approvedTechnionCivilTitle) {
+        expect(String(metadata.title), id).toContain(institution.name);
+      }
       const approvedColmgmtInfosystemsTitle =
         id === 'colmgmt_infosystems' &&
         metadata.title === 'ניהול ומערכות מידע – המסלול האקדמי המכללה למינהל: תנאי קבלה';

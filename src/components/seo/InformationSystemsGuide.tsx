@@ -209,7 +209,9 @@ export default function InformationSystemsGuide() {
             {informationSystemsFaqs.map(({ q, a }) => (
               <div key={q}>
                 <dt className="font-semibold">{q}</dt>
-                <dd className="mt-2 leading-7 text-slate-700">{a}</dd>
+                <dd className="mt-2 leading-7 text-slate-700">
+                  <BidiNumbers text={a} />
+                </dd>
               </div>
             ))}
           </dl>

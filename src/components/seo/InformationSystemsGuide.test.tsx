@@ -104,9 +104,12 @@ describe('issue #582: /programs/information_systems hub, redirect, Colman name a
       mainEntity: { name: string; acceptedAnswer: { text: string } }[];
     };
     expect(faqNode.mainEntity).toHaveLength(3);
+    const faqHtml = html.slice(html.indexOf('id="faq"'));
+    const faqVisibleText = faqHtml.replace(/<[^>]+>/g, '');
+    expect(faqHtml).toContain('<bdi dir="ltr" class="whitespace-nowrap">650–679</bdi>');
     for (const faq of informationSystemsFaqs) {
-      expect(html).toContain(faq.q);
-      expect(html).toContain(faq.a);
+      expect(faqVisibleText).toContain(faq.q);
+      expect(faqVisibleText).toContain(faq.a);
       expect(faqNode.mainEntity).toContainEqual({
         '@type': 'Question',
         name: faq.q,
