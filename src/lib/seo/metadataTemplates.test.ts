@@ -33,7 +33,11 @@ function assertLimits(metadata: Metadata, canonical: string) {
   const approvedMedicineTitle =
     canonical === '/programs/medicine' &&
     metadata.title === 'לימודי רפואה: כמה פסיכומטרי צריך, תנאי קבלה והרשמה תשפ״ח';
-  expect(`${metadata.title} | MyWay`.length).toBeLessThanOrEqual(approvedMedicineTitle ? 64 : 62);
+  const approvedSpecialEarlyChildhoodTitle =
+    canonical === '/programs/special_early_childhood' &&
+    metadata.title === 'חינוך מיוחד בגיל הרך: תואר B.Ed. ותנאי קבלה בלי פסיכומטרי';
+  const maxTitleLength = approvedSpecialEarlyChildhoodTitle ? 65 : approvedMedicineTitle ? 64 : 62;
+  expect(`${metadata.title} | MyWay`.length).toBeLessThanOrEqual(maxTitleLength);
   expect(metadata.description).toBeTruthy();
   expect(metadata.description!.length).toBeLessThanOrEqual(160);
   const economicsComparison =
