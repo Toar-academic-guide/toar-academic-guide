@@ -4,11 +4,15 @@ export const semesterValiditySources = {
   technionDates: 'https://admissions.technion.ac.il/registeration-dates/',
   technionValidity: 'https://admissions.technion.ac.il/technion_psychometri/',
   haifa: 'https://admissions.haifa.ac.il/registration-deadlines-and-entrance-exams/',
+  haifaSpring: 'https://admissions.haifa.ac.il/spring-semester/',
   huji: 'https://info.huji.ac.il/registration-process/calendar',
   hujiPsychometric: 'https://info.huji.ac.il/reception-components/Psychometric',
+  hujiCalendar:
+    'https://academic-secretary.huji.ac.il/%D7%9C%D7%95%D7%97-%D7%A9%D7%A0%D7%94-%D7%90%D7%A7%D7%93%D7%9E%D7%99',
   tauDentistry: 'https://go.tau.ac.il/he/med/ba/dental?v=important-info',
   bgu: 'https://www.bgu.ac.il/events/registrastion-2027-2028/',
   tauSpring: 'https://go.tau.ac.il/he/reg-dates',
+  tauSpringSemester: 'https://go.tau.ac.il/he/spring-semester',
   bguSpring: 'https://www.bgu.ac.il/welcome/contents/spring-semester/ba-spring-semester/',
   openuSpring: 'https://www.openu.ac.il/registration/spring/pages/default.aspx',
 };
@@ -57,9 +61,17 @@ export default function SemesterValidity() {
             <td data-label="פתיחת הרשמה">
               <bdi dir="ltr">29.11.2026</bdi>
             </td>
+            <td data-label="סיום הרשמה רגילה">
+              בסמוך לפתיחת הלימודים{' '}
+              <small>
+                תואר ראשון: עד <bdi dir="ltr">01.03.2027</bdi> (<bdi dir="ltr">22.02.2027</bdi>{' '}
+                במדעי הלמידה וההוראה ובארכיאולוגיה)
+              </small>
+            </td>
             <td />
-            <td />
-            <td />
+            <td data-label="תחילת הסמסטר">
+              <bdi dir="ltr">01.03.2027</bdi>
+            </td>
           </tr>
           <tr>
             <th scope="row">האוניברסיטה העברית</th>
@@ -67,8 +79,12 @@ export default function SemesterValidity() {
               <bdi dir="ltr">03.01.2027</bdi>
             </td>
             <td />
-            <td />
-            <td />
+            <td data-label="מועד פסיכומטרי אחרון תקף">
+              דצמבר <bdi dir="ltr">2026</bdi> <small>לכל החוגים שיישארו פתוחים להרשמה</small>
+            </td>
+            <td data-label="תחילת הסמסטר">
+              <bdi dir="ltr">07.3.2027</bdi>
+            </td>
           </tr>
           <tr>
             <th scope="row">אוניברסיטת תל אביב</th>
@@ -77,7 +93,9 @@ export default function SemesterValidity() {
             </td>
             <td data-label="סיום הרשמה רגילה">התוכניות רשאיות לסגור את ההרשמה ללא הודעה מוקדמת.</td>
             <td />
-            <td />
+            <td data-label="תחילת הסמסטר">
+              <bdi dir="ltr">9.3.2027</bdi>
+            </td>
           </tr>
           <tr>
             <th scope="row">אוניברסיטת בן־גוריון</th>

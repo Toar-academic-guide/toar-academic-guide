@@ -105,12 +105,18 @@ it('links the five exemption routes, accommodations and calculator before the pr
   const map = screen.getByRole('region', { name: 'פטור מפסיכומטרי: כל הדרכים להתקבל בלי המבחן' });
   expect(map.getAttribute('aria-labelledby')).toBe('exemption-heading');
   expect(map.nextElementSibling?.getAttribute('aria-labelledby')).toBe('prep-choice-heading');
-  expect(map.textContent).not.toMatch(/\d|האוניברסיטה הפתוחה|מקור|נבדק/);
+  expect(
+    (map.textContent ?? '').replace(
+      'הממוצע לא מספיק? כאן תמצאו איך נרשמים לשיפור בגרות למועד קיץ 2027.',
+      '',
+    ),
+  ).not.toMatch(/\d|האוניברסיטה הפתוחה|מקור|נבדק/);
   expect(
     within(map)
       .getAllByRole('link')
       .map((link) => link.getAttribute('href')),
   ).toEqual([
+    '/bagrut-improvement',
     '#routes-heading',
     '/programs/prep',
     '#sat-heading',

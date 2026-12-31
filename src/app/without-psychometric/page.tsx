@@ -94,6 +94,13 @@ export default async function WithoutPsychometricPage() {
                 <li key={href}>
                   <h3>{name}</h3>
                   <p>{text}</p>
+                  {name === 'קבלה לפי ממוצע בגרות' && (
+                    <p>
+                      הממוצע לא מספיק? כאן תמצאו{' '}
+                      <Link href="/bagrut-improvement">איך נרשמים לשיפור בגרות למועד קיץ 2027</Link>
+                      .
+                    </p>
+                  )}
                   <Link href={href}>{label}</Link>
                 </li>
               ))}
