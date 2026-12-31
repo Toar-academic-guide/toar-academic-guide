@@ -14,6 +14,7 @@ import { institutionLd, institutionBreadcrumbLd } from '@/lib/seo/jsonLd';
 import JsonLd from '@/components/seo/JsonLd';
 
 import { openUniversityTransferTracks } from '@/data/openUniversityTransferTracks';
+import { PREP_INSTITUTION_LINKS } from '@/lib/prepGuide';
 import { architectureInstitutionLinks } from '@/data/architectureGuide';
 import ThresholdAlertCta from '@/components/ThresholdAlertCta';
 
@@ -116,6 +117,7 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
   const otherProgrammes = officialProgrammes.filter(
     (p) => !['sce_softwareeng', 'kinneret_softwareeng', 'shenkar_softwareeng'].includes(p.id),
   );
+  const prepInstitutionLink = PREP_INSTITUTION_LINKS[institution.id];
   const archLink = architectureInstitutionLinks[institution.id];
   const graph: object[] = [institutionLd(data), institutionBreadcrumbLd(data)];
   if (faq.length)
@@ -227,6 +229,18 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
                 {p.name}{' '}
               </p>
             ))}
+            {prepInstitutionLink && (
+              <p className="mt-4 text-sm leading-7 text-slate-700">
+                {prepInstitutionLink.before}
+                <Link
+                  href={prepInstitutionLink.href}
+                  className="font-semibold text-cyan-800 underline underline-offset-4 hover:text-slate-900"
+                >
+                  {prepInstitutionLink.anchor}
+                </Link>
+                {prepInstitutionLink.after}
+              </p>
+            )}
             <Link
               href="/calculator"
               className="way-button-primary mt-4 inline-flex min-h-11 max-w-full items-center justify-center px-4 py-3 text-center text-sm font-semibold"

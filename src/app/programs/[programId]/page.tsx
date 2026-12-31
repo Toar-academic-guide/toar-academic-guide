@@ -90,10 +90,10 @@ import {
   NursingRelatedLink,
 } from '@/components/seo/NursingGuide';
 import { nursingInstitutionCount, nursingInstitutions } from '@/data/nursingInstitutions';
-import PrepGuide, { prepFaqLd } from '@/components/seo/PrepGuide';
+import PrepGuide, { prepFaqLd, PrepText } from '@/components/seo/PrepGuide';
 import PharmacyGuide, { pharmacyTitle } from '@/components/seo/PharmacyGuide';
 import SocialHumanitiesGuide from '@/components/seo/SocialHumanitiesGuide';
-import { prepRow } from '@/lib/prepGuide';
+import { PREP_HUB_DESCRIPTION, PREP_HUB_TITLE, prepRow } from '@/lib/prepGuide';
 import { EducationHubIntro, EducationHubFooter } from '@/components/seo/EducationHubGuide';
 import { educationHubs } from '@/data/educationHubs';
 import ThresholdAlertCta from '@/components/ThresholdAlertCta';
@@ -350,14 +350,14 @@ export async function generateMetadata({ params }: ProgramPageProps) {
     };
   }
   if (programId === 'prep') {
-    const title = 'מכינה קדם־אקדמית: מה היא מחליפה ומה נדרש להיכנס';
-    const description =
-      'השוואת מכינות קדם־אקדמיות: מה התעודה מחליפה, מה נדרש כדי להיכנס, לאילו תחומים היא מיועדת וכמה זמן היא נמשכת, עם קישורים למוסדות.';
+    const title = PREP_HUB_TITLE;
+    const description = PREP_HUB_DESCRIPTION;
     return {
       ...metadata,
       title,
       description,
       openGraph: { ...metadata.openGraph, title, description },
+      twitter: { ...metadata.twitter, title, description },
     };
   }
   if (programId === 'cs') {
@@ -750,6 +750,9 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             {isPoliticalScience && (
               <p className="mt-4 max-w-3xl leading-7 text-slate-700">{politicalScienceAnswer}</p>
             )}
+            {prep?.answer && (
+              <p className="mt-4 max-w-3xl leading-7 text-slate-700">{prep.answer}</p>
+            )}
             <div className="mt-6 flex flex-wrap gap-3">
               {hasCalculator && !hasUnreviewedHubRoute && (
                 <ProgramTrackedLink
@@ -789,6 +792,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
               !isMedicineProgramme &&
               program.id !== 'technion_civil' &&
               program.id !== 'ariel_civil_eng' &&
+              program.id !== 'biu_prep' &&
               !(isCriminologyChild && hasPublishedSingleProgrammeRequirements) && (
                 <div className="mt-4">
                   <ThresholdAlertCta
@@ -1116,13 +1120,57 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                       )}
                       {prep ? (
                         <div className="mt-3 space-y-3 text-sm leading-6 text-[#35415b]">
-                          {prep.replaces && (
-                            <p>
-                              תעודת המכינה מחליפה את {prep.replaces}.{' '}
-                              {prep.entry && `מבחן מיון לכניסה למכינה: ${prep.entry}`}
-                            </p>
+                          {prep.childContent ? (
+                            <div data-prep-content={prep.id} className="space-y-4">
+                              <p>
+                                <PrepText text={prep.childContent.intro} />
+                              </p>
+                              <ul className="list-disc space-y-1.5 pr-5">
+                                {prep.childContent.bullets.map((bullet) => (
+                                  <li key={bullet}>
+                                    <PrepText text={bullet} />
+                                  </li>
+                                ))}
+                              </ul>
+                              {prep.childContent.subsections.map((section) => (
+                                <div key={section.heading} className="space-y-2 pt-2">
+                                  <h3 className="text-base font-bold text-slate-900">
+                                    {section.heading}
+                                  </h3>
+                                  <p>
+                                    <PrepText text={section.intro} />
+                                  </p>
+                                  <ul className="list-disc space-y-1.5 pr-5">
+                                    {section.bullets.map((bullet) => (
+                                      <li key={bullet}>
+                                        <PrepText text={bullet} />
+                                      </li>
+                                    ))}
+                                  </ul>
+                                  {section.closing && (
+                                    <p>
+                                      <PrepText text={section.closing} />
+                                    </p>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <>
+                              {prep.replaces && (
+                                <p>
+                                  <PrepText
+                                    text={`תעודת המכינה מחליפה את ${prep.replaces}.${prep.entry ? ` מבחן מיון לכניסה למכינה: ${prep.entry}` : ''}`}
+                                  />
+                                </p>
+                              )}
+                              {prep.afterCompletion && (
+                                <p>
+                                  <PrepText text={prep.afterCompletion} />
+                                </p>
+                              )}
+                            </>
                           )}
-                          {prep.afterCompletion && <p>{prep.afterCompletion}</p>}
                           {officialLink && <p>{officialLink}</p>}
                           <Link
                             href="/programs/prep"
@@ -1130,6 +1178,16 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                           >
                             השוואת כל המכינות
                           </Link>
+                          <p>
+                            {prep.hubLink.before}
+                            <Link
+                              href={prep.hubLink.href}
+                              className="font-semibold text-[#6554b8] underline"
+                            >
+                              {prep.hubLink.anchor}
+                            </Link>
+                            {prep.hubLink.after}
+                          </p>
                         </div>
                       ) : displayRequirements.length > 0 ? (
                         <>
