@@ -308,7 +308,7 @@ describe('server-rendered crawl paths', () => {
       ],
       ['visual_comm', ['beit_berl_graphic_design', 'tiltan_graphic_design']],
       ['culinary_arts', ['danon_culinary']],
-      ['infosystems', ['reichman_infosystems']],
+      ['information_systems', ['reichman_infosystems']],
       ['cs', ['hackeru_cs', 'bishulim_cs', 'beit_zvi_cs', 'wingate_cs', 'johnbryce_cs']],
       ['business', ['tlvyaffo_business', 'ramat_gan_business']],
       ['dance', ['minshar_dance']],
@@ -409,7 +409,7 @@ describe('server-rendered crawl paths', () => {
     const description = async (programId: string) =>
       (await generateMetadata({ params: Promise.resolve({ programId }) })).description;
     expect(await description('chemistry')).toContain('במסלול לימוד אחד');
-    expect(await description('infosystems')).toContain('ב-2 מסלולי לימוד');
+    expect(await description('complementary_medicine')).toContain('מסלולי לימוד');
   });
 
   it('links Reidman to the complementary-medicine hub and its new school siblings', async () => {
@@ -421,13 +421,15 @@ describe('server-rendered crawl paths', () => {
     ]);
   });
 
-  it('links the verified Colman degree from the information-systems hub', async () => {
+  it('links the verified Colman, Haifa and Achva degrees from the information_systems hub', async () => {
     const informationSystems = await getPublicRelatedPrograms('colmgmt_infosystems');
-    expect(informationSystems.hub?.id).toBe('infosystems');
+    expect(informationSystems.hub?.id).toBe('information_systems');
     const informationSystemsPage = renderToStaticMarkup(
-      await ProgramPage({ params: Promise.resolve({ programId: 'infosystems' }) }),
+      await ProgramPage({ params: Promise.resolve({ programId: 'information_systems' }) }),
     );
     expect(paths(informationSystemsPage)).toContain('/programs/colmgmt_infosystems');
+    expect(paths(informationSystemsPage)).toContain('/programs/haifa_infosystems');
+    expect(paths(informationSystemsPage)).toContain('/programs/achva_information_systems');
     expect(paths(informationSystemsPage)).not.toContain('/programs/reichman_infosystems');
   });
 

@@ -21,6 +21,7 @@ import {
   getPublicSubjectHub,
 } from '@/lib/publicCatalogueLinks';
 import EngineeringGuide from '@/components/seo/EngineeringGuide';
+import InformationSystemsGuide from '@/components/seo/InformationSystemsGuide';
 import CivilGuide from '@/components/seo/CivilGuide';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -464,6 +465,13 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
     if (programId === 'industrial') {
       return <WayPageShell>{await industrialGuide(subject.hub)}</WayPageShell>;
     }
+    if (programId === 'information_systems') {
+      return (
+        <WayPageShell>
+          <InformationSystemsGuide />
+        </WayPageShell>
+      );
+    }
     if (programId === 'civil') {
       return (
         <WayPageShell>
@@ -792,6 +800,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             </div>
             {!isMedicineHub &&
               !isMedicineProgramme &&
+              program.id !== 'haifa_infosystems' &&
               program.id !== 'technion_civil' &&
               program.id !== 'ariel_civil_eng' &&
               program.id !== 'biu_prep' &&

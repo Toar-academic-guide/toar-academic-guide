@@ -13,7 +13,7 @@ const links = [
   ['/without-psychometric', 'תואר בלי פסיכומטרי'],
   ['/programs/engineering', 'כל תחומי ההנדסה'],
   ['/programs/business', 'מנהל עסקים'],
-  ['/programs/infosystems', 'מערכות מידע'],
+  ['/programs/information_systems', 'מערכות מידע'],
 ];
 
 const linkStyle =

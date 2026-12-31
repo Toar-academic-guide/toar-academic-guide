@@ -1,6 +1,7 @@
 import { institutionAdmissions } from '@/lib/institutionAdmissions';
 import { PREP_CHILD_DESCRIPTIONS } from '@/lib/prepGuide';
 import fineArtsGuide from '@/data/fineArtsGuide.json';
+import { informationSystemsMeta } from '@/data/informationSystemsGuide';
 import { civilMeta } from '@/data/civilGuide';
 import type { Metadata } from 'next';
 import { cache } from 'react';
@@ -282,6 +283,14 @@ export async function buildProgramMetadata(id: string): Promise<Metadata> {
         true,
       );
     }
+    if (id === 'information_systems') {
+      return pageMetadata(
+        informationSystemsMeta.information_systems.title,
+        informationSystemsMeta.information_systems.description,
+        '/programs/information_systems',
+        subject.hub.programLinks > 0,
+      );
+    }
     if (id === 'civil') {
       const base = pageMetadata(
         civilMeta.civil.title,
@@ -312,6 +321,19 @@ export async function buildProgramMetadata(id: string): Promise<Metadata> {
         : descriptionFor(`לימודי ${subject.hub.name} ${scope}`, false),
       `/programs/${encodeURIComponent(subject.hub.id)}`,
       subject.hub.programLinks > 0,
+    );
+  }
+  if (
+    id === 'haifa_infosystems' ||
+    id === 'colmgmt_infosystems' ||
+    id === 'achva_information_systems'
+  ) {
+    const meta = informationSystemsMeta[id];
+    return pageMetadata(
+      meta.title,
+      meta.description,
+      canonicalProgramPath(id),
+      await isIndexableProgram(id),
     );
   }
   if (id === 'technion_civil' || id === 'ariel_civil_eng') {

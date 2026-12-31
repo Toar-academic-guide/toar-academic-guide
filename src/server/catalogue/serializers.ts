@@ -53,10 +53,11 @@ export function serializeInstitutionRow(
 ): CatalogueInstitution {
   const curatedBraude =
     canonicalInstitutionId(row.id) === 'braude' ? INSTITUTION_BY_ID.braude : undefined;
+  const curatedColman = row.id === 'colman' ? INSTITUTION_BY_ID.colman : undefined;
   const institution: CatalogueInstitution = {
     updatedAt: row.updatedAt?.toISOString(),
     id: row.id as CatalogueInstitution['id'],
-    name: curatedBraude?.name ?? row.name,
+    name: curatedBraude?.name ?? curatedColman?.name ?? row.name,
     region: (curatedBraude?.region ?? row.region) as CatalogueInstitution['region'],
     domain:
       curatedBraude?.domain ??
@@ -101,7 +102,8 @@ function buildInstitutionDetails(
         undefined;
 
       const detail: InstitutionDetail = {
-        institutionName: institution.name,
+        institutionName:
+          institution.id === 'colman' ? INSTITUTION_BY_ID.colman.name : institution.name,
         durationYears: requirement.durationYears,
         estimatedStudentsPerYear: requirement.estimatedStudentsPerYear ?? '',
         quantitativeMinRequirement: requirement.quantitativeMinRequirement ?? null,
@@ -252,7 +254,8 @@ export function serializeProgramRow(args: {
       program.id === 'ono_medicine' || program.institutionId === 'broshim'
         ? false
         : program.isListed,
-    institution: program.institutionName,
+    institution:
+      program.institutionId === 'colman' ? INSTITUTION_BY_ID.colman.name : program.institutionName,
     institutionId: (program.institutionId
       ? canonicalInstitutionId(program.institutionId)
       : undefined) as CatalogueProgram['institutionId'],

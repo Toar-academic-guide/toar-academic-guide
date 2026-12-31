@@ -2955,12 +2955,12 @@ export const academicPrograms: Program[] = [
   },
 
   // ══════════════════════════════════════════════════════════════════════════
-  // מכללת ניהול – לימודים אקדמיים (College of Management Academic Studies)
+  // המסלול האקדמי המכללה למינהל (College of Management Academic Studies)
   // ══════════════════════════════════════════════════════════════════════════
   {
     id: 'colmgmt_cs',
     name: 'מדעי המחשב',
-    institution: 'מכללת ניהול – לימודים אקדמיים',
+    institution: 'המסלול האקדמי המכללה למינהל',
     institutionId: 'colman',
     type: 'academic',
     category: 'מדעי המחשב',
@@ -2973,7 +2973,7 @@ export const academicPrograms: Program[] = [
     ],
     institutionDetails: [
       {
-        institutionName: 'מכללת ניהול – לימודים אקדמיים',
+        institutionName: 'המסלול האקדמי המכללה למינהל',
         durationYears: null,
         estimatedStudentsPerYear: '',
         quantitativeMinRequirement: null,
@@ -2991,7 +2991,7 @@ export const academicPrograms: Program[] = [
   {
     id: 'colmgmt_business',
     name: 'מנהל עסקים',
-    institution: 'מכללת ניהול – לימודים אקדמיים',
+    institution: 'המסלול האקדמי המכללה למינהל',
     institutionId: 'colman',
     type: 'academic',
     category: 'כלכלה ועסקים',
@@ -3004,7 +3004,7 @@ export const academicPrograms: Program[] = [
     ],
     institutionDetails: [
       {
-        institutionName: 'מכללת ניהול – לימודים אקדמיים',
+        institutionName: 'המסלול האקדמי המכללה למינהל',
         durationYears: null,
         estimatedStudentsPerYear: '',
         quantitativeMinRequirement: null,
@@ -3022,7 +3022,7 @@ export const academicPrograms: Program[] = [
   {
     id: 'colmgmt_economics',
     name: 'כלכלה',
-    institution: 'מכללת ניהול – לימודים אקדמיים',
+    institution: 'המסלול האקדמי המכללה למינהל',
     institutionId: 'colman',
     type: 'academic',
     category: 'כלכלה ועסקים',
@@ -3035,7 +3035,7 @@ export const academicPrograms: Program[] = [
     ],
     institutionDetails: [
       {
-        institutionName: 'מכללת ניהול – לימודים אקדמיים',
+        institutionName: 'המסלול האקדמי המכללה למינהל',
         durationYears: null,
         estimatedStudentsPerYear: '',
         quantitativeMinRequirement: null,
@@ -3053,7 +3053,7 @@ export const academicPrograms: Program[] = [
   {
     id: 'colmgmt_law',
     name: 'משפטים',
-    institution: 'מכללת ניהול – לימודים אקדמיים',
+    institution: 'המסלול האקדמי המכללה למינהל',
     institutionId: 'colman',
     type: 'academic',
     category: 'משפטים',
@@ -3068,7 +3068,7 @@ export const academicPrograms: Program[] = [
     ],
     institutionDetails: [
       {
-        institutionName: 'מכללת ניהול – לימודים אקדמיים',
+        institutionName: 'המסלול האקדמי המכללה למינהל',
         durationYears: null,
         estimatedStudentsPerYear: '',
         quantitativeMinRequirement: null,
@@ -3086,7 +3086,7 @@ export const academicPrograms: Program[] = [
   {
     id: 'colmgmt_accounting',
     name: 'חשבונאות',
-    institution: 'מכללת ניהול – לימודים אקדמיים',
+    institution: 'המסלול האקדמי המכללה למינהל',
     institutionId: 'colman',
     type: 'academic',
     category: 'כלכלה ועסקים',
@@ -3363,7 +3363,7 @@ export const academicPrograms: Program[] = [
   {
     id: 'colmgmt_infosystems',
     name: 'ניהול ומערכות מידע',
-    institution: 'מכללת ניהול – לימודים אקדמיים',
+    institution: 'המסלול האקדמי המכללה למינהל',
     institutionId: 'colman',
     type: 'academic',
     category: 'כלכלה ועסקים',

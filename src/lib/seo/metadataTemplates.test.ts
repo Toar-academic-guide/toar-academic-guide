@@ -33,10 +33,19 @@ function assertLimits(metadata: Metadata, canonical: string) {
   const approvedMedicineTitle =
     canonical === '/programs/medicine' &&
     metadata.title === 'לימודי רפואה: כמה פסיכומטרי צריך, תנאי קבלה והרשמה תשפ״ח';
+  const approvedColmgmtInfosystemsTitle =
+    canonical === '/programs/colmgmt_infosystems' &&
+    metadata.title === 'ניהול ומערכות מידע – המסלול האקדמי המכללה למינהל: תנאי קבלה';
   const approvedSpecialEarlyChildhoodTitle =
     canonical === '/programs/special_early_childhood' &&
     metadata.title === 'חינוך מיוחד בגיל הרך: תואר B.Ed. ותנאי קבלה בלי פסיכומטרי';
-  const maxTitleLength = approvedSpecialEarlyChildhoodTitle ? 65 : approvedMedicineTitle ? 64 : 62;
+  const maxTitleLength = approvedColmgmtInfosystemsTitle
+    ? 67
+    : approvedSpecialEarlyChildhoodTitle
+      ? 65
+      : approvedMedicineTitle
+        ? 64
+        : 62;
   expect(`${metadata.title} | MyWay`.length).toBeLessThanOrEqual(maxTitleLength);
   expect(metadata.description).toBeTruthy();
   expect(metadata.description!.length).toBeLessThanOrEqual(160);
@@ -46,6 +55,16 @@ function assertLimits(metadata: Metadata, canonical: string) {
   const politicalScienceComparison =
     canonical === '/programs/political_science' &&
     metadata.title === 'לימודי מדע המדינה וממשל: תנאי קבלה וסיכויי קבלה';
+  const approvedInfoSystemsSekhemDescription =
+    (canonical === '/programs/information_systems' &&
+      metadata.description ===
+        'השוו תנאי קבלה ללימודי מערכות מידע באוניברסיטת חיפה, במכללה למינהל ובאחוה — סכם, בגרות בלבד ומתמטיקה — ובדקו את הסיכויים שלכם בחינם.') ||
+    (canonical === '/programs/haifa_infosystems' &&
+      metadata.description ===
+        'תנאי קבלה למערכות מידע באוניברסיטת חיפה: סכם 680 לפחות, דרישות מתמטיקה ומסלול אופק. בדקו את הסיכויים שלכם בחינם ב-MyWay.') ||
+    (canonical === '/programs/achva_information_systems' &&
+      metadata.description ===
+        'תנאי קבלה למערכות מידע (B.Sc.) במכללה האקדמית אחוה: פסיכומטרי או סכם 550 לפחות, או בגרות 90 לפחות עם מתמטיקה. בדקו את הסיכויים שלכם בחינם ב-MyWay.');
   const approvedCivilSekhemDescription =
     (canonical === '/programs/civil' &&
       metadata.description ===
@@ -67,7 +86,9 @@ function assertLimits(metadata: Metadata, canonical: string) {
       } else if (canonical === '/programs/industrial' && text === metadata.description) {
         expect(text).toMatch(/^הנדסת תעשייה וניהול ב-8 מוסדות לימוד: סכם וסף קבלה,/);
       } else if (
-        (approvedCivilSekhemDescription || approvedArchitectureSekhemDescription) &&
+        (approvedInfoSystemsSekhemDescription ||
+          approvedCivilSekhemDescription ||
+          approvedArchitectureSekhemDescription) &&
         text === metadata.description
       ) {
         expect(text).toMatch(/סכם/);
@@ -147,7 +168,12 @@ describe('admission search templates', () => {
       if (!approvedTechnionCivilTitle) {
         expect(String(metadata.title), id).toContain(institution.name);
       }
-      expect(`${metadata.title} | MyWay`.length, id).toBeLessThanOrEqual(62);
+      const approvedColmgmtInfosystemsTitle =
+        id === 'colmgmt_infosystems' &&
+        metadata.title === 'ניהול ומערכות מידע – המסלול האקדמי המכללה למינהל: תנאי קבלה';
+      expect(`${metadata.title} | MyWay`.length, id).toBeLessThanOrEqual(
+        approvedColmgmtInfosystemsTitle ? 67 : 62,
+      );
     }
   }, 60_000);
 

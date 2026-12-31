@@ -127,6 +127,7 @@ const VERIFIED_SUBJECT_NAMES: Readonly<Record<string, string>> = {
   achva_education: 'חינוך והוראה',
   shenkar_softwareeng: 'הנדסת תוכנה',
   beit_berl_criminology: 'קרימינולוגיה',
+  achva_information_systems: 'מערכות מידע',
 };
 
 export function catalogueSubjectName(id: string, name: string) {
