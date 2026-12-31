@@ -33,7 +33,10 @@ import type {
   UniversityCalculatorConfigRow,
 } from '@/db/types';
 import { getCatalogueSourceMode, hasDatabaseUrl, isProductionRuntime } from '@/env';
-import { withBatchCCatalogueFallback } from '@/lib/admissionsEvaluationProgram';
+import {
+  withCalculatorCodeCatalogueFallback,
+  withCalculatorCodeInstitutionFallback,
+} from '@/lib/admissionsEvaluationProgram';
 import { getStaticCatalogueInstitutions, getStaticCataloguePrograms } from '@/lib/catalogueStatic';
 import type {
   ApiMetaPayload,
@@ -442,14 +445,15 @@ async function resolveCatalogueSource(): Promise<CatalogueSourceResolution> {
   }
 }
 
-export async function listCatalogueInstitutions(): Promise<
-  CatalogueQueryResult<CatalogueInstitution[]>
-> {
+export async function listCatalogueInstitutions(options?: {
+  includeCodeFallback?: boolean;
+}): Promise<CatalogueQueryResult<CatalogueInstitution[]>> {
   const resolution = await resolveCatalogueSource();
 
   if (resolution.source === 'static') {
+    const data = getStaticCatalogueInstitutions();
     return {
-      data: getStaticCatalogueInstitutions(),
+      data: options?.includeCodeFallback ? withCalculatorCodeInstitutionFallback(data) : data,
       meta: resolution.meta,
     };
   }
@@ -458,12 +462,14 @@ export async function listCatalogueInstitutions(): Promise<
     resolution.snapshot!.universityCalculatorConfigs.map((row) => [row.institutionId, row]),
   );
 
-  return {
-    data: withCanonicalInstitutionAliases(
-      resolution.snapshot!.institutions.map((row) =>
-        serializeInstitutionRow(row, calculatorConfigsByInstitutionId.get(row.id)),
-      ),
+  const data = withCanonicalInstitutionAliases(
+    resolution.snapshot!.institutions.map((row) =>
+      serializeInstitutionRow(row, calculatorConfigsByInstitutionId.get(row.id)),
     ),
+  );
+
+  return {
+    data: options?.includeCodeFallback ? withCalculatorCodeInstitutionFallback(data) : data,
     meta: resolution.meta,
   };
 }
@@ -481,7 +487,7 @@ export async function listCataloguePrograms(options?: {
   if (resolution.source === 'static') {
     const data = getStaticCataloguePrograms();
     return {
-      data: options?.includeBatchCCodeFallback ? withBatchCCatalogueFallback(data) : data,
+      data: options?.includeBatchCCodeFallback ? withCalculatorCodeCatalogueFallback(data) : data,
       meta: resolution.meta,
     };
   }
@@ -538,7 +544,7 @@ export async function listCataloguePrograms(options?: {
   };
 
   return options?.includeBatchCCodeFallback
-    ? { ...result, data: withBatchCCatalogueFallback(result.data) }
+    ? { ...result, data: withCalculatorCodeCatalogueFallback(result.data) }
     : result;
 }
 

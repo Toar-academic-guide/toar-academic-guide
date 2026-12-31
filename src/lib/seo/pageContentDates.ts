@@ -137,7 +137,7 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/programs/primary_education': '2026-12-16',
   '/programs/psychology': '2026-11-19',
   '/programs/psychotherapy': '2026-11-18',
-  '/programs/ramat_gan_law': '2026-11-19',
+  '/programs/ramat_gan_law': '2026-12-31',
   '/programs/reflexology': '2026-11-18',
   '/programs/reichman_cs': '2026-11-19',
   '/programs/reichman_law': '2026-11-19',

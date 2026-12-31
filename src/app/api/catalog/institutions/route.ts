@@ -12,7 +12,7 @@ export async function GET() {
   const startedAtMs = Date.now();
 
   try {
-    const { data, meta } = await listCatalogueInstitutions();
+    const { data, meta } = await listCatalogueInstitutions({ includeCodeFallback: true });
     const { envelope, summary } = buildCatalogueSuccessResponse(
       'institutions',
       data,

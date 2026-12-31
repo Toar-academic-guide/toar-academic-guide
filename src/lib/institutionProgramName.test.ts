@@ -39,4 +39,27 @@ describe('institutionProgramName', () => {
     expect(institutionProgramName(own, institution)).toBe(own.name);
     expect(institutionProgramName({ ...own, institutionId: undefined }, technion)).toBe(own.name);
   });
+
+  it('strips the provider suffix when a Monday-keyed own programme maps to the same directory institution', () => {
+    expect(
+      institutionProgramName(
+        {
+          institutionId: 'mon_12341126565' as typeof institution.id,
+          institution: 'המרכז האקדמי למשפט ולעסקים',
+          name: 'מנהל עסקים - המרכז האקדמי למשפט ולעסקים',
+        },
+        { id: 'ramat_gan', name: 'המרכז האקדמי למשפט ולעסקים – רמת גן' },
+      ),
+    ).toBe('מנהל עסקים');
+    expect(
+      institutionProgramName(
+        {
+          institutionId: 'telhai',
+          institution: 'המכללה האקדמית תל-חי',
+          name: 'תוכנית - המכללה האקדמית תל-חי',
+        },
+        { id: 'kiryat_shmona' as typeof institution.id, name: 'תל-חי' },
+      ),
+    ).toBe('תוכנית - המכללה האקדמית תל-חי');
+  });
 });
