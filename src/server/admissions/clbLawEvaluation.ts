@@ -83,7 +83,8 @@ export function evaluateClbLawRoutes({
           conditions: [
             {
               id: 'admissions_committee',
-              label: 'ממוצע לימודים שנתי 70 לצורך המשך הלימודים; ריאיון אישי והגשת חיבור',
+              label:
+                'ממוצע לימודים שנתי 70 לצורך המשך הלימודים; ריאיון אישי והגשת חיבור; למי שעברית אינה שפת האם — גם בחינת עברית',
               status: 'unconfirmed',
             },
           ],
@@ -109,7 +110,8 @@ export function evaluateClbLawRoutes({
           conditions: [
             {
               id: 'admissions_committee',
-              label: 'ממוצע לימודים שנתי 75 לצורך המשך הלימודים; ריאיון אישי והגשת חיבור',
+              label:
+                'ממוצע לימודים שנתי 75 לצורך המשך הלימודים; ריאיון אישי והגשת חיבור; למי שעברית אינה שפת האם — גם בחינת עברית',
               status: 'unconfirmed',
             },
           ],
@@ -133,14 +135,7 @@ export function evaluateClbLawRoutes({
     additionalConditions: [
       {
         id: 'admissions_committee',
-        label:
-          'חלופת מכינה ייעודית סמסטריאלית במדעי הרוח והחברה (ממוצע 80 ומעלה וציון 60 לפחות בכל מקצוע)',
-        status: 'unconfirmed',
-      },
-      {
-        id: 'admissions_committee',
-        label:
-          'חלופת מכינה ייעודית שנתית במדעי הרוח והחברה (ממוצע 70 ומעלה וציון 60 לפחות בכל מקצוע)',
+        label: MECHINA_ALTERNATIVES_EXPLANATION,
         status: 'unconfirmed',
       },
     ],

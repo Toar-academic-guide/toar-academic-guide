@@ -106,24 +106,38 @@ describe('CLB LL.B admission route evaluation (#634)', () => {
     expect(result.explanation).toContain('מכינה ייעודית שנתית');
     expect(result.explanation).toContain('70');
     expect(result.explanation).toContain('60');
-    expect(result.additionalConditions).toHaveLength(2);
-    expect(result.additionalConditions?.every((c) => c.status === 'unconfirmed')).toBe(true);
+    expect(result.additionalConditions).toHaveLength(1);
+    expect(result.additionalConditions?.[0]).toMatchObject({
+      id: 'admissions_committee',
+      status: 'unconfirmed',
+    });
+    expect(result.additionalConditions?.[0].label).toContain('מכינה ייעודית סמסטריאלית');
+    expect(result.additionalConditions?.[0].label).toContain('מכינה ייעודית שנתית');
   });
 
-  it('dispatches ramat_gan_law through evaluateAdmissionsForProgram without psychometric', async () => {
-    const report = await evaluateAdmissionsForProgram({
-      input: { degreeId: 'ramat_gan_law', bagrut: 90 },
-      program: ramatGanLaw,
-      institutions: [ramatGan],
-      freshnessStatesBySourceId: new Map(),
-    });
-    expect(report.results).toHaveLength(1);
-    expect(report.results[0]).toMatchObject({
-      kind: 'exact',
-      decision: 'accepted',
-      scoreAssessment: 'meets_threshold',
-      score: 90,
-      threshold: 90,
-    });
+  it('repairs ramat_gan_law institutionDetails in place without duplicating or keeping no-bagrut facts', () => {
+    expect(ramatGanLaw.institutionDetails).toHaveLength(1);
+    const detail = ramatGanLaw.institutionDetails![0];
+    expect(detail.specificAdmissionNotes.join(' ')).not.toContain('יש לבדוק באתר המוסד');
+    expect(detail.admissionFacts ?? []).toEqual([]);
+  });
+
+  it('dispatches ramat_gan_law through evaluateAdmissionsForProgram without psychometric (including two_domain profiles)', async () => {
+    for (const extraInputs of [undefined, { psychometricFormat: 'two_domain' as const }]) {
+      const report = await evaluateAdmissionsForProgram({
+        input: { degreeId: 'ramat_gan_law', bagrut: 90, extraInputs },
+        program: ramatGanLaw,
+        institutions: [ramatGan],
+        freshnessStatesBySourceId: new Map(),
+      });
+      expect(report.results).toHaveLength(1);
+      expect(report.results[0]).toMatchObject({
+        kind: 'exact',
+        decision: 'accepted',
+        scoreAssessment: 'meets_threshold',
+        score: 90,
+        threshold: 90,
+      });
+    }
   });
 });

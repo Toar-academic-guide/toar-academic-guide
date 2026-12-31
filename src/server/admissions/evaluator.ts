@@ -397,7 +397,8 @@ async function evaluateCapabilityEntries(args: {
       extra?.psychometricFormat === 'two_domain' &&
       program.type === 'academic' &&
       program.isListed !== false &&
-      entry.capability !== 'open_admission'
+      entry.capability !== 'open_admission' &&
+      !(program.id === 'ramat_gan_law' && institution.id === 'ramat_gan')
     ) {
       if (institution.id !== 'technion') {
         const guidance =

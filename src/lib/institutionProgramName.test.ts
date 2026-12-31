@@ -51,5 +51,15 @@ describe('institutionProgramName', () => {
         { id: 'ramat_gan', name: 'המרכז האקדמי למשפט ולעסקים – רמת גן' },
       ),
     ).toBe('מנהל עסקים');
+    expect(
+      institutionProgramName(
+        {
+          institutionId: 'telhai',
+          institution: 'המכללה האקדמית תל-חי',
+          name: 'תוכנית - המכללה האקדמית תל-חי',
+        },
+        { id: 'kiryat_shmona' as typeof institution.id, name: 'תל-חי' },
+      ),
+    ).toBe('תוכנית - המכללה האקדמית תל-חי');
   });
 });

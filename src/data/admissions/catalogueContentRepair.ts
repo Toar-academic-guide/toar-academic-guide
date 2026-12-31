@@ -87,6 +87,11 @@ export function applyCatalogueContentRepair<T extends Program>(program: T): T {
     'linkedInstitutionIds' in program && Array.isArray(program.linkedInstitutionIds)
       ? (program.linkedInstitutionIds as string[])
       : undefined;
+  const resolveDetailInstitutionId = (institutionName: string) =>
+    INSTITUTION_BY_NAME[institutionName]?.id ??
+    (program.id === 'ramat_gan_law' && institutionName === 'המרכז האקדמי למשפט ולעסקים'
+      ? 'ramat_gan'
+      : undefined);
   for (const row of rows) {
     const institution = INSTITUTION_BY_ID[row.institutionId as InstitutionId];
     if (
@@ -98,7 +103,7 @@ export function applyCatalogueContentRepair<T extends Program>(program: T): T {
         )) ||
       details.some(
         (detail) =>
-          INSTITUTION_BY_NAME[detail.institutionName]?.id ===
+          resolveDetailInstitutionId(detail.institutionName) ===
           canonicalInstitutionId(row.institutionId),
       )
     )
@@ -135,7 +140,7 @@ export function applyCatalogueContentRepair<T extends Program>(program: T): T {
         }
       : {}),
     institutionDetails: details.map((detail) => {
-      const institutionId = INSTITUTION_BY_NAME[detail.institutionName]?.id;
+      const institutionId = resolveDetailInstitutionId(detail.institutionName);
       const row = rows.find(
         (candidate) => canonicalInstitutionId(candidate.institutionId) === institutionId,
       );

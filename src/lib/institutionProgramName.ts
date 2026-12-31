@@ -8,10 +8,12 @@ export function institutionProgramName(
 ): string {
   const institutionNames = [institution.name];
   // Own programs may use the generator's displayName or a Monday provider ID.
+  const programDirId = program.institutionId?.startsWith('mon_')
+    ? publicDirectoryInstitutionId(program.institutionId)
+    : null;
   if (
-    program.institutionId &&
-    publicDirectoryInstitutionId(program.institutionId) ===
-      publicDirectoryInstitutionId(institution.id)
+    program.institutionId === institution.id ||
+    (programDirId !== null && programDirId === publicDirectoryInstitutionId(institution.id))
   ) {
     institutionNames.push(program.institution);
   }
