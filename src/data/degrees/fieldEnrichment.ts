@@ -93,6 +93,7 @@ export const PROGRAM_FIELD_MAP: Record<string, string> = {
   minshar_photography: 'photography',
   bezalel_fashion: 'fashion',
   shenkar_fashion: 'fashion',
+  haifa_fashion: 'fashion',
   shenkar_graphic_design: 'graphicDesign',
   shenkar_animation: 'animation',
   minshar_animation: 'animation',
@@ -669,7 +670,7 @@ export const FIELD_ENRICHMENT: Record<string, FieldEnrichment> = {
       'לימודי עיצוב אופנה מלמדים: תפירה, קרינולוגיה, ניהול מותגים, צילום אופנה ועיצוב קולקציות. הלימודים דורשים מיומנות ידנית גבוהה ויצירתיות מתמשכת.',
     marketStatus: 'שוק תחרותי. לישראל תעשיית אופנה אקלקטית עם פוטנציאל ייצוא. שכר 7,000–18,000 ₪.',
     endGoalJobs: ['מעצב/ת אופנה', 'סטייליסט/ית', 'מנהל/ת מותג', 'Pattern Maker'],
-    programIds: ['bezalel_fashion', 'shenkar_fashion'],
+    programIds: ['bezalel_fashion', 'shenkar_fashion', 'haifa_fashion'],
   },
 
   cinema: {

@@ -5,6 +5,8 @@ import {
   FineArtsHubLink,
 } from '@/components/seo/FineArtsGuide';
 import fineArtsGuide from '@/data/fineArtsGuide.json';
+import FashionGuide, { FashionHubLink } from '@/components/seo/FashionGuide';
+import { FASHION_PROGRAM_IDS, getFashionPageCopy } from '@/data/fashionGuide';
 import HaifaNursingPathways from '@/components/seo/HaifaNursingPathways';
 import ProgramTrackedLink from '@/components/ProgramTrackedLink';
 import ProgramName from '@/components/ProgramName';
@@ -191,6 +193,25 @@ export async function generateMetadata({ params }: ProgramPageProps) {
     };
   }
   const metadata = await buildProgramMetadata(programId);
+  const fashionCopy = getFashionPageCopy(programId);
+  if (fashionCopy) {
+    return {
+      ...metadata,
+      title: { absolute: fashionCopy.title },
+      description: fashionCopy.description,
+      openGraph: {
+        ...metadata.openGraph,
+        title: fashionCopy.title,
+        description: fashionCopy.description,
+      },
+      twitter: {
+        ...metadata.twitter,
+        card: 'summary_large_image' as const,
+        title: fashionCopy.title,
+        description: fashionCopy.description,
+      },
+    };
+  }
   if (programId === 'criminology') {
     return {
       ...metadata,
@@ -493,6 +514,13 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
         </WayPageShell>
       );
     }
+    if (programId === 'fashion') {
+      return (
+        <WayPageShell>
+          <FashionGuide />
+        </WayPageShell>
+      );
+    }
     return (
       <WayPageShell>
         <main
@@ -623,6 +651,8 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
     'shenkar_fine_arts',
     'tau_multidisciplinary_arts',
   ].includes(program.id);
+  const isFashionProgramme = FASHION_PROGRAM_IDS.has(program.id);
+  const fashionPageCopy = isFashionProgramme ? getFashionPageCopy(program.id) : undefined;
   const isAccountingHub = isGeneral && program.id === 'accounting';
   const isCriminologyHub = isGeneral && program.id === 'criminology';
   const isCriminologyChild = Object.hasOwn(criminologyChildDescriptions, program.id);
@@ -674,7 +704,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
         dir="rtl"
         // Lets crawl tests tell subject pages from institution programme pages.
         data-page-kind={isGeneral ? 'subject' : 'programme'}
-        className={`px-4 py-10 text-right text-slate-900 sm:px-6 ${isEducationHub || isBusinessHub || businessDetail || isSourcedCollegeProgrammeId(program.id) || isFineArtsProgramme || isMedicineProgramme || industrial || economicsPage || isEeHub || eeRow ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:max-w-full' : ''} ${isSourcedCollegeProgrammeId(program.id) ? '[&_a]:gap-1 [&_summary]:min-h-11' : ''}`}
+        className={`px-4 py-10 text-right text-slate-900 sm:px-6 ${isEducationHub || isBusinessHub || businessDetail || isSourcedCollegeProgrammeId(program.id) || isFineArtsProgramme || isFashionProgramme || isMedicineProgramme || industrial || economicsPage || isEeHub || eeRow ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:max-w-full' : ''} ${isSourcedCollegeProgrammeId(program.id) ? '[&_a]:gap-1 [&_summary]:min-h-11' : ''}`}
       >
         <section
           className={`mx-auto flex flex-col gap-8 ${isCsHub || isPsychologyHub || isNursingHub || isMedicineHub || isArchitectureHub || isEconomicsHub || isEeHub || isAccountingHub || isDataScienceHub || isPoliticalScience || isCriminologyHub ? 'max-w-6xl' : 'max-w-4xl'} ${isDataScience || isPoliticalScience || isAccountingHub || programId === 'huji_accounting' ? '[&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center' : ''} ${isDataScience ? '[&_summary]:min-h-11' : ''}`}
@@ -704,7 +734,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                               ? criminologyHeading
                               : programId === 'fine_arts'
                                 ? fineArtsGuide.heading
-                                : program.name
+                                : (fashionPageCopy?.heading ?? program.name)
                     }
                   />
                 </h1>{' '}
@@ -1083,6 +1113,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                     !isPoliticalScience &&
                     !isDataScience &&
                     !isFineArtsProgramme &&
+                    !isFashionProgramme &&
                     !isMedicineHub &&
                     !isMedicineProgramme &&
                     !isArchitectureHub &&
@@ -1278,6 +1309,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                 })}
               </div>
               {isFineArtsProgramme && <FineArtsHubLink />}
+              {isFashionProgramme && <FashionHubLink />}
               {isMedicineProgramme && <MedicineHubLink />}
               {isNursingProgramme && (
                 <div className="mt-4 text-sm">

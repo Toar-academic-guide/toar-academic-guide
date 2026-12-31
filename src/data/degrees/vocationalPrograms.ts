@@ -1,4 +1,10 @@
 import type { Program, InstitutionDetail } from './types';
+import {
+  getBezalelFashionRequirements,
+  haifaFashionProgramUrl,
+  haifaFashionRequirements,
+  shenkarFashionRequirements,
+} from '../fashionGuide';
 
 // ── 8-dimension profile reference (0–5 scale) ───────────────────────────────
 // AN=Analytical  TE=Technical  CR=Creative  SO=Social
@@ -93,13 +99,38 @@ export const vocationalPrograms: Program[] = [
   {
     id: 'bezalel_fashion',
     name: 'עיצוב אופנה',
+    awardedCredential: 'B.F.A.',
     institution: 'בצלאל – אקדמיה לאמנות ועיצוב ירושלים',
     institutionId: 'bezalel',
     type: 'academic',
     category: 'אמנות ועיצוב',
     profileScore: P.fashion,
     admissionType: 'requirements',
-    admissionRequirements: ['תיק עבודות', 'מבחן תפירה ועיצוב בסיסי', 'ראיון קבלה'],
+    admissionRequirements: getBezalelFashionRequirements(),
+  },
+  {
+    id: 'haifa_fashion',
+    name: 'עיצוב אופנה',
+    awardedCredential: 'B.Des.',
+    institution: 'אוניברסיטת חיפה',
+    institutionId: 'haifa',
+    type: 'academic',
+    category: 'אמנות ועיצוב',
+    profileScore: P.fashion,
+    admissionType: 'requirements',
+    admissionRequirements: haifaFashionRequirements,
+    institutionDetails: [
+      {
+        institutionName: 'אוניברסיטת חיפה',
+        durationYears: 4,
+        estimatedStudentsPerYear: '',
+        quantitativeMinRequirement: null,
+        englishMinRequirement: null,
+        specificAdmissionNotes: haifaFashionRequirements,
+        officialCalculatorUrl: '',
+        programUrl: haifaFashionProgramUrl,
+      },
+    ],
   },
 
   // ── שנקר – הנדסה. עיצוב. אמנות ─────────────────────────────────────────────
@@ -124,7 +155,7 @@ export const vocationalPrograms: Program[] = [
     category: 'אמנות ועיצוב',
     profileScore: P.fashion,
     admissionType: 'requirements',
-    admissionRequirements: ['תיק עבודות', 'מבחן כניסה – יצירה וחשיבה עיצובית', 'ראיון קבלה'],
+    admissionRequirements: shenkarFashionRequirements,
   },
   {
     id: 'shenkar_graphic_design',

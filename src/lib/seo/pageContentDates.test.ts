@@ -127,15 +127,16 @@ describe('authored sitemap content dates', () => {
       meta: { catalogueSource: 'database' },
     });
     const entries = await sitemap();
-    for (const path of [
-      '/programs/shenkar_softwareeng',
-      '/programs/softwareeng',
-      '/institutions/shenkar',
-    ]) {
+    for (const path of ['/programs/shenkar_softwareeng', '/programs/softwareeng']) {
       expect(
         entries.find((entry) => new URL(entry.url).pathname === path)?.lastModified,
         path,
       ).toBe(updatedAt);
     }
+    expect(
+      entries.find((entry) => new URL(entry.url).pathname === '/institutions/shenkar')
+        ?.lastModified,
+      '/institutions/shenkar',
+    ).toBe('2026-12-29');
   });
 });

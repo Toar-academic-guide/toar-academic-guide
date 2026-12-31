@@ -305,9 +305,14 @@ describe('crawl policy', () => {
     }
     expect(urls.filter((url) => url.endsWith('_engineering'))).toEqual([]);
     expect(urls).toContain(`${SITE_URL}/programs/shenkar_softwareeng`);
-    expect(urls).toHaveLength(437);
+    expect(urls).toHaveLength(438);
     expect(urls).toContain(`${SITE_URL}/bagrut-improvement`);
-    for (const id of ['haifa_fine_arts', 'shenkar_fine_arts', 'tau_multidisciplinary_arts']) {
+    for (const id of [
+      'haifa_fashion',
+      'haifa_fine_arts',
+      'shenkar_fine_arts',
+      'tau_multidisciplinary_arts',
+    ]) {
       expect(urls).toContain(`${SITE_URL}/programs/${id}`);
     }
     for (const retired of [

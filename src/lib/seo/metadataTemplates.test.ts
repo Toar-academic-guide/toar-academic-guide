@@ -28,24 +28,34 @@ beforeEach(() => {
   });
 });
 
+function resolvedTitle(metadata: Metadata): { raw: string; full: string } {
+  if (typeof metadata.title === 'string') {
+    return { raw: metadata.title, full: `${metadata.title} | MyWay` };
+  }
+  if (metadata.title && typeof metadata.title === 'object' && 'absolute' in metadata.title) {
+    return { raw: metadata.title.absolute, full: metadata.title.absolute };
+  }
+  throw new Error('Expected string or absolute metadata title');
+}
+
 function assertLimits(metadata: Metadata, canonical: string) {
-  expect(typeof metadata.title).toBe('string');
+  const title = resolvedTitle(metadata);
   const approvedMedicineTitle =
     canonical === '/programs/medicine' &&
-    metadata.title === 'לימודי רפואה: כמה פסיכומטרי צריך, תנאי קבלה והרשמה תשפ״ח';
+    title.raw === 'לימודי רפואה: כמה פסיכומטרי צריך, תנאי קבלה והרשמה תשפ״ח';
   const approvedSpecialEarlyChildhoodTitle =
     canonical === '/programs/special_early_childhood' &&
-    metadata.title === 'חינוך מיוחד בגיל הרך: תואר B.Ed. ותנאי קבלה בלי פסיכומטרי';
+    title.raw === 'חינוך מיוחד בגיל הרך: תואר B.Ed. ותנאי קבלה בלי פסיכומטרי';
   const maxTitleLength = approvedSpecialEarlyChildhoodTitle ? 65 : approvedMedicineTitle ? 64 : 62;
-  expect(`${metadata.title} | MyWay`.length).toBeLessThanOrEqual(maxTitleLength);
+  expect(title.full.length).toBeLessThanOrEqual(maxTitleLength);
   expect(metadata.description).toBeTruthy();
   expect(metadata.description!.length).toBeLessThanOrEqual(160);
   const economicsComparison =
     canonical === '/programs/economics' &&
-    metadata.title === 'לימודי כלכלה 2027: תנאי קבלה, סכם והשוואה בין מוסדות';
+    title.raw === 'לימודי כלכלה 2027: תנאי קבלה, סכם והשוואה בין מוסדות';
   const politicalScienceComparison =
     canonical === '/programs/political_science' &&
-    metadata.title === 'לימודי מדע המדינה וממשל: תנאי קבלה וסיכויי קבלה';
+    title.raw === 'לימודי מדע המדינה וממשל: תנאי קבלה וסיכויי קבלה';
   const approvedCivilSekhemDescription =
     (canonical === '/programs/civil' &&
       metadata.description ===
@@ -57,7 +67,7 @@ function assertLimits(metadata: Metadata, canonical: string) {
     canonical === '/programs/architecture' &&
     metadata.description ===
       'איפה לומדים אדריכלות ומה צריך כדי להתקבל: סכם, פסיכומטרי, מבחני מיון ומועדים בתל אביב, בטכניון, באריאל, בחיפה, בסמי שמעון ובבצלאל.';
-  for (const text of [metadata.title, metadata.description]) {
+  for (const text of [title.raw, metadata.description]) {
     if (canonical.startsWith('/institutions/')) {
       expect(text).not.toMatch(/מצרף|composite/i);
     } else {
@@ -81,8 +91,8 @@ function assertLimits(metadata: Metadata, canonical: string) {
   expect(metadata.openGraph).toMatchObject({
     title:
       economicsComparison || politicalScienceComparison || approvedArchitectureSekhemDescription
-        ? `${metadata.title} | MyWay`
-        : metadata.title,
+        ? `${title.raw} | MyWay`
+        : title.raw,
     description: metadata.description,
     url: canonical,
   });
@@ -296,7 +306,7 @@ describe('admission search templates', () => {
         generated.map(({ id }) => generateMetadata({ params: Promise.resolve({ programId: id }) })),
       )),
     ];
-    const titles = metadata.map((item) => `${item.title} | MyWay`);
+    const titles = metadata.map((item) => resolvedTitle(item).full);
     expect(new Set(titles).size).toBe(titles.length);
     const descriptions = metadata.map((item) => item.description);
     expect(new Set(descriptions).size).toBe(descriptions.length);

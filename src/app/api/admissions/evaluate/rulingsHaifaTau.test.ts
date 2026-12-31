@@ -27,7 +27,7 @@ it('A/F Haifa subject records reach programme gates without asking for an instit
   ] as const) {
     for (const program of programsFor('haifa', programs)) {
       const { result } = await gapEvaluate(program, 'haifa', gapApplicant());
-      if (program.id === 'haifa_fine_arts') {
+      if (program.id === 'haifa_fine_arts' || program.id === 'haifa_fashion') {
         expect(result).toMatchObject({ kind: 'requirements_only', decision: 'unknown' });
         expect(result.score).toBeUndefined();
         expect(result.threshold).toBeUndefined();
@@ -594,7 +594,7 @@ it.each([
     const { saved } = haifaAverageApplicants();
     for (const program of programsFor('haifa', programs)) {
       if (['psychology', 'haifa_psychology'].includes(program.id)) continue;
-      if (program.id === 'haifa_fine_arts') {
+      if (program.id === 'haifa_fine_arts' || program.id === 'haifa_fashion') {
         const { result, fetcher } = await gapEvaluate(program, 'haifa', saved);
         expect(result).toMatchObject({ kind: 'requirements_only', decision: 'unknown' });
         expect(result.score).toBeUndefined();
