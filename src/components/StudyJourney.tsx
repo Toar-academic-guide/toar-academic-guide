@@ -1244,7 +1244,48 @@ export default function StudyJourney({
           </>
         )}
         {(message || syncError) && <p role="alert">{message || syncError}</p>}
-        {step === 'home' && <HomeHero heading={heading} />}
+        {step === 'home' && (
+          <>
+            <HomeHero heading={heading} />
+            <section className="journey-home-links" aria-labelledby="home-hub-links">
+              <h2 id="home-hub-links">בודקים לאן אתם מתקבלים?</h2>
+              <ul className="journey-home-links-grid">
+                <li>
+                  <Link href="/calculator#psychometric-650">
+                    <span>
+                      לאן אני יכול להתקבל עם פסיכומטרי <bdi dir="ltr">650</bdi>
+                    </span>
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/calculator">מחשבון סיכויי קבלה</Link>
+                </li>
+                <li>
+                  <Link href="/sekhem-calculator">מחשבון סכם</Link>
+                </li>
+                <li>
+                  <Link href="/institutions">השוואת מוסדות לימוד לפי תחום</Link>
+                </li>
+                <li>
+                  <Link href="/programs/psychology">תנאי קבלה לפסיכולוגיה</Link>
+                </li>
+                <li>
+                  <Link href="/programs/cs">תנאי קבלה למדעי המחשב</Link>
+                </li>
+                <li>
+                  <Link href="/psychometric-two-domain">פסיכומטרי דו־תחומי</Link>
+                </li>
+                <li>
+                  <Link href="/psychometric-dates">
+                    <span>
+                      מועדי פסיכומטרי <bdi dir="ltr">2027</bdi>
+                    </span>
+                  </Link>
+                </li>
+              </ul>
+            </section>
+          </>
+        )}
         {step === 'intent' && (
           <>
             <div className="journey-intent-options">

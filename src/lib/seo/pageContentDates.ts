@@ -5,7 +5,7 @@
 export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/': '2026-11-11',
   '/about': '2026-11-15',
-  '/amirnet': '2026-11-19',
+  '/amirnet': '2026-12-31',
   '/atuda': '2026-12-27',
   '/bagrut-improvement': '2026-12-29',
   '/calculator': '2026-12-16',
@@ -19,7 +19,7 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/programs/afeka_ee': '2026-12-16',
   '/programs/ai_education': '2026-11-18',
   '/programs/animation': '2026-11-18',
-  '/programs/architecture': '2026-11-18',
+  '/programs/architecture': '2026-12-30',
   '/programs/ariel_civil_eng': '2026-12-31',
   '/programs/ariel_ee': '2026-12-16',
   '/programs/art_education': '2026-12-16',
@@ -153,7 +153,7 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/programs/sociology': '2026-11-18',
   '/programs/softwareeng': '2026-11-19',
   '/programs/sound_eng': '2026-11-18',
-  '/programs/special_early_childhood': '2026-12-16',
+  '/programs/special_early_childhood': '2026-12-29',
   '/programs/special_education': '2026-12-16',
   '/programs/statistics': '2026-11-18',
   '/programs/tau_biology': '2026-11-19',
@@ -184,5 +184,5 @@ export const PAGE_CONTENT_DATES: Readonly<Record<string, string>> = {
   '/sekhem-calculator': '2026-12-16',
   '/threshold-alerts': '2026-11-23',
   '/transfer': '2026-11-19',
-  '/without-psychometric': '2026-12-16',
+  '/without-psychometric': '2026-12-30',
 };

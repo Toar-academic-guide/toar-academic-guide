@@ -345,7 +345,7 @@ export function programRequirementSources(
   const institutionRequirementSources: Record<string, PublicProgramRequirementSource> = {};
   const genericRequirement = catalogueAdmissionRequirements()[0];
   const hasRequirements = (items: string[]) =>
-    !(items.length === 1 && items[0] === genericRequirement);
+    items.length > 0 && !(items.length === 1 && items[0] === genericRequirement);
   for (const institution of institutions) {
     const canonicalId = canonicalProgramId(program.id);
     const requirementsProgram =

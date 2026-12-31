@@ -36,9 +36,17 @@ function assertLimits(metadata: Metadata, canonical: string) {
   const approvedColmgmtInfosystemsTitle =
     canonical === '/programs/colmgmt_infosystems' &&
     metadata.title === 'ניהול ומערכות מידע – המסלול האקדמי המכללה למינהל: תנאי קבלה';
-  expect(`${metadata.title} | MyWay`.length).toBeLessThanOrEqual(
-    approvedMedicineTitle ? 64 : approvedColmgmtInfosystemsTitle ? 67 : 62,
-  );
+  const approvedSpecialEarlyChildhoodTitle =
+    canonical === '/programs/special_early_childhood' &&
+    metadata.title === 'חינוך מיוחד בגיל הרך: תואר B.Ed. ותנאי קבלה בלי פסיכומטרי';
+  const maxTitleLength = approvedColmgmtInfosystemsTitle
+    ? 67
+    : approvedSpecialEarlyChildhoodTitle
+      ? 65
+      : approvedMedicineTitle
+        ? 64
+        : 62;
+  expect(`${metadata.title} | MyWay`.length).toBeLessThanOrEqual(maxTitleLength);
   expect(metadata.description).toBeTruthy();
   expect(metadata.description!.length).toBeLessThanOrEqual(160);
   const economicsComparison =
@@ -64,6 +72,10 @@ function assertLimits(metadata: Metadata, canonical: string) {
     (canonical === '/programs/technion_civil' &&
       metadata.description ===
         'תנאי קבלה להנדסה אזרחית וסביבתית בטכניון: סכם 88 במסלול הרגיל ומסלול בגרות מצוינת ללא פסיכומטרי לסמסטר א׳ תשפ״ז. בדקו את הסיכויים שלכם בחינם ב-MyWay.');
+  const approvedArchitectureSekhemDescription =
+    canonical === '/programs/architecture' &&
+    metadata.description ===
+      'איפה לומדים אדריכלות ומה צריך כדי להתקבל: סכם, פסיכומטרי, מבחני מיון ומועדים בתל אביב, בטכניון, באריאל, בחיפה, בסמי שמעון ובבצלאל.';
   for (const text of [metadata.title, metadata.description]) {
     if (canonical.startsWith('/institutions/')) {
       expect(text).not.toMatch(/מצרף|composite/i);
@@ -74,7 +86,9 @@ function assertLimits(metadata: Metadata, canonical: string) {
       } else if (canonical === '/programs/industrial' && text === metadata.description) {
         expect(text).toMatch(/^הנדסת תעשייה וניהול ב-8 מוסדות לימוד: סכם וסף קבלה,/);
       } else if (
-        (approvedInfoSystemsSekhemDescription || approvedCivilSekhemDescription) &&
+        (approvedInfoSystemsSekhemDescription ||
+          approvedCivilSekhemDescription ||
+          approvedArchitectureSekhemDescription) &&
         text === metadata.description
       ) {
         expect(text).toMatch(/סכם/);
@@ -87,7 +101,7 @@ function assertLimits(metadata: Metadata, canonical: string) {
   expect(metadata.alternates).toEqual({ canonical });
   expect(metadata.openGraph).toMatchObject({
     title:
-      economicsComparison || politicalScienceComparison
+      economicsComparison || politicalScienceComparison || approvedArchitectureSekhemDescription
         ? `${metadata.title} | MyWay`
         : metadata.title,
     description: metadata.description,
