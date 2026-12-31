@@ -7,6 +7,19 @@ import {
   PREP_ROWS,
 } from '@/lib/prepGuide';
 
+/** Isolate numeric and date ranges so start stays before end in RTL copy. */
+export function PrepText({ text }: { text: string }) {
+  return text.split(/(\d+(?:[.,]\d+)*[–-]\d+(?:[.,]\d+)*)/g).map((part, index) =>
+    index % 2 === 1 ? (
+      <bdi dir="ltr" key={index}>
+        {part}
+      </bdi>
+    ) : (
+      part
+    ),
+  );
+}
+
 export const prepFundingUrl =
   'https://www.hachvana.mod.gov.il/MainEducation/TwelveYearsStudies/Pages/PreAcademic.aspx';
 
@@ -85,7 +98,9 @@ export default function PrepGuide({ programIds }: { programIds: string[] }) {
                       {value && (
                         <>
                           <span className="block font-semibold md:hidden">{label}</span>
-                          {value}
+                          <span>
+                            <PrepText text={value} />
+                          </span>
                         </>
                       )}
                     </td>
@@ -111,7 +126,7 @@ export default function PrepGuide({ programIds }: { programIds: string[] }) {
                 {track.anchor}
               </Link>
               {': '}
-              {track.detail}
+              <PrepText text={track.detail} />
             </li>
           ))}
         </ul>
@@ -166,7 +181,9 @@ export default function PrepGuide({ programIds }: { programIds: string[] }) {
           {PREP_FAQS.map(({ question, answer }) => (
             <div key={question} className="space-y-1">
               <dt className="font-semibold">{question}</dt>
-              <dd className="text-slate-700">{answer}</dd>
+              <dd className="text-slate-700">
+                <PrepText text={answer} />
+              </dd>
             </div>
           ))}
         </dl>

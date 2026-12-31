@@ -15,6 +15,7 @@ import JsonLd from '@/components/seo/JsonLd';
 
 import { openUniversityTransferTracks } from '@/data/openUniversityTransferTracks';
 import { PREP_INSTITUTION_LINKS } from '@/lib/prepGuide';
+import { architectureInstitutionLinks } from '@/data/architectureGuide';
 import ThresholdAlertCta from '@/components/ThresholdAlertCta';
 
 export const revalidate = 3600;
@@ -117,6 +118,7 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
     (p) => !['sce_softwareeng', 'kinneret_softwareeng', 'shenkar_softwareeng'].includes(p.id),
   );
   const prepInstitutionLink = PREP_INSTITUTION_LINKS[institution.id];
+  const archLink = architectureInstitutionLinks[institution.id];
   const graph: object[] = [institutionLd(data), institutionBreadcrumbLd(data)];
   if (faq.length)
     graph.push({
@@ -180,7 +182,7 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
             </section>
           )}{' '}
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
-            {(rows.length > 0 || otherProgrammes.length > 0) && (
+            {(rows.length > 0 || otherProgrammes.length > 0 || archLink) && (
               <h2 className="text-xl font-bold">מסלולי לימוד</h2>
             )}{' '}
             {institution.id === 'schechter' && (
@@ -211,6 +213,16 @@ export default async function InstitutionPage({ params }: InstitutionPageProps) 
                 </summary>{' '}
                 <ProgramCards programs={rows.slice(12)} />
               </details>
+            )}
+            {archLink && (
+              <p className="mt-3">
+                <Link
+                  href={archLink.href}
+                  className="inline-flex min-h-11 items-center font-bold text-cyan-800 underline underline-offset-4 hover:text-slate-900"
+                >
+                  {archLink.label}
+                </Link>
+              </p>
             )}
             {otherProgrammes.map((p) => (
               <p key={p.id} className="mt-4 font-semibold">

@@ -7,16 +7,44 @@ import JsonLd from './JsonLd';
 const linkClass =
   'inline-flex min-h-11 min-w-11 items-center font-semibold text-[#6554b8] underline underline-offset-4';
 const specialEarly = 'חינוך מיוחד בגיל הרך';
+const specialEducationPhrase = 'החינוך המיוחד';
+const calculatorPhrase = 'למחשבון';
 const headings = ['מוסד', 'תואר', 'תעודת הוראה', 'בלי פסיכומטרי', 'עם פסיכומטרי', 'עוד תנאים'];
 
-function Text({ text, linkSpecialEarly = false }: { text: string; linkSpecialEarly?: boolean }) {
+function Text({
+  text,
+  linkSpecialEarly = false,
+  linkSpecialEducation = false,
+  linkCalculator = false,
+}: {
+  text: string;
+  linkSpecialEarly?: boolean;
+  linkSpecialEducation?: boolean;
+  linkCalculator?: boolean;
+}) {
   return text
-    .split(/(\(B\.Ed\.\)|B\.Ed\.|B\.A\.|\d+–\d+|חינוך מיוחד בגיל הרך)/)
+    .split(/(\(B\.Ed\.\)|B\.Ed\.|B\.A\.|\d+–\d+|חינוך מיוחד בגיל הרך|החינוך המיוחד|למחשבון)/)
     .map((part, index) => {
       if (index % 2 === 0) return part;
       if (part === specialEarly)
         return linkSpecialEarly ? (
           <Link key={index} className={linkClass} href="/programs/special_early_childhood">
+            {part}
+          </Link>
+        ) : (
+          part
+        );
+      if (part === specialEducationPhrase)
+        return linkSpecialEducation ? (
+          <Link key={index} className={linkClass} href="/programs/special_education">
+            {part}
+          </Link>
+        ) : (
+          part
+        );
+      if (part === calculatorPhrase)
+        return linkCalculator ? (
+          <Link key={index} className={linkClass} href="/calculator">
             {part}
           </Link>
         ) : (
@@ -33,7 +61,9 @@ function Text({ text, linkSpecialEarly = false }: { text: string; linkSpecialEar
 type Props = { id: string; guide: EducationHub };
 
 export function EducationHubIntro({ id, guide }: Props) {
-  const linked = guide.rows.filter((row) => row.programId);
+  const itemListRows = guide.includeAllRowsInItemList
+    ? guide.rows
+    : guide.rows.filter((row) => row.programId);
   return (
     <>
       <JsonLd
@@ -45,11 +75,11 @@ export function EducationHubIntro({ id, guide }: Props) {
           ]),
           {
             '@type': 'ItemList',
-            itemListElement: linked.map((row, index) => ({
+            itemListElement: itemListRows.map((row, index) => ({
               '@type': 'ListItem',
               position: index + 1,
               name: `${row.institution} – ${guide.subject}`,
-              url: absoluteUrl(`/programs/${row.programId}`),
+              ...(row.programId ? { url: absoluteUrl(`/programs/${row.programId}`) } : {}),
             })),
           },
           {
@@ -67,7 +97,7 @@ export function EducationHubIntro({ id, guide }: Props) {
       </h1>
       <h2 className="mt-6 text-xl font-bold">{guide.question}</h2>
       <p className="mt-2 max-w-3xl text-lg leading-8 text-slate-700">
-        <Text text={guide.answer} />
+        <Text text={guide.answer} linkCalculator />
       </p>
       <h2 id="education-admissions" className="mt-8 mb-4 text-xl font-bold">
         {guide.tableTitle}
@@ -107,8 +137,8 @@ export function EducationHubIntro({ id, guide }: Props) {
                   row.institution
                 )}
               </th>
-              {[row.degree, row.certificate, row.bagrut, row.combined, row.other].map(
-                (value, i) => (
+              {[row.degree, row.certificate, row.bagrut, row.combined, row.other].map((value, i) =>
+                value ? (
                   <td
                     key={headings[i + 1]}
                     className="grid grid-cols-[7rem_1fr] gap-2 border-t border-slate-100 py-2 lg:table-cell lg:p-3 lg:align-middle"
@@ -120,6 +150,8 @@ export function EducationHubIntro({ id, guide }: Props) {
                       <Text text={value} />
                     </span>
                   </td>
+                ) : (
+                  <td key={headings[i + 1]} />
                 ),
               )}
             </tr>
@@ -131,6 +163,18 @@ export function EducationHubIntro({ id, guide }: Props) {
 }
 
 export function EducationHubFooter({ id, guide }: Props) {
+  const isSpecialEarly = id === 'special_early_childhood';
+  const relatedLinks: [string, string][] = guide.relatedLinks ?? [
+    ['/programs/education', 'כל מסלולי החינוך וההוראה'],
+    ...(id !== 'non_formal_education'
+      ? ([['/programs/special_early_childhood', specialEarly]] as [string, string][])
+      : []),
+    ...[...educationHubs]
+      .filter(([slug]) => slug !== id && slug !== 'special_early_childhood')
+      .map(([slug, hub]): [string, string] => [`/programs/${slug}`, hub.subject]),
+    ['/without-psychometric', 'תארים בלי פסיכומטרי'],
+  ];
+
   return (
     <>
       <section className="mt-8 max-w-3xl">
@@ -141,7 +185,11 @@ export function EducationHubFooter({ id, guide }: Props) {
               <Text text={question} />
             </h3>
             <p className="mt-1 leading-7 text-slate-700">
-              <Text text={answer} linkSpecialEarly />
+              <Text
+                text={answer}
+                linkSpecialEarly={!isSpecialEarly}
+                linkSpecialEducation={isSpecialEarly}
+              />
             </p>
           </div>
         ))}
@@ -151,25 +199,11 @@ export function EducationHubFooter({ id, guide }: Props) {
           מסלולים קרובים
         </h2>
         <div className="mt-2 flex flex-wrap gap-x-6">
-          <Link className={linkClass} href="/programs/education">
-            כל מסלולי החינוך וההוראה
-          </Link>
-          {id !== 'non_formal_education' && (
-            <Link className={linkClass} href="/programs/special_early_childhood">
-              {specialEarly}
+          {relatedLinks.map(([href, label]) => (
+            <Link key={href} className={linkClass} href={href}>
+              {label}
             </Link>
-          )}
-          {[...educationHubs].map(
-            ([slug, hub]) =>
-              slug !== id && (
-                <Link key={slug} className={linkClass} href={`/programs/${slug}`}>
-                  {hub.subject}
-                </Link>
-              ),
-          )}
-          <Link className={linkClass} href="/without-psychometric">
-            תארים בלי פסיכומטרי
-          </Link>
+          ))}
         </div>
       </nav>
     </>

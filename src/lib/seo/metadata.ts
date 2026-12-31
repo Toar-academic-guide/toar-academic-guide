@@ -251,12 +251,20 @@ export async function buildProgramMetadata(id: string): Promise<Metadata> {
     if (!subject) return {};
     const education = educationHubs.get(id);
     if (education) {
-      return pageMetadata(
+      const metadata = pageMetadata(
         education.title,
         education.description,
         `/programs/${id}`,
         subject.hub.programLinks > 0,
       );
+      return {
+        ...metadata,
+        twitter: {
+          ...metadata.twitter,
+          title: education.title,
+          description: education.description,
+        },
+      };
     }
     if (id === 'social_humanities') {
       return pageMetadata(
