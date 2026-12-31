@@ -187,7 +187,224 @@
   margin-inline-end: 24px;
 }
 
+.checker {
+  margin-block: 20px 28px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #ffffff;
+  text-align: right;
+}
+
+.checker h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.checkerLead {
+  max-width: 820px;
+  margin-top: 8px;
+  color: #35415b;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.checkerControl {
+  margin-top: 16px;
+  max-width: 390px;
+}
+
+.checkerLabel {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #12234a;
+}
+
+.checkerInput {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1.5px solid #c5cde0;
+  border-radius: 10px;
+  background: #fafaff;
+  color: #12234a;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  appearance: textfield;
+}
+
+.checkerInput::-webkit-outer-spin-button,
+.checkerInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.checkerInput:focus-visible {
+  outline: 3px solid #6554b8;
+  outline-offset: 2px;
+  border-color: #6554b8;
+}
+
+.checkerInput[aria-invalid='true'] {
+  border-color: #b42318;
+  background: #fef3f2;
+}
+
+.checkerHint {
+  margin-top: 6px;
+  color: #56627b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.checkerEmpty {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #fafaff;
+  color: #56627b;
+  font-size: 15px;
+}
+
+.checkerError {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #fecdca;
+  background: #fef3f2;
+  color: #912018;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.checkerResults {
+  margin-top: 20px;
+}
+
+.checkerSummary {
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #eef0ff;
+  color: #12234a;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.checkerGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.checkerCard {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fafaff;
+}
+
+.checkerCardExempt {
+  border-color: #a6f4c5;
+  background: #f6fef9;
+}
+
+.checkerCardAlert {
+  border-color: #fedf89;
+  background: #fffcf5;
+}
+
+.checkerCardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.checkerInst {
+  font-size: 15px;
+  font-weight: 700;
+  color: #12234a;
+}
+
+.checkerLevel {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #eef0ff;
+  color: #3d3180;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.checkerLevelExempt {
+  background: #d1fadf;
+  color: #05603a;
+}
+
+.checkerNote,
+.checkerAdmissionNote {
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #35415b;
+}
+
+.checkerAdmissionNote {
+  color: #7a2e0e;
+}
+
+.checkerCta {
+  margin-top: 16px;
+  font-size: 15px;
+}
+
+.checkerCta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 960px) {
+  .checkerGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 760px) {
+  .checker {
+    padding: 18px 16px;
+  }
+
+  .checkerControl {
+    max-width: 100%;
+  }
+
+  .checkerGrid {
+    grid-template-columns: 1fr;
+  }
+
   .main {
     padding: 24px 20px 48px;
     font-size: 16px;
@@ -253,6 +470,10 @@
     color: #56627b;
     font-size: 13px;
     font-weight: 600;
+  }
+
+  .table td:empty {
+    display: none;
   }
 
   .table td:last-child a {

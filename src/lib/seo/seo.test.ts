@@ -320,7 +320,7 @@ describe('crawl policy', () => {
     }
     expect(entries.find((entry) => entry.url === `${SITE_URL}/amirnet`)).toMatchObject({
       url: `${SITE_URL}/amirnet`,
-      lastModified: '2026-11-19',
+      lastModified: '2026-12-31',
       changeFrequency: 'weekly',
     });
     expect(entries.find((entry) => entry.url === `${SITE_URL}/psychometric-dates`)).toMatchObject({
