@@ -160,6 +160,12 @@ export default function PrepGuide({ programIds }: { programIds: string[] }) {
         >
           חישוב סכם מהבגרות והפסיכומטרי
         </Link>
+        <Link
+          href="/bagrut-improvement"
+          className="inline-flex min-h-11 items-center font-semibold text-[#6554b8] underline underline-offset-2"
+        >
+          שיפור ציון בגרות: הרשמה ומועדי קיץ 2027
+        </Link>
       </div>
     </div>
   );
