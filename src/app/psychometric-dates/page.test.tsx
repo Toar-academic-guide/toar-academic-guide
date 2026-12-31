@@ -37,16 +37,23 @@ it('renders sourced semester dates without filling unpublished deadlines', async
     'דצמבר 2026',
     '24.3.2027',
   ]);
-  expect(within(rows[1]).getAllByRole('cell')[0].textContent).toBe('29.11.2026');
-  expect(within(rows[2]).getAllByRole('cell')[0].textContent).toBe('03.01.2027');
-  for (const row of rows.slice(1, 3)) {
-    expect(
-      within(row)
-        .getAllByRole('cell')
-        .slice(1, 4)
-        .map((cell) => cell.textContent),
-    ).toEqual(['', '', '']);
-  }
+  const values = (row: HTMLElement) =>
+    within(row)
+      .getAllByRole('cell')
+      .slice(0, 4)
+      .map((cell) => cell.textContent);
+  expect(values(rows[1])).toEqual([
+    '29.11.2026',
+    'בסמוך לפתיחת הלימודים תואר ראשון: עד 01.03.2027 (22.02.2027 במדעי הלמידה וההוראה ובארכיאולוגיה)',
+    '',
+    '01.03.2027',
+  ]);
+  expect(values(rows[2])).toEqual([
+    '03.01.2027',
+    '',
+    'דצמבר 2026 לכל החוגים שיישארו פתוחים להרשמה',
+    '07.3.2027',
+  ]);
   const autumn = within(section).getByRole('table', { name: 'סמסטר א\' תשפ"ח (אוקטובר 2027)' });
   const autumnRows = within(autumn).getAllByRole('row').slice(1);
   expect(autumnRows).toHaveLength(5);
@@ -82,17 +89,22 @@ it('renders sourced semester dates without filling unpublished deadlines', async
   expect(huji.textContent).toContain('אוקטובר 1990 ואילך תקף');
   expect(within(autumnRows[4]).getByRole('cell').textContent).toBe('');
   expect(autumnRows[4].textContent).not.toMatch(/2026|2027/);
-  expect(section.textContent).not.toMatch(/מקור|https?:|נבדק|עודכן/);
+  expect(section.textContent).not.toMatch(
+    /מקור|https?:|נבדק|עודכן|לא פורסם|טרם פורסם|ראו אתר|\(לפי|לפי מחשבון/,
+  );
   expect(within(section).queryAllByRole('link')).toHaveLength(0);
   expect(Object.values(semesterValiditySources)).toEqual([
     'https://admissions.technion.ac.il/registeration-dates/',
     'https://admissions.technion.ac.il/technion_psychometri/',
     'https://admissions.haifa.ac.il/registration-deadlines-and-entrance-exams/',
+    'https://admissions.haifa.ac.il/spring-semester/',
     'https://info.huji.ac.il/registration-process/calendar',
     'https://info.huji.ac.il/reception-components/Psychometric',
+    'https://academic-secretary.huji.ac.il/%D7%9C%D7%95%D7%97-%D7%A9%D7%A0%D7%94-%D7%90%D7%A7%D7%93%D7%9E%D7%99',
     'https://go.tau.ac.il/he/med/ba/dental?v=important-info',
     'https://www.bgu.ac.il/events/registrastion-2027-2028/',
     'https://go.tau.ac.il/he/reg-dates',
+    'https://go.tau.ac.il/he/spring-semester',
     'https://www.bgu.ac.il/welcome/contents/spring-semester/ba-spring-semester/',
     'https://www.openu.ac.il/registration/spring/pages/default.aspx',
   ]);
@@ -100,16 +112,11 @@ it('renders sourced semester dates without filling unpublished deadlines', async
   expect(section.querySelectorAll('time[datetime="2026-11-10"]')).toHaveLength(0);
   expect(section.textContent).not.toMatch(/נבדק בתאריך/);
   expect(section.textContent).not.toMatch(/עודכן לאחרונה/);
-  const values = (row: HTMLElement) =>
-    within(row)
-      .getAllByRole('cell')
-      .slice(0, 4)
-      .map((cell) => cell.textContent);
   expect(values(rows[3])).toEqual([
     '1.11.2026',
     'התוכניות רשאיות לסגור את ההרשמה ללא הודעה מוקדמת.',
     '',
-    '',
+    '9.3.2027',
   ]);
   expect(values(rows[4])).toEqual(['3.1.2027', '', '', '28.2.2027']);
   expect(values(rows[5])).toEqual([
@@ -192,7 +199,7 @@ it('matches visible FAQs and regions in schema and omits completed exam days', a
     container.querySelector('script[type="application/ld+json"]')!.textContent!,
   )['@graph'];
   expect(graph).toContainEqual(
-    expect.objectContaining({ '@type': 'WebPage', url: canonical, dateModified: '2026-12-16' }),
+    expect.objectContaining({ '@type': 'WebPage', url: canonical, dateModified: '2026-12-30' }),
   );
   const faq = screen.getByRole('region', { name: 'שאלות נפוצות' });
   const headings = within(faq).getAllByRole('heading', { level: 3 });
