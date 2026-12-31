@@ -367,4 +367,34 @@ describe('InstitutionPage', () => {
       '/programs/huji_engineering',
     );
   });
+
+  it.each([
+    [
+      'ruppin',
+      'מכינות להנדסה: דרישות כניסה ומשך לימודים',
+      'מתכננים ללמוד הנדסה? בדקו מכינות להנדסה: דרישות כניסה ומשך לימודים.',
+    ],
+    [
+      'biu',
+      'השוואת מכינות להנדסה בין מוסדות',
+      'בוחרים מסלול להנדסה? כאן תמצאו השוואת מכינות להנדסה בין מוסדות.',
+    ],
+    ['sce', 'השוו מסלולי מכינה להנדסה', 'בוחרים מסלול להנדסה? השוו מסלולי מכינה להנדסה.'],
+  ] as const)(
+    'links from /institutions/%s programmes section to /programs/prep#engineering',
+    async (institutionId, anchor, sentence) => {
+      render(await InstitutionPage({ params: Promise.resolve({ institutionId }) }));
+      const heading = screen.getByRole('heading', { level: 2, name: 'מסלולי לימוד' });
+      const section = heading.closest('section')!;
+      const link = within(section).getByRole('link', { name: anchor });
+      expect(link.getAttribute('href')).toBe('/programs/prep#engineering');
+      const paragraph = link.closest('p')!;
+      expect(paragraph.textContent).toBe(sentence);
+      const calculatorLink = within(section).getByRole('link', {
+        name: 'בדקו את הסיכויים שלכם במחשבון הקבלה',
+      });
+      expect(paragraph.nextElementSibling).toBe(calculatorLink);
+      expect(section.querySelectorAll('a[href="/programs/prep#engineering"]')).toHaveLength(1);
+    },
+  );
 });

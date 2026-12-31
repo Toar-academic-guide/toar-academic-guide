@@ -40,6 +40,7 @@ export function allowsNoPsychometric(programId: string): boolean {
       'tlvyaffo_cs',
       'mta_cs',
       'tlvyaffo_business',
+      'ramat_gan_law',
     ].includes(programId)
   );
 }

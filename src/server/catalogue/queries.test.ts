@@ -648,6 +648,22 @@ describe('Batch C catalogue query opt-in', () => {
     });
     expect(hoistedMocks.getStaticCataloguePrograms).not.toHaveBeenCalled();
   });
+
+  it('appends ramat_gan_law and ramat_gan for calculator endpoints when absent from DB rows', async () => {
+    hoistedMocks.getDb.mockReturnValue(createMockDb(createDatabaseBackedDataset()).db);
+    hoistedMocks.getStaticCatalogueInstitutions.mockReturnValueOnce([
+      { id: 'tau', name: 'אוניברסיטת תל אביב', region: 'center' },
+      { id: 'ramat_gan', name: 'המרכז האקדמי למשפט ולעסקים – רמת גן', region: 'center' },
+    ]);
+
+    const programsResult = await listCataloguePrograms({ includeBatchCCodeFallback: true });
+    expect(programsResult.data.some((program) => program.id === 'ramat_gan_law')).toBe(true);
+
+    const institutionsResult = await listCatalogueInstitutions({ includeCodeFallback: true });
+    expect(institutionsResult.data.some((institution) => institution.id === 'ramat_gan')).toBe(
+      true,
+    );
+  });
 });
 
 describe('graphic-design identity repairs across the database cutover', () => {

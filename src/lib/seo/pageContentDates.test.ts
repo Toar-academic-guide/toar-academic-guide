@@ -44,9 +44,27 @@ describe('authored sitemap content dates', () => {
   });
   it('corrects rebuilt hubs and static pages without changing dates on every deploy', async () => {
     const before = await sitemap();
-    for (const path of ['/programs/prep', '/programs/nursing']) {
+    for (const path of ['/programs/nursing']) {
       expect(before.find((entry) => new URL(entry.url).pathname === path)?.lastModified).toBe(
         '2026-11-19',
+      );
+    }
+    for (const path of [
+      '/programs/prep',
+      '/programs/huji_prep',
+      '/programs/biu_prep',
+      '/programs/braude_prep',
+      '/programs/ruppin_prep',
+      '/programs/sapir_prep',
+      '/programs/telhai_prep',
+      '/programs/sce_prep',
+      '/programs/engineering',
+      '/institutions/biu',
+      '/institutions/ruppin',
+      '/institutions/sce',
+    ]) {
+      expect(before.find((entry) => new URL(entry.url).pathname === path)?.lastModified, path).toBe(
+        '2026-12-29',
       );
     }
     expect(before.find((entry) => new URL(entry.url).pathname === '/amirnet')?.lastModified).toBe(

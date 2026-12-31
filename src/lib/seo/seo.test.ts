@@ -586,9 +586,13 @@ describe('metadata', () => {
       const markup = renderToStaticMarkup(
         await InstitutionPage({ params: Promise.resolve({ institutionId: institution.id }) }),
       );
+      const extraPrepHubLink = ['ruppin', 'biu', 'sce'].includes(institution.id) ? 1 : 0;
       const expectedArchLink = ['haifa', 'sce', 'bezalel'].includes(institution.id) ? 1 : 0;
       expect(markup.match(/href="\/programs\//g) ?? []).toHaveLength(
-        page.programs.length + (page.categoryPages?.length ?? 0) + expectedArchLink,
+        page.programs.length +
+          (page.categoryPages?.length ?? 0) +
+          extraPrepHubLink +
+          expectedArchLink,
       );
       const ld = institutionLd(page).hasOfferCatalog;
       const doc = new DOMParser().parseFromString(markup, 'text/html');

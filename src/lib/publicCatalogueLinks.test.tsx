@@ -89,7 +89,7 @@ describe('server-rendered crawl paths', () => {
 
   it('includes the prep answer and seven-row comparison in initial HTML', async () => {
     const html = await ssr(await ProgramPage({ params: Promise.resolve({ programId: 'prep' }) }));
-    expect(html).toContain('מכינה קדם־אקדמית יכולה לפתוח דרך לתואר');
+    expect(html).toContain('בחרו מכינה קדם־אקדמית שתכין אתכם לתואר שאתם רוצים.');
     expect(html).toContain('<table');
     expect(html.match(/<tr/g) ?? []).toHaveLength(8);
     for (const id of [
@@ -515,6 +515,7 @@ describe('server-rendered crawl paths', () => {
     }
     expect(paths(html.split('</table>')[1])).toEqual([
       '/programs/cyber',
+      '/programs/prep#engineering',
       '/programs/softwareeng',
       '/programs/cs',
       '/calculator',
