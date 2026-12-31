@@ -283,7 +283,7 @@ export const INSTITUTIONS: InstitutionRecord[] = [
   },
   {
     id: 'colman',
-    name: 'מכללת ניהול – לימודים אקדמיים',
+    name: 'המסלול האקדמי המכללה למינהל',
     domain: 'colman.ac.il',
     region: 'center',
   },
@@ -1054,3 +1054,4 @@ for (const alias of Object.keys(INSTITUTION_ALIASES)) {
 for (const name of braudeNames) {
   INSTITUTION_BY_NAME[name] = braudeInstitution;
 }
+INSTITUTION_BY_NAME['מכללת ניהול – לימודים אקדמיים'] = INSTITUTION_BY_ID.colman;

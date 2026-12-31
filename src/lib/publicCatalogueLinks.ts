@@ -105,7 +105,9 @@ export function buildSubjectHubs(catalogue: PublicCatalogue) {
         ? 'industrial'
         : derivedId === 'civil_eng'
           ? 'civil'
-          : derivedId;
+          : derivedId === 'infosystems'
+            ? 'information_systems'
+            : derivedId;
     if (unpublishedNames.has(name)) continue;
     let hub =
       hubByName.get(name) ??

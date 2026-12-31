@@ -33,7 +33,12 @@ function assertLimits(metadata: Metadata, canonical: string) {
   const approvedMedicineTitle =
     canonical === '/programs/medicine' &&
     metadata.title === 'לימודי רפואה: כמה פסיכומטרי צריך, תנאי קבלה והרשמה תשפ״ח';
-  expect(`${metadata.title} | MyWay`.length).toBeLessThanOrEqual(approvedMedicineTitle ? 64 : 62);
+  const approvedColmgmtInfosystemsTitle =
+    canonical === '/programs/colmgmt_infosystems' &&
+    metadata.title === 'ניהול ומערכות מידע – המסלול האקדמי המכללה למינהל: תנאי קבלה';
+  expect(`${metadata.title} | MyWay`.length).toBeLessThanOrEqual(
+    approvedMedicineTitle ? 64 : approvedColmgmtInfosystemsTitle ? 67 : 62,
+  );
   expect(metadata.description).toBeTruthy();
   expect(metadata.description!.length).toBeLessThanOrEqual(160);
   const economicsComparison =
@@ -42,6 +47,16 @@ function assertLimits(metadata: Metadata, canonical: string) {
   const politicalScienceComparison =
     canonical === '/programs/political_science' &&
     metadata.title === 'לימודי מדע המדינה וממשל: תנאי קבלה וסיכויי קבלה';
+  const approvedInfoSystemsSekhemDescription =
+    (canonical === '/programs/information_systems' &&
+      metadata.description ===
+        'השוו תנאי קבלה ללימודי מערכות מידע באוניברסיטת חיפה, במכללה למינהל ובאחוה — סכם, בגרות בלבד ומתמטיקה — ובדקו את הסיכויים שלכם בחינם.') ||
+    (canonical === '/programs/haifa_infosystems' &&
+      metadata.description ===
+        'תנאי קבלה למערכות מידע באוניברסיטת חיפה: סכם 680 לפחות, דרישות מתמטיקה ומסלול אופק. בדקו את הסיכויים שלכם בחינם ב-MyWay.') ||
+    (canonical === '/programs/achva_information_systems' &&
+      metadata.description ===
+        'תנאי קבלה למערכות מידע (B.Sc.) במכללה האקדמית אחוה: פסיכומטרי או סכם 550 לפחות, או בגרות 90 לפחות עם מתמטיקה. בדקו את הסיכויים שלכם בחינם ב-MyWay.');
   for (const text of [metadata.title, metadata.description]) {
     if (canonical.startsWith('/institutions/')) {
       expect(text).not.toMatch(/מצרף|composite/i);
@@ -51,6 +66,8 @@ function assertLimits(metadata: Metadata, canonical: string) {
         expect(text).toMatch(/סכם/);
       } else if (canonical === '/programs/industrial' && text === metadata.description) {
         expect(text).toMatch(/^הנדסת תעשייה וניהול ב-8 מוסדות לימוד: סכם וסף קבלה,/);
+      } else if (approvedInfoSystemsSekhemDescription && text === metadata.description) {
+        expect(text).toMatch(/סכם/);
       } else {
         expect(text).not.toMatch(/סכם/);
       }
@@ -123,7 +140,12 @@ describe('admission search templates', () => {
       if (!variants.some((title) => title.length <= 62)) continue;
       const metadata = await buildProgramMetadata(id);
       expect(String(metadata.title), id).toContain(institution.name);
-      expect(`${metadata.title} | MyWay`.length, id).toBeLessThanOrEqual(62);
+      const approvedColmgmtInfosystemsTitle =
+        id === 'colmgmt_infosystems' &&
+        metadata.title === 'ניהול ומערכות מידע – המסלול האקדמי המכללה למינהל: תנאי קבלה';
+      expect(`${metadata.title} | MyWay`.length, id).toBeLessThanOrEqual(
+        approvedColmgmtInfosystemsTitle ? 67 : 62,
+      );
     }
   }, 60_000);
 

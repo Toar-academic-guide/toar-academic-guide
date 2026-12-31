@@ -859,12 +859,12 @@ export const vocationalPrograms: Program[] = [
   // TOURISM & HOSPITALITY
   // ════════════════════════════════════════════════════════════════════════════
 
-  // ── מכללת ניהול ──────────────────────────────────────────────────────────────
+  // ── המסלול האקדמי המכללה למינהל ─────────────────────────────────────────────
   // Colman offers one of Israel's few accredited tourism management degrees.
   {
     id: 'colman_tourism',
     name: 'תיירות ומלונאות',
-    institution: 'מכללת ניהול – לימודים אקדמיים',
+    institution: 'המסלול האקדמי המכללה למינהל',
     institutionId: 'colman',
     type: 'academic',
     category: 'תיירות ואירוח',

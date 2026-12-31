@@ -267,7 +267,9 @@ describe('crawl policy', () => {
     expect(generatedHubIds).toContain('engineering');
     expect(generatedHubIds).toContain('civil');
     expect(generatedHubIds).not.toContain('civil_eng');
-    expect(generatedHubIds).toHaveLength(73);
+    expect(generatedHubIds).not.toContain('infosystems');
+    expect(generatedHubIds).toContain('information_systems');
+    expect(generatedHubIds).toHaveLength(72);
     expect(urls.filter((url) => url.endsWith('_subject'))).toEqual([]);
     expect(urls).toContain(`${SITE_URL}/institutions/tau`);
     expect(urls).toContain(`${SITE_URL}/programs/tau_cs`);
@@ -305,7 +307,7 @@ describe('crawl policy', () => {
     }
     expect(urls.filter((url) => url.endsWith('_engineering'))).toEqual([]);
     expect(urls).toContain(`${SITE_URL}/programs/shenkar_softwareeng`);
-    expect(urls).toHaveLength(437);
+    expect(urls).toHaveLength(436);
     expect(urls).toContain(`${SITE_URL}/bagrut-improvement`);
     for (const id of ['haifa_fine_arts', 'shenkar_fine_arts', 'tau_multidisciplinary_arts']) {
       expect(urls).toContain(`${SITE_URL}/programs/${id}`);
@@ -477,7 +479,7 @@ describe('metadata', () => {
     for (const metadata of [
       await buildInstitutionMetadata('danon'),
       await buildProgramMetadata('danon_culinary'),
-      await buildProgramMetadata('infosystems'),
+      await buildProgramMetadata('physics'),
     ]) {
       expect(metadata.title).not.toContain('סיכויי קבלה');
       expect(metadata.description).not.toContain('סיכויי קבלה');

@@ -1,5 +1,6 @@
 import { institutionAdmissions } from '@/lib/institutionAdmissions';
 import fineArtsGuide from '@/data/fineArtsGuide.json';
+import { informationSystemsMeta } from '@/data/informationSystemsGuide';
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import {
@@ -272,6 +273,14 @@ export async function buildProgramMetadata(id: string): Promise<Metadata> {
         true,
       );
     }
+    if (id === 'information_systems') {
+      return pageMetadata(
+        informationSystemsMeta.information_systems.title,
+        informationSystemsMeta.information_systems.description,
+        '/programs/information_systems',
+        subject.hub.programLinks > 0,
+      );
+    }
     const title =
       (await buildUniqueTitles()).get(`program:${id}`) ??
       titleCandidates(`לימודי ${subject.hub.name}`)[0];
@@ -286,6 +295,19 @@ export async function buildProgramMetadata(id: string): Promise<Metadata> {
         : descriptionFor(`לימודי ${subject.hub.name} ${scope}`, false),
       `/programs/${encodeURIComponent(subject.hub.id)}`,
       subject.hub.programLinks > 0,
+    );
+  }
+  if (
+    id === 'haifa_infosystems' ||
+    id === 'colmgmt_infosystems' ||
+    id === 'achva_information_systems'
+  ) {
+    const meta = informationSystemsMeta[id];
+    return pageMetadata(
+      meta.title,
+      meta.description,
+      canonicalProgramPath(id),
+      await isIndexableProgram(id),
     );
   }
   if (id === 'accounting' && data.isGeneral) {

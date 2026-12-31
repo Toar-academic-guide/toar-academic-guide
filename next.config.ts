@@ -21,6 +21,11 @@ const nextConfig: NextConfig = {
     const redirects = { ...PROGRAM_RETIREMENT_REDIRECTS, ...PROGRAM_HUB_REDIRECTS };
     return [
       { source: '/programs/civil_eng', destination: '/programs/civil', statusCode: 301 },
+      {
+        source: '/programs/infosystems',
+        destination: '/programs/information_systems',
+        statusCode: 301,
+      },
       ...Object.entries(redirects).map(([id, destination]) => ({
         source: `/programs/${id}`,
         destination,
