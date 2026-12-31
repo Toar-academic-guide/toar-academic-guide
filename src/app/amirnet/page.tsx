@@ -2,101 +2,15 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import WayPageShell from '@/components/WayPageShell';
 import JsonLd from '@/components/seo/JsonLd';
+import { AMIRNET_INSTITUTIONS } from '@/data/amirnetInstitutions';
 import { absoluteUrl, SITE_NAME } from '@/lib/site';
+import AmirnetChecker from './AmirnetChecker';
 import styles from './page.module.css';
 
 const title = 'רמות אמירנט ופטור באנגלית לפי מוסד | MyWay';
 const description =
   'מה אומר הציון באמירנט, מאיזו רמה מתחיל הפטור, והאם רמת האנגלית יכולה לחסום קבלה. טבלה לפי מוסד.';
 const canonical = absoluteUrl('/amirnet');
-
-const institutions = [
-  {
-    name: 'אוניברסיטת תל אביב',
-    exemption: '134+',
-    advancedB: '120–133',
-    advancedA: '100–119',
-    admission:
-      'טרום בסיסי (עד 84) נדחה אוטומטית, גם אחרי קבלה על תנאי. יש חריג לעולים ממדינות שבהן לא למדו אנגלית ברמת התיכון בישראל. לרוב נדרשת רמת מתקדמים א׳ עד תחילת הלימודים; בדקו את דרישת החוג.',
-    after: 'פטור בקורסי אנגלית לפי תקנון הפקולטה.',
-    details: 'בסיסי: 85–99. הסיווג לפי הרמה הגבוהה מבין הציונים התקפים. אמירנט מוכר מ־1.5.2024.',
-    source: 'https://go.tau.ac.il/he/ba/english',
-  },
-  {
-    name: 'הטכניון',
-    exemption: '134–150',
-    advancedB: '120–133',
-    advancedA: '104–119',
-    admission:
-      'ציון 103 ומטה מונע קבלה למסלולים שאינם רפואה, גם אם הסכם עומד בסף. לרפואה נדרש 120 לפחות.',
-    after: 'פטור מלימודי אנגלית. העמוד אינו מפרט חובת קורסי תוכן לאחר מכן.',
-    details: 'מתקדמים א׳ מתחילה כאן ב־104, ולא ב־100.',
-    source: 'https://admissions.technion.ac.il/english-exam/',
-  },
-  {
-    name: 'האוניברסיטה העברית',
-    exemption: '134+',
-    advancedB: '120–133',
-    advancedA: '100–119',
-    admission: 'בסיסי (85–99) הוא סף הקבלה הכללי לתואר ראשון; בחלק מהחוגים נדרשת רמה גבוהה יותר.',
-    after: 'פטור בקורסי האנגלית. מי שהתקבל ללא פטור נדרש להגיע אליו עד תחילת שנה ב׳.',
-    details: 'טרום בסיסי ב׳: 70–84; טרום בסיסי א׳: 50–69.',
-    source: 'https://info.huji.ac.il/reception-components/English-level?cat=407&in=394',
-  },
-  {
-    name: 'אוניברסיטת בר־אילן',
-    exemption: '134+',
-    advancedB: '120–133',
-    advancedA: '100–119',
-    admission: 'בעמוד המקושר לא פורסם סף דחייה כללי. בדקו את תנאי התוכנית.',
-    after: 'פטור מלימודי אנגלית כשפה זרה.',
-    details: 'בסיסי: 85–99. הכרה בקורס אנגלית ממוסד אחר נבדקת בנפרד.',
-    source: 'https://efl.biu.ac.il/en/node/2230',
-  },
-  {
-    name: 'אוניברסיטת חיפה',
-    exemption: '134+',
-    advancedB: '120–133',
-    advancedA: '100–119',
-    admission:
-      'סף הקבלה הוא 85. לפי עמוד היחידה, בטווח 50–84 אפשר להתקבל על תנאי ולהגיע לבסיסי עד סוף שנה א׳; היחידה מייחסת זאת למתווה מל״ג מ־13.6.2013.',
-    after: 'גם בסיווג פטור נדרשים שני קורסי תוכן באנגלית.',
-    details: 'בסיסי: 85–99; טרום בסיסי ב׳: 70–84; טרום בסיסי א׳: 50–69.',
-    source: 'https://admissions.haifa.ac.il/english-language-proficiency/',
-    secondSource: 'https://engfor.haifa.ac.il/?p=71',
-  },
-  {
-    name: 'מכללת אפקה',
-    exemption: '134+',
-    advancedB: '120–133',
-    advancedA: '100–119',
-    admission: 'לפני תחילת הלימודים נדרש ציון 85 לפחות כדי להיכנס לקורס בסיסי.',
-    after: 'פטור מלימודי אנגלית ניתן גם לאחר השלמת מתקדמים ב׳ באפקה.',
-    details: 'בסיסי: 85–99 (6 ש״ס); מתקדמים א׳ וב׳: 4 ש״ס כל אחד.',
-    source:
-      'https://www.afeka.ac.il/candidate/candidate-information-bsc/candidate-information-bscamiram/',
-  },
-  {
-    name: 'האוניברסיטה הפתוחה',
-    exemption: '134–150',
-    advancedB: '120–133',
-    advancedA: '100–119',
-    admission: 'בעמוד המקושר לא פורסם סף דחייה. יש לקבל סיווג באנגלית עד צבירת 18 נקודות זכות.',
-    after: 'בסיווג פטור נדרשים שני קורסי תוכן באנגלית; במתקדמים ב׳ נדרש קורס תוכן אחד.',
-    details: 'בסיסי: 85–99; רמות נמוכות יותר: 70–84, 60–69, 56–59 ו־50–55.',
-    source: 'https://academic.openu.ac.il/english/pages/classification.aspx',
-  },
-  {
-    name: 'אוניברסיטת בן־גוריון',
-    exemption: '134+',
-    advancedB: '120–133',
-    advancedA: '100–119',
-    admission: 'נדרשת לפחות רמת בסיסי לפני תחילת הלימודים; לתוכניות מסוימות יש דרישות נוספות.',
-    after: 'פטור מלימודי אנגלית ניתן גם לאחר השלמת קורס מתקדמים ב׳.',
-    details: 'בסיסי: 85–99. קורסים שהושלמו יכולים לקבוע רמה, לפי כללי ההכרה של האוניברסיטה.',
-    source: 'https://www.bgu.ac.il/welcome/contents/pre-registration/english-courses/',
-  },
-] as const;
 
 const questions = [
   {
@@ -107,7 +21,7 @@ const questions = [
   {
     question: 'מאיזה ציון מקבלים פטור באנגלית?',
     answer:
-      'אין סף פטור ארצי של מאל״ו. בכל שמונת המוסדות בטבלה סיווג הפטור מתחיל ב־134. בחיפה ובפתוחה סיווג ״פטור״ עדיין מחייב קורסי תוכן באנגלית.',
+      'אין סף פטור ארצי של מאל״ו. בכל תשעת המוסדות בטבלה סיווג הפטור מתחיל ב־134. בחיפה ובפתוחה סיווג ״פטור״ עדיין מחייב קורסי תוכן באנגלית.',
   },
   {
     question: 'האם רמת האנגלית יכולה לחסום קבלה, או שהיא רק קובעת את מספר הקורסים?',
@@ -117,7 +31,7 @@ const questions = [
   {
     question: 'האם 120 מעביר למתקדמים א׳?',
     answer:
-      'לא. בשבעה מהמוסדות בטבלה, 120 הוא תחילת מתקדמים ב׳ ו־119 הוא סוף מתקדמים א׳. בטכניון 120 הוא גם תחילת מתקדמים ב׳, אבל מתקדמים א׳ מתחילה שם ב־104.',
+      'לא. בשמונה מהמוסדות בטבלה, 120 הוא תחילת מתקדמים ב׳ ו־119 הוא סוף מתקדמים א׳. בטכניון 120 הוא גם תחילת מתקדמים ב׳, אבל מתקדמים א׳ מתחילה שם ב־104.',
   },
 ] as const;
 
@@ -148,6 +62,21 @@ export const metadata: Metadata = {
   twitter: { card: 'summary', title, description },
 };
 
+const webApplicationLd = {
+  '@type': 'WebApplication',
+  name: 'בדיקת רמת אמירנט ופטור באנגלית לפי מוסד',
+  url: 'https://findmyway.co.il/amirnet',
+  applicationCategory: 'EducationalApplication',
+  operatingSystem: 'Web',
+  inLanguage: 'he',
+  isAccessibleForFree: true,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'ILS',
+  },
+};
+
 export default function Page() {
   return (
     <WayPageShell className={styles.shell}>
@@ -160,7 +89,7 @@ export default function Page() {
               <bdi dir="ltr">50–150</bdi>. מאל״ו לא קובע את סף הפטור: כל מוסד מחליט בעצמו, ובחלק
               מהמוסדות הציון הוא גם תנאי קבלה. בטכניון ציון <bdi dir="ltr">103</bdi> ומטה חוסם קבלה
               למסלולים שאינם רפואה. בתל אביב סיווג טרום בסיסי נדחה אוטומטית, למעט החריג המפורסם
-              לעולים. בכל שמונת המוסדות שבדקנו הפטור מתחיל ב־<bdi dir="ltr">134</bdi>, אבל הרמות
+              לעולים. בכל תשעת המוסדות בטבלה הפטור מתחיל ב־<bdi dir="ltr">134</bdi>, אבל הרמות
               שמתחתיו והחובות אחרי הפטור אינן זהות.
             </p>
           </header>
@@ -182,9 +111,10 @@ export default function Page() {
 
           <section className={styles.section} aria-labelledby="levels">
             <h2 id="levels">טבלת רמות וסף קבלה לפי מוסד</h2>
+            <AmirnetChecker />
             <div className={styles.tableWrap}>
               <table className={styles.table}>
-                <caption>רמות אמירנט בשמונה מוסדות</caption>
+                <caption>רמות אמירנט בתשעה מוסדות</caption>
                 <thead>
                   <tr>
                     <th scope="col">מוסד</th>
@@ -196,8 +126,8 @@ export default function Page() {
                   </tr>
                 </thead>
                 <tbody>
-                  {institutions.map((institution) => (
-                    <tr key={institution.name}>
+                  {AMIRNET_INSTITUTIONS.map((institution) => (
+                    <tr key={institution.id}>
                       <th scope="row">{institution.name}</th>
                       <td data-label="פטור">
                         <bdi dir="ltr">{institution.exemption}</bdi>
@@ -209,10 +139,17 @@ export default function Page() {
                         <bdi dir="ltr">{institution.advancedA}</bdi>
                       </td>
                       <td data-label="קבלה">
-                        {isolatedNumbers(institution.admission)}
-                        <p className={styles.rowDetail}>{isolatedNumbers(institution.details)}</p>
+                        {institution.admission && isolatedNumbers(institution.admission)}
+                        {institution.id !== 'colman' && (
+                          <p className={styles.rowDetail}>{isolatedNumbers(institution.details)}</p>
+                        )}
                       </td>
-                      <td data-label="אחרי הפטור">{isolatedNumbers(institution.after)}</td>
+                      <td data-label="אחרי הפטור">
+                        {isolatedNumbers(institution.after)}
+                        {institution.id === 'colman' && (
+                          <> {isolatedNumbers(institution.details)}</>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -231,10 +168,10 @@ export default function Page() {
             </h2>
             <p>
               ב־<bdi dir="ltr">119</bdi> מסתיימת רמת מתקדמים א׳ וב־<bdi dir="ltr">120</bdi> מתחילה
-              מתקדמים ב׳ בכל שבעת המוסדות שאינם הטכניון. גם בטכניון מתקדמים ב׳ מתחילה ב־
+              מתקדמים ב׳ בכל שמונת המוסדות שאינם הטכניון. גם בטכניון מתקדמים ב׳ מתחילה ב־
               <bdi dir="ltr">120</bdi>, אבל מתקדמים א׳ מתחילה שם ב־<bdi dir="ltr">104</bdi>. ציון{' '}
-              <bdi dir="ltr">134</bdi> מתחיל את סיווג הפטור בשמונת המוסדות האלה; זה אינו סף פטור
-              ארצי שקבע מאל״ו.
+              <bdi dir="ltr">134</bdi> מתחיל את סיווג הפטור בתשעת המוסדות האלה; זה אינו סף פטור ארצי
+              שקבע מאל״ו.
             </p>
           </section>
 
@@ -259,14 +196,17 @@ export default function Page() {
           </nav>
         </article>
         <JsonLd
-          data={{
-            '@type': 'FAQPage',
-            mainEntity: questions.map(({ question, answer }) => ({
-              '@type': 'Question',
-              name: question,
-              acceptedAnswer: { '@type': 'Answer', text: answer },
-            })),
-          }}
+          data={[
+            {
+              '@type': 'FAQPage',
+              mainEntity: questions.map(({ question, answer }) => ({
+                '@type': 'Question',
+                name: question,
+                acceptedAnswer: { '@type': 'Answer', text: answer },
+              })),
+            },
+            webApplicationLd,
+          ]}
         />
       </main>
     </WayPageShell>

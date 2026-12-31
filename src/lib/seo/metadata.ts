@@ -1,5 +1,6 @@
 import { institutionAdmissions } from '@/lib/institutionAdmissions';
 import fineArtsGuide from '@/data/fineArtsGuide.json';
+import { civilMeta } from '@/data/civilGuide';
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import {
@@ -249,12 +250,20 @@ export async function buildProgramMetadata(id: string): Promise<Metadata> {
     if (!subject) return {};
     const education = educationHubs.get(id);
     if (education) {
-      return pageMetadata(
+      const metadata = pageMetadata(
         education.title,
         education.description,
         `/programs/${id}`,
         subject.hub.programLinks > 0,
       );
+      return {
+        ...metadata,
+        twitter: {
+          ...metadata.twitter,
+          title: education.title,
+          description: education.description,
+        },
+      };
     }
     if (id === 'social_humanities') {
       return pageMetadata(
@@ -272,6 +281,22 @@ export async function buildProgramMetadata(id: string): Promise<Metadata> {
         true,
       );
     }
+    if (id === 'civil') {
+      const base = pageMetadata(
+        civilMeta.civil.title,
+        civilMeta.civil.description,
+        '/programs/civil',
+        subject.hub.programLinks > 0,
+      );
+      return {
+        ...base,
+        twitter: {
+          ...base.twitter,
+          title: civilMeta.civil.title,
+          description: civilMeta.civil.description,
+        },
+      };
+    }
     const title =
       (await buildUniqueTitles()).get(`program:${id}`) ??
       titleCandidates(`לימודי ${subject.hub.name}`)[0];
@@ -287,6 +312,23 @@ export async function buildProgramMetadata(id: string): Promise<Metadata> {
       `/programs/${encodeURIComponent(subject.hub.id)}`,
       subject.hub.programLinks > 0,
     );
+  }
+  if (id === 'technion_civil' || id === 'ariel_civil_eng') {
+    const meta = civilMeta[id];
+    const base = pageMetadata(
+      meta.title,
+      meta.description,
+      canonicalProgramPath(id),
+      await isIndexableProgram(id),
+    );
+    return {
+      ...base,
+      twitter: {
+        ...base.twitter,
+        title: meta.title,
+        description: meta.description,
+      },
+    };
   }
   if (id === 'accounting' && data.isGeneral) {
     return pageMetadata(

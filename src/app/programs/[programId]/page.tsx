@@ -21,6 +21,7 @@ import {
   getPublicSubjectHub,
 } from '@/lib/publicCatalogueLinks';
 import EngineeringGuide from '@/components/seo/EngineeringGuide';
+import CivilGuide from '@/components/seo/CivilGuide';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import WayPageShell from '@/components/WayPageShell';
@@ -392,6 +393,13 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
     if (programId === 'industrial') {
       return <WayPageShell>{await industrialGuide(subject.hub)}</WayPageShell>;
     }
+    if (programId === 'civil') {
+      return (
+        <WayPageShell>
+          <CivilGuide />
+        </WayPageShell>
+      );
+    }
     if (programId === 'engineering') {
       const { hubs } = await getPublicBrowseLinks();
       return (
@@ -695,15 +703,18 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                 מה מתאים לי?{' '}
               </Link>
             </div>
-            {!isMedicineHub && !isMedicineProgramme && (
-              <div className="mt-4">
-                <ThresholdAlertCta
-                  surface="program_page"
-                  programId={program.id}
-                  institutionId={institutions.length === 1 ? institutions[0]?.id : undefined}
-                />
-              </div>
-            )}
+            {!isMedicineHub &&
+              !isMedicineProgramme &&
+              program.id !== 'technion_civil' &&
+              program.id !== 'ariel_civil_eng' && (
+                <div className="mt-4">
+                  <ThresholdAlertCta
+                    surface="program_page"
+                    programId={program.id}
+                    institutionId={institutions.length === 1 ? institutions[0]?.id : undefined}
+                  />
+                </div>
+              )}
             {isMedicineHub && <MedicineAnswer />}
           </div>
           {isMedicineHub && <MedicineQuestionsAndTable />}

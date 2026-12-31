@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { readFileSync } from 'node:fs';
 import { haifaNursingPathways } from '@/data/haifaNursingPathways';
 
 import { fireEvent, render, screen, within } from '@testing-library/react';
@@ -53,7 +54,9 @@ import { prepFundingUrl } from '@/components/seo/PrepGuide';
 import { lawBarOutcomes } from '@/data/lawBarOutcomes';
 import { nursingInstitutions, nursingSource, nursingTrackLabels } from '@/data/nursingInstitutions';
 
-import ProgramPage, { generateMetadata } from './page';
+import { PAGE_CONTENT_DATES } from '@/lib/seo/pageContentDates';
+
+import ProgramPage, { generateMetadata, revalidate } from './page';
 
 describe('ProgramPage', () => {
   it.each([
@@ -378,8 +381,231 @@ describe('ProgramPage', () => {
       expect(
         schema('ItemList').itemListElement.map(({ url }: { url: string }) => new URL(url).pathname),
       ).toEqual(links.map((link) => link.getAttribute('href')));
+      if (programId !== 'non_formal_education') {
+        const nav = within(main).getByRole('navigation', { name: 'מסלולים קרובים' });
+        expect(nav.querySelectorAll('a[href="/programs/special_early_childhood"]')).toHaveLength(1);
+      }
     },
   );
+
+  it('renders the /programs/special_early_childhood hub verbatim with table, FAQs, schema and metadata', async () => {
+    expect(revalidate).toBe(3600);
+    expect(PAGE_CONTENT_DATES['/programs/special_early_childhood']).toBe('2026-12-29');
+    expect(readFileSync('public/llms.txt', 'utf8')).toContain(
+      '- [חינוך מיוחד בגיל הרך (B.Ed.)](https://findmyway.co.il/programs/special_early_childhood): תנאי קבלה בבית ברל, לוינסקי־וינגייט, אורנים וסמינר הקיבוצים',
+    );
+
+    const params = Promise.resolve({ programId: 'special_early_childhood' });
+    const metadata = await generateMetadata({ params });
+    const expectedTitle = 'חינוך מיוחד בגיל הרך: תואר B.Ed. ותנאי קבלה בלי פסיכומטרי';
+    const expectedDescription =
+      'רוצים לעבוד בגני ילדים בחינוך המיוחד? השוו תנאי קבלה ל-B.Ed. בחינוך מיוחד בגיל הרך, עם ממוצע בגרות 85 עד 92 בלי פסיכומטרי, ובדקו את הסיכויים שלכם בחינם.';
+    expect(metadata.title).toBe(expectedTitle);
+    expect(metadata.description).toBe(expectedDescription);
+    expect(metadata.description).not.toContain('התנאים המחייבים');
+    expect(metadata.alternates?.canonical).toBe('/programs/special_early_childhood');
+    expect(metadata.robots).toBeUndefined();
+    expect(metadata.openGraph).toMatchObject({
+      title: expectedTitle,
+      description: expectedDescription,
+      url: '/programs/special_early_childhood',
+    });
+    expect(metadata.twitter).toMatchObject({
+      title: expectedTitle,
+      description: expectedDescription,
+    });
+
+    const { container } = render(await ProgramPage({ params }));
+    const main = screen.getByRole('main');
+    expect(main.querySelector('h1')?.textContent).toBe('לימודי חינוך מיוחד בגיל הרך (B.Ed.)');
+
+    const answerH2 = within(main).getByRole('heading', {
+      level: 2,
+      name: 'איך לומדים חינוך מיוחד בגיל הרך?',
+    });
+    const expectedAnswer =
+      'חינוך מיוחד בגיל הרך הוא תואר B.Ed. שמכשיר אתכם לעבוד בגני ילדים בחינוך המיוחד, ובחלק מהמסלולים גם בגן הרגיל: בסיום מקבלים תואר ותעודת הוראה לגילי הגן. בכל המכללות שבטבלה אפשר להתקבל בלי פסיכומטרי, עם ממוצע בגרות של 85 עד 92, לפי המכללה. הכניסו את הציונים שלכם למחשבון ותראו איפה אתם עומדים.';
+    const answerParagraph = answerH2.nextElementSibling!;
+    expect(answerParagraph.tagName).toBe('P');
+    expect(answerParagraph.textContent).toBe(expectedAnswer);
+    expect(expectedAnswer.split(/\s+/).length).toBeGreaterThanOrEqual(40);
+    expect(expectedAnswer.split(/\s+/).length).toBeLessThanOrEqual(60);
+    const calcLink = within(answerParagraph as HTMLElement).getByRole('link', { name: 'למחשבון' });
+    expect(calcLink.getAttribute('href')).toBe('/calculator');
+
+    const tableH2 = within(main).getByRole('heading', {
+      level: 2,
+      name: 'תנאי קבלה לחינוך מיוחד בגיל הרך לפי מכללה',
+    });
+    expect(
+      answerParagraph.compareDocumentPosition(tableH2) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    const table = within(main).getByRole('table', {
+      name: 'תנאי קבלה לחינוך מיוחד בגיל הרך לפי מכללה',
+    });
+    const headers = [...table.querySelectorAll('thead th')].map((th) => th.textContent);
+    expect(headers).toEqual([
+      'מוסד',
+      'תואר',
+      'תעודת הוראה',
+      'בלי פסיכומטרי',
+      'עם פסיכומטרי',
+      'עוד תנאים',
+    ]);
+
+    const expectedRows = [
+      {
+        inst: 'בית ברל',
+        href: '/programs/beit_berl_special_early_childhood',
+        cells: [
+          'B.Ed. (נתיב משולב)',
+          'כן, לגן בחינוך המיוחד ובחינוך הרגיל (לידה עד 6)',
+          'ממוצע בגרות 85 ומעלה',
+          'לא פורסם',
+          'מגיל 30 אפשר גם בלי בגרות, אחרי תוכנית ההכנה של המכללה',
+        ],
+      },
+      {
+        inst: 'לוינסקי־וינגייט',
+        href: null,
+        cells: [
+          'B.Ed. בגיל הרך עם התמחות בחינוך מיוחד ורגיל (4 שנים)',
+          'כן, לגיל הרך בחינוך המיוחד ובחינוך הרגיל (לידה עד 6)',
+          'ממוצע בגרות 92 ומעלה',
+          'ציון התאמה 540 ומעלה בתנאי המסלול, לעומת 550 ומעלה בתנאי הקמפוס',
+          '4 יח״ל לפחות באנגלית וועדת קבלה',
+        ],
+      },
+      {
+        inst: 'אורנים',
+        href: null,
+        cells: [
+          'B.Ed. בחינוך מיוחד לגיל הרך',
+          'כן, בחינוך המיוחד ובחינוך הרגיל (גילאי 3–6)',
+          'ממוצע בגרות או מכינה 92 ומעלה, 4 יח״ל באנגלית ומקצוע מוגבר של 5 יח״ל',
+          'ציון משולב 525 ומעלה',
+          'אמירנט לפני תחילת הלימודים למי שנרשמים בלי פסיכומטרי',
+        ],
+      },
+      {
+        inst: 'סמינר הקיבוצים',
+        href: null,
+        cells: [
+          'B.Ed.',
+          'כן',
+          'ממוצע בגרות 85 ומעלה',
+          'ציון משולב 524 ומעלה',
+          'מיון נוסף בכל מסלול ואמירנט למי שנרשמים בלי פסיכומטרי',
+        ],
+      },
+    ];
+    const bodyRows = [...table.querySelectorAll('tbody tr')];
+    expect(bodyRows).toHaveLength(4);
+    for (const [index, expectedRow] of expectedRows.entries()) {
+      const row = bodyRows[index];
+      const rowHeader = row.querySelector('th')!;
+      expect(rowHeader.textContent).toBe(expectedRow.inst);
+      const rowLink = rowHeader.querySelector('a');
+      if (expectedRow.href) {
+        expect(rowLink?.getAttribute('href')).toBe(expectedRow.href);
+      } else {
+        expect(rowLink).toBeNull();
+      }
+      const cellValues = [...row.querySelectorAll('td')].map(
+        (td) => td.querySelector('span:last-child')?.textContent ?? td.textContent,
+      );
+      expect(cellValues).toEqual(expectedRow.cells);
+    }
+
+    const faqHeading = within(main).getByRole('heading', {
+      level: 2,
+      name: 'שאלות נפוצות על לימודי חינוך מיוחד בגיל הרך',
+    });
+    const faqSection = faqHeading.closest('section')!;
+    const expectedFaq: [string, string][] = [
+      [
+        'מה ההבדל בין חינוך מיוחד בגיל הרך לחינוך מיוחד?',
+        'חינוך מיוחד בגיל הרך מכשיר אתכם לעבודה בגני ילדים, עד גיל 6. מסלול החינוך המיוחד מכשיר להוראה בבית הספר, ובחלק מהמכללות לגילי 6–21.',
+      ],
+      [
+        'אפשר ללמוד חינוך מיוחד בגיל הרך בלי פסיכומטרי?',
+        'כן. בכל המכללות שבטבלה אפשר להתקבל בלי פסיכומטרי: בבית ברל ובסמינר הקיבוצים עם ממוצע בגרות מ־85, ובלוינסקי־וינגייט ובאורנים מ־92.',
+      ],
+      [
+        'מקבלים גם תעודת הוראה לגן הרגיל?',
+        'כן, ברוב המסלולים. בבית ברל, בלוינסקי־וינגייט ובאורנים מקבלים תעודת הוראה גם לחינוך המיוחד וגם לחינוך הרגיל בגילי הגן.',
+      ],
+    ];
+    const faqQuestions = [...faqSection.querySelectorAll('h3')];
+    expect(faqQuestions.map((q) => [q.textContent, q.nextElementSibling!.textContent])).toEqual(
+      expectedFaq,
+    );
+    expect(
+      faqQuestions[0].nextElementSibling!.querySelector('a[href="/programs/special_education"]'),
+    ).toBeTruthy();
+    expect(faqSection.querySelector('a[href="/programs/special_early_childhood"]')).toBeNull();
+
+    const relatedNav = within(main).getByRole('navigation', { name: 'מסלולים קרובים' });
+    expect(
+      [...relatedNav.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.textContent]),
+    ).toEqual([
+      ['/programs/education', 'כל מסלולי החינוך וההוראה'],
+      ['/programs/early_childhood', 'חינוך לגיל הרך'],
+      ['/programs/special_education', 'חינוך מיוחד'],
+      ['/without-psychometric', 'תארים בלי פסיכומטרי'],
+      ['/calculator', 'בדקו את הסיכויים שלכם'],
+    ]);
+
+    const graph = JSON.parse(
+      container.querySelector('script[type="application/ld+json"]')!.textContent!,
+    )['@graph'];
+    const schema = (type: string) =>
+      graph.find((item: { '@type': string }) => item['@type'] === type);
+    expect(graph.map((node: { '@type': string }) => node['@type'])).toEqual([
+      'BreadcrumbList',
+      'ItemList',
+      'FAQPage',
+    ]);
+    expect(
+      schema('BreadcrumbList').itemListElement.map(
+        ({ item }: { item: string }) => new URL(item).pathname,
+      ),
+    ).toEqual(['/', '/programs/education', '/programs/special_early_childhood']);
+    expect(schema('ItemList').itemListElement).toEqual([
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'בית ברל – חינוך מיוחד בגיל הרך',
+        url: 'https://findmyway.co.il/programs/beit_berl_special_early_childhood',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'לוינסקי־וינגייט – חינוך מיוחד בגיל הרך',
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: 'אורנים – חינוך מיוחד בגיל הרך',
+      },
+      {
+        '@type': 'ListItem',
+        position: 4,
+        name: 'סמינר הקיבוצים – חינוך מיוחד בגיל הרך',
+      },
+    ]);
+    expect(schema('FAQPage').mainEntity).toEqual(
+      expectedFaq.map(([question, answer]) => ({
+        '@type': 'Question',
+        name: question,
+        acceptedAnswer: { '@type': 'Answer', text: answer },
+      })),
+    );
+
+    expect(main.querySelector('a[href^="http"]')).toBeNull();
+    expect(main.textContent).not.toMatch(/מקור|נבדק|שבדקנו|עודכן|התנאים המחייבים באתר המוסד|שלך/);
+  });
 
   it('renders the sourced nursing hub with 15 programme rows and matching FAQ schema', async () => {
     const params = Promise.resolve({ programId: 'nursing' });

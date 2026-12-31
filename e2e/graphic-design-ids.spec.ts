@@ -95,15 +95,21 @@ for (const width of [390, 1440]) {
 }
 
 for (const width of [390, 1440]) {
-  // Approved test update, Jorje 2026-10-31
-  test(`homepage has no subject or institution page links outside the footer at ${width}px`, async ({
+  // Approved test update, Jorje 2026-10-31; #625 adds /programs/psychology and /programs/cs hub links
+  test(`homepage only exposes approved subject hub links outside the footer at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
-    await expect(
-      page.locator('a[href^="/programs/"]:not(footer a), a[href^="/institutions/"]:not(footer a)'),
-    ).toHaveCount(0);
+    const nonFooterLinks = page.locator(
+      'a[href^="/programs/"]:not(footer a), a[href^="/institutions/"]:not(footer a)',
+    );
+    await expect(nonFooterLinks).toHaveCount(2);
+    expect(
+      await nonFooterLinks.evaluateAll((links) =>
+        links.map((link) => link.getAttribute('href')).sort(),
+      ),
+    ).toEqual(['/programs/cs', '/programs/psychology']);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
