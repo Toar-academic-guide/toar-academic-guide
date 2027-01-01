@@ -247,6 +247,11 @@ export default async function WithoutPsychometricPage() {
               </div>
             ))}
           </section>
+          <p className={styles.guidance}>
+            עבודה סוציאלית: אריאל, אשקלון, רופין, ספיר, צפת והמרכז הרב-תחומי בירושלים מפרסמים מסלול
+            קבלה לפי בגרות. ההשוואה המלאה בעמוד{' '}
+            <Link href="/programs/social_work">עבודה סוציאלית בלי פסיכומטרי</Link>.
+          </p>
           <nav aria-label="דרכים נוספות ללימודים" className={styles.more}>
             <h2>עוד דרכים להתחיל ללמוד</h2>
             <Link href="/programs/prep">מכינה קדם־אקדמית</Link>

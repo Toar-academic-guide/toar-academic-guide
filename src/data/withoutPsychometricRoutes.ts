@@ -1,6 +1,8 @@
 /** Official admission routes checked on 10 November 2026 (Asia/Jerusalem).
  * Programme IDs are used only when the official route matches a catalogue identity.
  */
+import { SOCIAL_WORK_TAU_WITHOUT_PSYCHO_CONDITIONS } from './socialWorkGuide';
+
 export const WITHOUT_PSYCHOMETRIC_CHECKED_ON = '2026-11-10';
 
 export interface WithoutPsychometricRoute {
@@ -415,5 +417,40 @@ export const withoutPsychometricRoutes: readonly WithoutPsychometricRoute[] = [
     conditions:
       'מסלולים ללא פסיכומטרי: ממוצע 85 ומעלה במכינת אוניברסיטת חיפה; אפיק מיוחד למשרתי מילואים, זרועות הביטחון ומפונים עם תעודת בגרות מלאה; תואר ראשון קודם ממוסד מוכר. בכל המסלולים: מבחן מעשי (23.02.2027) וריאיון קבלה (2–3.03.2027).',
     source: 'https://admissions.haifa.ac.il/nb-haifa-design/program/3014/',
+  },
+  {
+    institutionId: 'tau',
+    institution: 'אוניברסיטת תל אביב',
+    programme: 'עבודה סוציאלית — אפיק קורסים מקוונים',
+    programId: 'tau_socialwork',
+    average: 95,
+    averageLabel: 'ממוצע בגרות משוקלל 95',
+    conditions: SOCIAL_WORK_TAU_WITHOUT_PSYCHO_CONDITIONS,
+    status: 'הנתונים מתייחסים לסמסטר א׳ תשפ״ז; תנאי תשפ״ח לא פורסמו. הקבלה היא לסמסטר א׳ בלבד.',
+    source: 'https://go.tau.ac.il/he/social-sciences/ba/social-work?v=requirements&s=15899',
+  },
+  {
+    institutionId: 'ariel',
+    institution: 'אוניברסיטת אריאל',
+    programme: 'עבודה סוציאלית',
+    programId: 'ariel_socialwork',
+    average: 105,
+    averageLabel: 'ממוצע בגרות 105',
+    conditions:
+      'בגרות מלאה עם 4 יח״ל באנגלית, גיל 20 ומעלה בעת ההרשמה ואנגלית 85 לפחות. ממוצע 103–104 נכנס לרשימת המתנה.',
+    status: 'הנתונים מתייחסים לתשפ״ח.',
+    source:
+      'https://www.ariel.ac.il/wp/socialwork/%D7%AA%D7%A0%D7%90%D7%99-%D7%94%D7%A7%D7%91%D7%9C%D7%94-%D7%91%D7%A2%D7%91%D7%95%D7%93%D7%94-%D7%A1%D7%95%D7%A6%D7%99%D7%90%D7%9C%D7%99%D7%AA/',
+  },
+  {
+    institutionId: 'huji',
+    institution: 'האוניברסיטה העברית',
+    programme: 'עבודה סוציאלית',
+    programId: 'huji_socialwork',
+    average: 10.75,
+    averageLabel: 'ממוצע בגרות 10.75 בסולם האוניברסיטה',
+    conditions: 'קבלה ישירה; לראויים לקידום ולבעלי רקע יש ספים נפרדים. אנגלית ברמת ״בסיסי״.',
+    status: 'הנתונים מתייחסים לתשפ״ז; האתר בעדכון לקראת תשפ״ח.',
+    source: 'https://info.huji.ac.il/bachelor/social-work',
   },
 ].sort((a, b) => (a.average ?? Infinity) - (b.average ?? Infinity));
