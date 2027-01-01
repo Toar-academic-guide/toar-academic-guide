@@ -26,6 +26,8 @@ export const STATIC_THRESHOLD_PAGE_IDS = [
   'bgu_economics',
   'bgu_ee',
   'bgu_psychology',
+  // bgu_socialwork added: official BGU regular-track סכם 580 (תשפ״ז, #504 ruling 2026-12-04).
+  'bgu_socialwork',
   'biology',
   'business',
   'communication',
@@ -101,7 +103,8 @@ describe('published composite threshold selector', () => {
     // Approved test update: Jorje 2026-10-29, haifa_psychology and psychology become exact in the Haifa formula PR
     // haifa_cs added: official Haifa 3210 סכם 700 (תשפ״ז), approved by CEO 2026-10-30.
     // technion_civil added: official Technion regular-track סכם 88 (#586, 2026-12-31).
-    expect(STATIC_THRESHOLD_PAGE_IDS).toHaveLength(60);
+    // bgu_socialwork added: official BGU regular-track סכם 580 (תשפ״ז, #504 ruling 2026-12-04).
+    expect(STATIC_THRESHOLD_PAGE_IDS).toHaveLength(61);
   });
 
   it.each([

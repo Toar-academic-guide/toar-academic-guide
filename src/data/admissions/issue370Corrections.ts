@@ -5,6 +5,12 @@ import {
   CLB_LAW_OFFICIAL_URL,
   CLB_LAW_PROGRAM_ID,
 } from './clbLawRoutes';
+import {
+  SOCIAL_WORK_ARIEL_NOTES,
+  SOCIAL_WORK_BGU_NOTES,
+  SOCIAL_WORK_HUJI_NOTES,
+  SOCIAL_WORK_TELHAI_NOTES,
+} from '../socialWorkGuide';
 
 /** Programme-specific display corrections with first-party source checks. */
 export type Issue370Correction = {
@@ -183,11 +189,36 @@ export const ISSUE_370_CORRECTIONS: Issue370Correction[] = [
   ...row(
     ['telhai_socialwork', 'social_work'],
     'telhai',
-    'https://www.telhai.ac.il/תהליך_הקבלה',
-    checkedLegacy,
-    ['תנאי הקבלה העדכניים לעבודה סוציאלית מפורטים באתר תל־חי.'],
+    'https://www.telhai.ac.il/BA_%D7%A2%D7%91%D7%95%D7%93%D7%94_%D7%A1%D7%95%D7%A6%D7%99%D7%90%D7%9C%D7%99%D7%AA',
+    '2026-11-27',
+    SOCIAL_WORK_TELHAI_NOTES,
     { ...legacy, clearAllFacts: true },
   ),
+  ...row(
+    ['huji_socialwork', 'social_work'],
+    'huji',
+    'https://info.huji.ac.il/bachelor/social-work',
+    '2027-01-01',
+    SOCIAL_WORK_HUJI_NOTES,
+    { replaceRequirements: true },
+  ),
+  ...row(
+    ['ariel_socialwork', 'social_work'],
+    'ariel',
+    'https://www.ariel.ac.il/wp/socialwork/%D7%AA%D7%A0%D7%90%D7%99-%D7%94%D7%A7%D7%91%D7%9C%D7%94-%D7%91%D7%A2%D7%91%D7%95%D7%93%D7%94-%D7%A1%D7%95%D7%A6%D7%99%D7%90%D7%9C%D7%99%D7%AA/',
+    '2027-01-01',
+    SOCIAL_WORK_ARIEL_NOTES,
+    { replaceRequirements: true },
+  ),
+  ...['bgu_socialwork', 'social_work'].map((programId) => ({
+    programId,
+    institutionId: 'bgu',
+    sourceUrl: 'https://www.bgu.ac.il/welcome/ba/catalog/categories/social-work/',
+    checkedAt: '2026-12-04',
+    notes: SOCIAL_WORK_BGU_NOTES,
+    replaceRequirements: true,
+    durationYears: 3,
+  })),
   ...row(
     ['tlvyaffo_economics', 'economics'],
     'mta',

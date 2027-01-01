@@ -90,7 +90,7 @@ it('publishes a self-canonical indexable route in the sitemap', async () => {
   expect(metadata.robots).toBeUndefined();
   const entries = (await sitemap()).filter((entry) => entry.url === metadata.alternates?.canonical);
   expect(entries).toHaveLength(1);
-  expect(entries[0].lastModified).toBe('2026-12-30');
+  expect(entries[0].lastModified).toBe('2027-01-01');
 });
 
 it('links the five exemption routes, accommodations and calculator before the prep comparison', async () => {
@@ -206,4 +206,45 @@ it('isolates the Haifa architecture interview date range in LTR bdi', async () =
     .find((tr) => tr.textContent?.includes('אוניברסיטת חיפה'))!;
   const bdiTexts = [...row.querySelectorAll('bdi[dir="ltr"]')].map((el) => el.textContent);
   expect(bdiTexts).toContain('2–3.03.2027');
+});
+
+it('links social work above more routes and includes TAU four alternatives, Ariel, and HUJI rows', async () => {
+  render(await Page());
+  const link = screen.getByRole('link', { name: 'עבודה סוציאלית בלי פסיכומטרי' });
+  expect(link.getAttribute('href')).toBe('/programs/social_work');
+  const moreNav = screen.getByRole('navigation', { name: 'דרכים נוספות ללימודים' });
+  expect(link.closest('p')?.nextElementSibling).toBe(moreNav);
+
+  const tauRow = screen
+    .getByRole('heading', { name: 'עבודה סוציאלית — אפיק קורסים מקוונים' })
+    .closest('tr')!;
+  expect(tauRow.cells[0].textContent).toBe('ממוצע בגרות משוקלל 95');
+  expect(tauRow.textContent).toContain('סמסטר א׳ תשפ״ז');
+  expect(tauRow.textContent).toContain('מבוא למדעי הפסיכולוגיה');
+  expect(tauRow.textContent).toContain('צמיחה כלכלית וצדק חלוקתי');
+  expect(tauRow.textContent).toContain('102');
+  expect(tauRow.textContent).toContain('85');
+  expect(tauRow.textContent).toContain('תואר ראשון או שני');
+  expect(tauRow.textContent).toContain('תואר שלישי');
+  expect(tauRow.textContent).not.toMatch(/ההרשמה פתוחה|פתוח להרשמה|מקור|נבדק/);
+  expect(within(tauRow).getByRole('link', { name: 'עמוד התוכנית' }).getAttribute('href')).toBe(
+    '/programs/tau_socialwork',
+  );
+
+  const socialWorkRows = screen
+    .getAllByRole('heading', { name: 'עבודה סוציאלית' })
+    .map((heading) => heading.closest('tr')!);
+  const arielRow = socialWorkRows.find((tr) => tr.textContent?.includes('אוניברסיטת אריאל'))!;
+  expect(arielRow.cells[0].textContent).toBe('ממוצע בגרות 105');
+  expect(arielRow.textContent).toContain('גיל 20');
+  expect(arielRow.textContent).toContain('103–104');
+  expect(within(arielRow).getByRole('link', { name: 'עמוד התוכנית' }).getAttribute('href')).toBe(
+    '/programs/ariel_socialwork',
+  );
+
+  const hujiRow = socialWorkRows.find((tr) => tr.textContent?.includes('האוניברסיטה העברית'))!;
+  expect(hujiRow.cells[0].textContent).toBe('ממוצע בגרות 10.75 בסולם האוניברסיטה');
+  expect(within(hujiRow).getByRole('link', { name: 'עמוד התוכנית' }).getAttribute('href')).toBe(
+    '/programs/huji_socialwork',
+  );
 });

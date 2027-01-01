@@ -67,6 +67,10 @@ function assertLimits(metadata: Metadata, canonical: string) {
     canonical === '/programs/architecture' &&
     metadata.description ===
       'איפה לומדים אדריכלות ומה צריך כדי להתקבל: סכם, פסיכומטרי, מבחני מיון ומועדים בתל אביב, בטכניון, באריאל, בחיפה, בסמי שמעון ובבצלאל.';
+  const approvedSocialWorkDescription =
+    canonical === '/programs/social_work' &&
+    metadata.description ===
+      'תנאי הקבלה לעבודה סוציאלית באוניברסיטאות ובמכללות: איפה מתקבלים לפי ממוצע בגרות בלבד, מה הסף בסכם ובפסיכומטרי ואיפה יש ראיון. בדקו את הסיכויים שלכם בחינם.';
   for (const text of [title.raw, metadata.description]) {
     if (canonical.startsWith('/institutions/')) {
       expect(text).not.toMatch(/מצרף|composite/i);
@@ -77,7 +81,9 @@ function assertLimits(metadata: Metadata, canonical: string) {
       } else if (canonical === '/programs/industrial' && text === metadata.description) {
         expect(text).toMatch(/^הנדסת תעשייה וניהול ב-8 מוסדות לימוד: סכם וסף קבלה,/);
       } else if (
-        (approvedCivilSekhemDescription || approvedArchitectureSekhemDescription) &&
+        (approvedCivilSekhemDescription ||
+          approvedArchitectureSekhemDescription ||
+          approvedSocialWorkDescription) &&
         text === metadata.description
       ) {
         expect(text).toMatch(/סכם/);
@@ -90,7 +96,10 @@ function assertLimits(metadata: Metadata, canonical: string) {
   expect(metadata.alternates).toEqual({ canonical });
   expect(metadata.openGraph).toMatchObject({
     title:
-      economicsComparison || politicalScienceComparison || approvedArchitectureSekhemDescription
+      economicsComparison ||
+      politicalScienceComparison ||
+      approvedArchitectureSekhemDescription ||
+      approvedSocialWorkDescription
         ? `${title.raw} | MyWay`
         : title.raw,
     description: metadata.description,

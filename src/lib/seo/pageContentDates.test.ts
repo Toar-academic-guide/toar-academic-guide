@@ -59,12 +59,21 @@ describe('authored sitemap content dates', () => {
       '/programs/telhai_prep',
       '/programs/sce_prep',
       '/programs/engineering',
-      '/institutions/biu',
       '/institutions/ruppin',
       '/institutions/sce',
     ]) {
       expect(before.find((entry) => new URL(entry.url).pathname === path)?.lastModified, path).toBe(
         '2026-12-29',
+      );
+    }
+    for (const path of [
+      '/institutions/biu',
+      '/programs/social_work',
+      '/programs/telhai_socialwork',
+      '/without-psychometric',
+    ]) {
+      expect(before.find((entry) => new URL(entry.url).pathname === path)?.lastModified, path).toBe(
+        '2027-01-01',
       );
     }
     expect(before.find((entry) => new URL(entry.url).pathname === '/amirnet')?.lastModified).toBe(
